@@ -3,70 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ඕමි (Omi) — 2-Player Test</title>
+    <title>ඕමි (Omi) — Story & Auto Flow (2P)</title>
     <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --felt: #14532d;
             --felt-dark: #052e16;
-            --gold: #eab308;
+            --gold: #facc15;
             --card-bg: #ffffff;
             --text: #111827;
             --panel: #f8fafc;
             --accent: #2563eb;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans Sinhala', sans-serif; }
-        body { background: #0f172a; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+        body { background: #0b1120; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
         header {
-            background: #1e293b; color: #fff; padding: 1rem 1.5rem;
+            background: #111827; color: #fff; padding: 0.9rem 1.5rem; border-bottom: 1px solid rgba(255,255,255,0.08);
             display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
         }
-        .badge { background: rgba(255,255,255,0.12); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
-        .main { max-width: 1150px; width: 100%; margin: 1.25rem auto; padding: 0 1rem; flex: 1; }
+        .badge { background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; }
+        .main { max-width: 1160px; width: 100%; margin: 1.2rem auto; padding: 0 1rem; flex: 1; }
+
         .lobby {
-            max-width: 440px; margin: 2rem auto; background: var(--panel);
-            padding: 1.75rem; border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            max-width: 430px; margin: 2rem auto; background: var(--panel);
+            padding: 1.75rem; border-radius: 18px; box-shadow: 0 16px 36px rgba(0,0,0,0.45);
         }
-        .lobby h2 { margin-bottom: 1rem; color: #0f172a; text-align: center; }
+        .lobby h2 { margin-bottom: 1rem; text-align: center; }
         .field { margin-bottom: 1rem; }
         .field label { display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.35rem; }
-        .field input { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 16px; }
-        .btn { width: 100%; padding: 0.75rem 1rem; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+        .field input { width: 100%; padding: 0.65rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; }
+        .btn { width: 100%; padding: 0.75rem 1rem; border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: transform 0.15s ease, opacity 0.15s ease; }
+        .btn:active { transform: scale(0.98); }
         .btn-primary { background: var(--accent); color: #fff; margin-bottom: 0.6rem; }
         .btn-gold { background: var(--gold); color: #111827; }
-        .btn-sm { width: auto; padding: 0.5rem 0.9rem; font-size: 0.85rem; }
-        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-sm { width: auto; padding: 0.5rem 0.95rem; font-size: 0.85rem; }
 
         .game-layout { display: none; grid-template-columns: 1fr 300px; gap: 1.25rem; align-items: start; }
         @media (max-width: 860px) { .game-layout { grid-template-columns: 1fr; } }
 
         .table-area {
-            background: radial-gradient(circle, var(--felt) 0%, var(--felt-dark) 100%);
-            border: 6px solid #78350f; border-radius: 24px; padding: 1.25rem; color: #fff;
-            box-shadow: inset 0 0 40px rgba(0,0,0,0.45);
+            background: radial-gradient(circle at 50% 35%, var(--felt) 0%, var(--felt-dark) 100%);
+            border: 6px solid #78350f; border-radius: 26px; padding: 1.25rem; color: #fff;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.5), 0 14px 30px rgba(0,0,0,0.4);
         }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem; }
-        .scores { display: flex; gap: 10px; flex-wrap: wrap; }
-        .score-box { background: rgba(0,0,0,0.35); padding: 8px 14px; border-radius: 10px; font-size: 0.9rem; }
-        .trick-zone {
-            min-height: 150px; border: 2px dashed rgba(255,255,255,0.25); border-radius: 16px;
-            display: flex; justify-content: center; align-items: center; gap: 14px; flex-wrap: wrap;
-            padding: 1rem; margin: 1rem 0; background: rgba(0,0,0,0.15);
-        }
-        .hand { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 0.75rem; }
-        .playing-card {
-            background: var(--card-bg); color: #111827; width: 66px; height: 96px; border-radius: 10px;
-            display: flex; flex-direction: column; justify-content: space-between; padding: 6px;
-            font-weight: 700; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.35);
-            transition: transform 0.15s ease, opacity 0.15s ease; user-select: none; border: 2px solid transparent;
-        }
-        .playing-card:hover:not(.disabled) { transform: translateY(-6px); border-color: var(--gold); }
-        .playing-card.red { color: #dc2626; }
-        .playing-card.disabled { opacity: 0.45; cursor: not-allowed; }
-        .card-suit-center { text-align: center; font-size: 1.5rem; line-height: 1; }
 
-        .chat-box { background: var(--panel); border-radius: 16px; padding: 1rem; display: flex; flex-direction: column; height: 460px; }
+        .story-banner {
+            background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(250, 204, 21, 0.35);
+            border-radius: 14px; padding: 0.75rem 1rem; margin-bottom: 1rem;
+            display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+            animation: fadeSlide 0.35s ease;
+        }
+        .story-text { font-size: 0.95rem; font-weight: 600; color: #fef08a; }
+
+        .scores { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 0.75rem; }
+        .score-box { background: rgba(0,0,0,0.35); padding: 7px 13px; border-radius: 10px; font-size: 0.88rem; }
+        .trump-pop { display: inline-block; color: var(--gold); font-size: 1.15rem; animation: popIn 0.4s ease; }
+
+        .trick-zone {
+            min-height: 155px; border: 2px dashed rgba(255,255,255,0.22); border-radius: 18px;
+            display: flex; justify-content: center; align-items: center; gap: 16px; flex-wrap: wrap;
+            padding: 1rem; margin: 0.9rem 0; background: rgba(0,0,0,0.16);
+        }
+
+        .hand { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 0.65rem; min-height: 104px; }
+
+        .playing-card {
+            background: var(--card-bg); color: #111827; width: 68px; height: 98px; border-radius: 11px;
+            display: flex; flex-direction: column; justify-content: space-between; padding: 6px;
+            font-weight: 700; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,0.38);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+            user-select: none; border: 2px solid transparent;
+            animation: dealIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+        }
+        .playing-card:hover:not(.disabled) {
+            transform: translateY(-10px) scale(1.03);
+            border-color: var(--gold);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.45);
+        }
+        .playing-card.played-anim { animation: playToTable 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both; cursor: default; }
+        .playing-card.red { color: #dc2626; }
+        .playing-card.disabled { opacity: 0.42; cursor: not-allowed; }
+        .card-suit-center { text-align: center; font-size: 1.55rem; line-height: 1; }
+
+        @keyframes dealIn {
+            from { opacity: 0; transform: translateY(-24px) scale(0.88); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes playToTable {
+            from { opacity: 0.4; transform: translateY(22px) scale(0.92); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            70% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-box { background: var(--panel); border-radius: 18px; padding: 1rem; display: flex; flex-direction: column; height: 470px; }
         .chat-box h3 { margin-bottom: 0.75rem; font-size: 1rem; }
         .messages { flex: 1; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.65rem; background: #fff; margin-bottom: 0.75rem; display: flex; flex-direction: column; gap: 6px; }
         .msg { padding: 6px 10px; border-radius: 10px; font-size: 0.85rem; max-width: 90%; }
@@ -80,7 +118,7 @@
 <body>
     <header>
         <div>
-            <h1>🃏 ඕමි (Omi) — 2-Player Test</h1>
+            <h1>🃏 ඕමි (Omi) — Story & Auto Flow</h1>
             <small id="room-info">සම්බන්ධ වී නැත</small>
         </div>
         <div class="badge" id="status-badge">Offline</div>
@@ -88,41 +126,38 @@
 
     <div class="main">
         <div class="lobby" id="lobby">
-            <h2>2-Player කාමරය</h2>
+            <h2>කතාව පටන් ගනිමු</h2>
             <div class="field">
                 <label for="player-name">ඔබේ නම</label>
-                <input type="text" id="player-name" maxlength="15" placeholder="උදා: කසුන්">
+                <input type="text" id="player-name" maxlength="15" placeholder="උදා: කවිඳු">
             </div>
             <div class="field">
                 <label for="room-code">කාමර කේතය (Room Code)</label>
-                <input type="text" id="room-code" maxlength="24" placeholder="උදා: omi2p-1">
+                <input type="text" id="room-code" maxlength="24" placeholder="උදා: omi-story-1">
             </div>
             <div class="field">
                 <label for="room-secret">මුරපදය (අවම අකුරු 5)</label>
                 <input type="password" id="room-secret" minlength="5" placeholder="•••••">
             </div>
-            <button class="btn btn-primary" onclick="startRoom(true)">නව කාමරයක් සාදන්න (Player 1 / Host)</button>
-            <button class="btn btn-gold" onclick="startRoom(false)">කාමරයට සම්බන්ධ වන්න (Player 2 / Join)</button>
+            <button class="btn btn-primary" onclick="startRoom(true)">කාමරය සාදන්න (Seat 1)</button>
+            <button class="btn btn-gold" onclick="startRoom(false)">කාමරයට එක්වන්න (Seat 2)</button>
         </div>
 
         <div class="game-layout" id="game-layout">
             <div class="table-area">
-                <div class="top-bar">
-                    <div class="scores">
-                        <div class="score-box"><span id="p1-label">Player 1</span>: <strong id="score-1">0</strong></div>
-                        <div class="score-box"><span id="p2-label">Player 2</span>: <strong id="score-2">0</strong></div>
-                        <div class="score-box">තුරුම්පුව: <strong id="trump-display">-</strong></div>
-                    </div>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn btn-gold btn-sm" id="deal-btn" onclick="dealTwoPlayers()">අලුත් අතක් බෙදන්න</button>
-                        <button class="btn btn-primary btn-sm" id="trump-btn" onclick="cycleTrump()">තුරුම්පුව</button>
-                    </div>
+                <div class="story-banner">
+                    <div class="story-text" id="story-text">මිතුරා එනතුරු බලා සිටිමින්...</div>
+                    <button class="btn btn-gold btn-sm" id="next-round-btn" style="display:none;" onclick="triggerAutoRound()">ඊළඟ වටය</button>
                 </div>
 
-                <div id="turn-info" style="font-size:0.95rem; font-weight:600;">Player 2 එනතුරු රැඳී සිටින්න හෝ "අලුත් අතක් බෙදන්න" ඔබන්න.</div>
+                <div class="scores">
+                    <div class="score-box"><span id="p1-label">Player 1</span>: <strong id="score-1">0</strong></div>
+                    <div class="score-box"><span id="p2-label">Player 2</span>: <strong id="score-2">0</strong></div>
+                    <div class="score-box">Auto තුරුම්පුව: <strong class="trump-pop" id="trump-display">-</strong></div>
+                </div>
 
                 <div class="trick-zone" id="trick-zone">
-                    <span style="opacity:0.7;">මේ වටයේ දමන කාඩ් මෙහි පෙනේ</span>
+                    <span style="opacity:0.7;">මේ අතේ දමන කාඩ් මෙහි පෙනේ</span>
                 </div>
 
                 <div style="font-size:0.88rem; margin-bottom:4px;">ඔබේ කාඩ්:</div>
@@ -143,10 +178,10 @@
     <script>
         const BROKER_URL = 'wss://broker.emqx.io:8084/mqtt';
         const SUITS = [
-            { id: 'S', sym: '♠', red: false },
-            { id: 'H', sym: '♥', red: true },
-            { id: 'D', sym: '♦', red: true },
-            { id: 'C', sym: '♣', red: false }
+            { id: 'S', sym: '♠', name: 'Spades', red: false },
+            { id: 'H', sym: '♥', name: 'Hearts', red: true },
+            { id: 'D', sym: '♦', name: 'Diamonds', red: true },
+            { id: 'C', sym: '♣', name: 'Clubs', red: false }
         ];
         const RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 
@@ -155,16 +190,25 @@
         let myName = '';
         let oppName = 'Player 2';
         let roomCode = '';
-        let isHost = false;
-        let mySeat = 1; // 1 = Host, 2 = Joiner
+        let mySeat = 1;
+        let peerJoined = false;
+        let autoDealStarted = false;
 
         let myHand = [];
-        let trickCards = []; // [{ card, seat, by }]
-        let trumpIndex = 0;
+        let trickCards = [];
+        let trumpSuit = SUITS[0];
         let currentTurnSeat = 1;
         let score1 = 0;
         let score2 = 0;
         let resolvingTrick = false;
+
+        function setStory(text) {
+            const el = document.getElementById('story-text');
+            el.textContent = text;
+            el.style.animation = 'none';
+            void el.offsetWidth;
+            el.style.animation = 'fadeSlide 0.35s ease';
+        }
 
         function addMsg(text, cls = 'sys') {
             const box = document.getElementById('messages');
@@ -176,13 +220,13 @@
         }
 
         async function roomTopic(code, secret) {
-            const data = new TextEncoder().encode(`omi-2p-v1|${code.toLowerCase()}|${secret}`);
+            const data = new TextEncoder().encode(`omi-story-v1|${code.toLowerCase()}|${secret}`);
             const hash = await crypto.subtle.digest('SHA-256', data);
             const hex = Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
-            return `omi/2p/${hex}`;
+            return `omi/story/${hex}`;
         }
 
-        async function startRoom(hostMode) {
+        async function startRoom(isSeatOne) {
             myName = document.getElementById('player-name').value.trim();
             roomCode = document.getElementById('room-code').value.trim();
             const secret = document.getElementById('room-secret').value;
@@ -191,11 +235,10 @@
                 return alert('නම, කාමර කේතය (අවම 3) සහ මුරපදය (අවම 5) නිවැරදිව ඇතුළත් කරන්න.');
             }
 
-            isHost = hostMode;
-            mySeat = isHost ? 1 : 2;
-            clientId = 'omi2p_' + Math.random().toString(16).slice(2, 10);
+            mySeat = isSeatOne ? 1 : 2;
+            clientId = 'omistory_' + Math.random().toString(16).slice(2, 10);
             const topic = await roomTopic(roomCode, secret);
-            window.__omi2pTopic = topic;
+            window.__omiStoryTopic = topic;
 
             mqttClient = mqtt.connect(BROKER_URL, { clientId, clean: true });
 
@@ -205,14 +248,12 @@
                     document.getElementById('game-layout').style.display = 'grid';
                     document.getElementById('room-info').textContent = `කාමරය: ${roomCode} (Seat ${mySeat})`;
                     document.getElementById('status-badge').textContent = 'Connected';
-                    if (isHost) {
-                        document.getElementById('p1-label').textContent = myName;
-                    } else {
-                        document.getElementById('p2-label').textContent = myName;
-                    }
+                    if (mySeat === 1) document.getElementById('p1-label').textContent = myName;
+                    else document.getElementById('p2-label').textContent = myName;
+
+                    setStory('කාමරයට ඇතුළු වුණා... අනෙක් ක්‍රීඩකයා එනතුරු බලා සිටිමු.');
                     publishMsg({ type: 'HELLO', player: myName, seat: mySeat });
                     addMsg(`කාමරය "${roomCode}" සමඟ සම්බන්ධ විය.`);
-                    updateUI();
                 });
             });
 
@@ -226,47 +267,50 @@
         }
 
         function publishMsg(data) {
-            if (!mqttClient || !mqttClient.connected || !window.__omi2pTopic) return;
-            mqttClient.publish(window.__omi2pTopic, JSON.stringify({ ...data, senderId: clientId }));
+            if (!mqttClient || !mqttClient.connected || !window.__omiStoryTopic) return;
+            mqttClient.publish(window.__omiStoryTopic, JSON.stringify({ ...data, senderId: clientId }));
         }
 
         function handleMessage(msg) {
             if (msg.type === 'HELLO') {
                 oppName = msg.player || oppName;
+                peerJoined = true;
                 if (msg.seat === 1) document.getElementById('p1-label').textContent = oppName;
                 if (msg.seat === 2) document.getElementById('p2-label').textContent = oppName;
-                addMsg(`${oppName} සම්බන්ධ විය.`);
-                if (isHost) {
+                addMsg(`${oppName} කතාවට එක්වුණා!`);
+
+                if (mySeat === 1) {
                     publishMsg({ type: 'WELCOME', player: myName, seat: 1 });
+                    if (!autoDealStarted) {
+                        autoDealStarted = true;
+                        setTimeout(() => triggerAutoRound(1), 900);
+                    }
                 }
                 updateUI();
             } else if (msg.type === 'WELCOME') {
                 oppName = msg.player || oppName;
+                peerJoined = true;
                 if (msg.seat === 1) document.getElementById('p1-label').textContent = oppName;
-                addMsg(`${oppName} (Host) සමඟ සම්බන්ධ විය.`);
+                addMsg(`${oppName} සමඟ සම්බන්ධ විය.`);
                 updateUI();
-            } else if (msg.type === 'CHAT') {
-                addMsg(`${msg.player}: ${msg.text}`, 'other');
-            } else if (msg.type === 'TRUMP') {
-                trumpIndex = msg.trumpIndex;
-                updateUI();
-                addMsg(`තුරුම්පුව ${SUITS[trumpIndex].sym} ලෙස වෙනස් විය.`);
-            } else if (msg.type === 'DEAL') {
-                myHand = msg.seat === 1 ? msg.hand1 : msg.hand2;
+            } else if (msg.type === 'AUTO_ROUND') {
+                trumpSuit = msg.trumpSuit;
+                myHand = mySeat === 1 ? msg.hand1 : msg.hand2;
                 trickCards = [];
                 currentTurnSeat = msg.startSeat || 1;
                 resolvingTrick = false;
-                trumpIndex = msg.trumpIndex;
-                addMsg('අලුත් කාඩ් 8 බැගින් බෙදා දෙන ලදී.');
+                document.getElementById('next-round-btn').style.display = 'none';
+                setStory(`✨ Auto තුරුම්පුව "${trumpSuit.sym} ${trumpSuit.name}" තේරුණා! කාඩ් බෙදා අවසන් — දැන් ක්‍රීඩාව ඇරඹේ.`);
+                addMsg(`වටය ඇරඹුණා! Auto තුරුම්පුව: ${trumpSuit.sym} (${trumpSuit.name})`);
                 updateUI();
             } else if (msg.type === 'PLAY_CARD') {
                 if (resolvingTrick) return;
                 trickCards.push({ card: msg.card, seat: msg.seat, by: msg.by });
                 currentTurnSeat = msg.nextTurnSeat;
                 updateUI();
-                if (trickCards.length === 2) {
-                    finishTrick();
-                }
+                if (trickCards.length === 2) finishTrick();
+            } else if (msg.type === 'CHAT') {
+                addMsg(`${msg.player}: ${msg.text}`, 'other');
             }
         }
 
@@ -284,35 +328,37 @@
             return deck;
         }
 
-        function dealTwoPlayers() {
-            if (!isHost) return alert('අලුත් අතක් බෙදන්න පුළුවන් Host (Player 1) ට පමණයි.');
+        // කවුරුන් හෝ host/seat 1 ලෙස round එක auto ආරම්භ කරන function එක
+        function triggerAutoRound(startSeat = 1) {
+            if (mySeat !== 1 || !peerJoined) return;
+            setStory('🃏 කාඩ් shuffle කරමින් සහ auto තුරුම්පුව තෝරමින්...');
             const deck = createDeck();
             const hand1 = deck.slice(0, 8);
             const hand2 = deck.slice(8, 16);
+            const chosenTrump = SUITS[Math.floor(Math.random() * SUITS.length)];
+
+            trumpSuit = chosenTrump;
             myHand = hand1;
             trickCards = [];
-            currentTurnSeat = 1;
+            currentTurnSeat = startSeat;
             resolvingTrick = false;
+            document.getElementById('next-round-btn').style.display = 'none';
+
             publishMsg({
-                type: 'DEAL',
+                type: 'AUTO_ROUND',
+                trumpSuit: chosenTrump,
                 hand1,
                 hand2,
-                startSeat: 1,
-                trumpIndex
+                startSeat
             });
-            addMsg('අලුත් කාඩ් 8 බැගින් බෙදා දෙන ලදී.');
-            updateUI();
-        }
 
-        function cycleTrump() {
-            trumpIndex = (trumpIndex + 1) % SUITS.length;
-            publishMsg({ type: 'TRUMP', trumpIndex });
+            setStory(`✨ Auto තුරුම්පුව "${chosenTrump.sym} ${chosenTrump.name}" තේරුණා! කාඩ් බෙදා අවසන් — දැන් ක්‍රීඩාව ඇරඹේ.`);
+            addMsg(`වටය ඇරඹුණා! Auto තුරුම්පුව: ${chosenTrump.sym} (${chosenTrump.name})`);
             updateUI();
-            addMsg(`තුරුම්පුව ${SUITS[trumpIndex].sym} ලෙස වෙනස් විය.`);
         }
 
         function canPlayCard(card) {
-            if (resolvingTrick) return false;
+            if (resolvingTrick || !myHand.length) return false;
             if (currentTurnSeat !== mySeat) return false;
             if (trickCards.length === 0) return true;
             const leadSuit = trickCards[0].card.suit;
@@ -327,6 +373,7 @@
             myHand.splice(idx, 1);
             const nextTurnSeat = mySeat === 1 ? 2 : 1;
             trickCards.push({ card, seat: mySeat, by: myName });
+
             publishMsg({
                 type: 'PLAY_CARD',
                 card,
@@ -334,22 +381,20 @@
                 by: myName,
                 nextTurnSeat
             });
+
             currentTurnSeat = nextTurnSeat;
             updateUI();
-            if (trickCards.length === 2) {
-                finishTrick();
-            }
+            if (trickCards.length === 2) finishTrick();
         }
 
         function finishTrick() {
             resolvingTrick = true;
-            const trumpId = SUITS[trumpIndex].id;
             const first = trickCards[0];
             const second = trickCards[1];
             let winner = first;
 
-            const firstTrump = first.card.suit === trumpId;
-            const secondTrump = second.card.suit === trumpId;
+            const firstTrump = first.card.suit === trumpSuit.id;
+            const secondTrump = second.card.suit === trumpSuit.id;
 
             if (secondTrump && !firstTrump) {
                 winner = second;
@@ -360,47 +405,62 @@
             if (winner.seat === 1) score1 += 1;
             else score2 += 1;
 
-            addMsg(`මේ වටය දිනුවේ: ${winner.by} (${winner.card.rank}${winner.card.sym}) +1`);
+            setStory(`🏆 ${winner.by} මේ අත දිනුවා! (${winner.card.rank}${winner.card.sym}) +1`);
+            addMsg(`මේ අත දිනුවේ: ${winner.by} (${winner.card.rank}${winner.card.sym}) +1`);
 
             setTimeout(() => {
                 trickCards = [];
                 currentTurnSeat = winner.seat;
                 resolvingTrick = false;
                 updateUI();
+
                 if (myHand.length === 0) {
-                    const msg = score1 === score2 ? 'වටය සමානයි!' : (score1 > score2 ? `${document.getElementById('p1-label').textContent} ජයග්‍රහණය කළා!` : `${document.getElementById('p2-label').textContent} ජයග්‍රහණය කළා!`);
-                    addMsg(`🏆 ${msg} (අවසන් ලකුණු: ${score1} - ${score2})`);
+                    const outcome = score1 === score2
+                        ? 'වටය සමානයි!'
+                        : (score1 > score2
+                            ? `${document.getElementById('p1-label').textContent} ජයග්‍රහණය කළා!`
+                            : `${document.getElementById('p2-label').textContent} ජයග්‍රහණය කළා!`);
+                    setStory(`🎉 ${outcome} (ලකුණු: ${score1} - ${score2})`);
+                    addMsg(`🏆 ${outcome} (අවසන් ලකුණු: ${score1} - ${score2})`);
+                    if (mySeat === 1) {
+                        score1 = 0;
+                        score2 = 0;
+                        document.getElementById('next-round-btn').style.display = 'inline-block';
+                    }
                 }
-            }, 1200);
+            }, 1300);
         }
 
         function updateUI() {
             document.getElementById('score-1').textContent = score1;
             document.getElementById('score-2').textContent = score2;
-            document.getElementById('trump-display').textContent = SUITS[trumpIndex].sym;
-            document.getElementById('deal-btn').disabled = !isHost;
 
-            const turnEl = document.getElementById('turn-info');
-            if (!myHand.length) {
-                turnEl.textContent = isHost ? 'කාඩ් බෙදීමට "අලුත් අතක් බෙදන්න" ඔබන්න.' : 'Host කාඩ් බෙදන තෙක් රැඳී සිටින්න.';
-            } else if (resolvingTrick) {
-                turnEl.textContent = 'වටයේ ප්‍රතිඵලය බලමින්...';
-            } else if (currentTurnSeat === mySeat) {
-                const lead = trickCards[0]?.card?.suit;
-                turnEl.textContent = lead ? `ඔබේ වාරය! (${lead} suit තිබේ නම් එය දමන්න)` : 'ඔබේ වාරය! කැමති card එකක් දමන්න.';
-            } else {
-                turnEl.textContent = `${oppName} card එකක් දමන තෙක් රැඳී සිටින්න...`;
+            const trumpEl = document.getElementById('trump-display');
+            trumpEl.textContent = myHand.length || trumpSuit ? `${trumpSuit.sym} ${trumpSuit.name}` : '-';
+            trumpEl.style.animation = 'none';
+            void trumpEl.offsetWidth;
+            trumpEl.style.animation = 'popIn 0.4s ease';
+
+            if (myHand.length && !resolvingTrick) {
+                if (currentTurnSeat === mySeat) {
+                    const lead = trickCards[0]?.card?.suit;
+                    setStory(lead
+                        ? `ඔබේ වාරය! මේසයේ "${lead}" suit එක — හැකිනම් එම වර්ගයේ කාඩ් එකක් දමන්න.`
+                        : 'ඔබේ වාරය! කතාවේ ඊළඟ කාඩ් එක මේසයට දමන්න.');
+                } else {
+                    setStory(`${oppName} කාඩ් එකක් තෝරමින් සිටී...`);
+                }
             }
 
             const trickEl = document.getElementById('trick-zone');
             if (!trickCards.length) {
-                trickEl.innerHTML = '<span style="opacity:0.7;">මේ වටයේ දමන කාඩ් මෙහි පෙනේ</span>';
+                trickEl.innerHTML = '<span style="opacity:0.7;">මේ අතේ දමන කාඩ් මෙහි පෙනේ</span>';
             } else {
                 trickEl.innerHTML = '';
                 trickCards.forEach(item => {
                     const c = item.card;
                     const div = document.createElement('div');
-                    div.className = 'playing-card' + (c.red ? ' red' : '');
+                    div.className = 'playing-card played-anim' + (c.red ? ' red' : '');
                     div.innerHTML = `<span>${c.rank}${c.sym}</span><span class="card-suit-center">${c.sym}</span><span style="font-size:0.7rem;">${item.by}</span>`;
                     trickEl.appendChild(div);
                 });
@@ -412,6 +472,7 @@
                 const allowed = canPlayCard(c);
                 const div = document.createElement('div');
                 div.className = 'playing-card' + (c.red ? ' red' : '') + (!allowed ? ' disabled' : '');
+                div.style.animationDelay = `${idx * 45}ms`;
                 div.innerHTML = `<span>${c.rank}${c.sym}</span><span class="card-suit-center">${c.sym}</span><span>${c.rank}</span>`;
                 if (allowed) div.onclick = () => playCard(idx);
                 handEl.appendChild(div);
