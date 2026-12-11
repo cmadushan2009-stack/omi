@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#071b13" />
   <meta name="description" content="මිතුරන් සමඟ ක්‍රීඩා කළ හැකි සිව්දෙනාගේ ඕමි කාඩ් ක්‍රීඩාව." />
   <title>ඕමි | සිව්දෙනාගේ කාඩ් ක්‍රීඩාව</title>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.17.0/dist/mqtt.min.js"></script>
   <style>
     :root {
       --felt-dark: #07291b;
@@ -871,6 +871,54 @@
       .hand-dock { height: 92px; }
       .hand-fan .card { height: 78px; }
     }
+
+    /* ================= SMOOTHER MOTION & GAME HISTORY ================= */
+    .trick-slot { transition: transform .68s cubic-bezier(.2,.78,.2,1), opacity .58s ease; }
+    .trick-slot.from-bottom, .trick-slot.from-top { transform: translateY(0) scale(.88); }
+    .trick-slot.from-left { transform: translateX(0) scale(.88); }
+    .trick-slot.from-right { transform: translateX(0) scale(.88); }
+    .hand-fan .card.deal-enter { animation: dealPop .62s cubic-bezier(.2,.78,.2,1) both; }
+    @keyframes dealPop {
+      0% { opacity: 0; transform: translateY(-54px) scale(.78) rotate(-8deg); }
+      72% { opacity: 1; transform: translateY(5px) scale(1.025) rotate(1deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+    }
+    .flying-card { transition: left .66s cubic-bezier(.2,.78,.2,1), top .66s cubic-bezier(.2,.78,.2,1), transform .66s cubic-bezier(.2,.78,.2,1); }
+    .trump-pill.reveal-pop { animation: popReveal .82s cubic-bezier(.2,.78,.2,1); }
+    .g-seat { transition: transform .42s cubic-bezier(.2,.78,.2,1), opacity .3s ease; }
+    .seat-slot { transition: transform .38s cubic-bezier(.2,.78,.2,1), border-color .32s ease, box-shadow .32s ease; touch-action: none; }
+    .seat-slot.dragging { opacity: .42; transform: scale(.96); }
+    .drag-ghost { pointer-events: none !important; will-change: left, top, transform; box-shadow: 0 24px 50px rgba(0,0,0,.45); }
+    .history-toggle {
+      position: fixed; z-index: 29; top: 112px; right: 13px; border: 1px solid rgba(247,211,109,.3);
+      border-radius: 999px; padding: 7px 11px; background: rgba(3,18,12,.88); color: #f5e6b5;
+      font: 700 11px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; cursor: pointer; box-shadow: 0 7px 20px rgba(0,0,0,.24); backdrop-filter: blur(10px);
+      transition: transform .25s ease, background .25s ease;
+    }
+    .history-toggle:active { transform: scale(.96); }
+    .history-panel {
+      position: fixed; z-index: 45; top: 151px; right: 13px; width: min(310px, calc(100vw - 26px));
+      max-height: min(42vh, 330px); overflow: auto; border: 1px solid rgba(247,211,109,.28);
+      border-radius: 18px; padding: 12px; background: rgba(3,17,12,.96); color: var(--text);
+      box-shadow: 0 20px 55px rgba(0,0,0,.48); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      animation: historyIn .28s cubic-bezier(.2,.78,.2,1) both;
+    }
+    .history-panel[hidden] { display: none; }
+    @keyframes historyIn { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .history-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+    .history-head button { width:28px; height:28px; border:0; border-radius:50%; color:#fff; background:rgba(255,255,255,.1); font-size:20px; cursor:pointer; }
+    .history-list { display:flex; flex-direction:column; gap:7px; padding-top:9px; }
+    .history-item { display:flex; gap:8px; align-items:flex-start; padding:7px 8px; border-radius:10px; background:rgba(255,255,255,.045); font-size:11px; line-height:1.45; }
+    .history-time { flex:0 0 auto; color:var(--gold); font-size:9px; padding-top:2px; font-variant-numeric:tabular-nums; }
+    .history-toggle:focus-visible, .history-head button:focus-visible, .seat-slot:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+    @media (max-width: 600px) {
+      .history-toggle { top: 124px; right: 8px; padding: 6px 9px; font-size: 10px; }
+      .history-panel { top: 160px; right: 8px; }
+    }
+    @media (max-width: 360px) {
+      .history-toggle { top: 150px; }
+      .history-panel { top: 186px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
     }
@@ -895,15 +943,15 @@
 
       <button id="createRoomBtn" class="btn btn-gold">කාමරයක් සාදන්න <span class="btn-sub">ඉලක්කම් 5ක කේතය</span></button>
 
-      <div class="divider">නැත්නම් කේතයෙන් ඇතුළු වන්න</div>
+      <div class="divider">නැත්නම් ආරක්ෂිත ආරාධනා කේතයෙන් ඇතුළු වන්න</div>
 
       <div class="join-row">
-        <input id="joinCodeInput" type="text" maxlength="5" placeholder="12345" inputmode="numeric" aria-label="කාමර කේතය" />
+        <input id="joinCodeInput" type="text" maxlength="80" placeholder="12345-ආරක්ෂිත ආරාධනා කේතය" inputmode="text" autocomplete="off" aria-label="සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය" />
         <button id="joinRoomBtn" class="btn btn-outline">ඇතුළු වන්න</button>
       </div>
 
       <div id="lobbyStatus" class="status-msg" aria-live="polite"></div>
-      <p class="privacy-note">සජීවී ක්‍රීඩාව සඳහා අන්තර්ජාලය අවශ්‍යයි. මෙම සංස්කරණය පොදු MQTT සේවාදායකයක් භාවිතා කරන බැවින් රහස්‍ය තොරතුරු ඇතුළත් නොකරන්න.</p>
+      <p class="privacy-note">කාමරයට ඇතුළු වීමට ඉලක්කම් 5ක අංකය පමණක් නොව, පිටපත් කළ සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය අවශ්‍යයි. ක්‍රීඩා දත්ත AES-GCM මඟින් සංකේතනය කර යවයි. අන්තර්ජාලය අවශ්‍යයි.</p>
     </div>
   </section>
 
@@ -913,7 +961,7 @@
       <div class="room-pill">
         <span>කාමරය</span>
         <span id="seatingRoomCode" class="room-code-badge">-----</span>
-        <button id="copyCodeBtn" class="copy-mini">පිටපත් කරන්න</button>
+        <button id="copyCodeBtn" class="copy-mini" title="සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය පිටපත් කරන්න">පිටපත්</button>
       </div>
       <div class="team-legend">
         <span class="dot-a">● කණ්ඩායම A</span>
@@ -953,7 +1001,7 @@
         <span id="carryBadge" style="color:var(--gold); font-size:11px;"></span>
       </div>
 
-      <div id="trumpHud" class="trump-pill">තුරුම්පු: සඟවා ඇත</div>
+      <div id="trumpHud" class="trump-pill">තුරුම්පුව තෝරා නැත</div>
 
       <div class="hud-box">
         <span>වාරය <strong id="trickNum">1</strong>/8</span>
@@ -962,6 +1010,11 @@
 
     <div id="connectionStatus" class="connection-status"><span class="connection-dot"></span><span id="connectionLabel">සම්බන්ධ වෙමින්...</span></div>
     <div id="statusToast" class="toast">සම්බන්ධ වෙමින්...</div>
+    <button id="historyToggle" class="history-toggle" type="button" aria-expanded="false">📜 සිදුවීම්</button>
+    <section id="historyPanel" class="history-panel" aria-label="ක්‍රීඩා සිදුවීම්" hidden>
+      <div class="history-head"><strong>📜 ක්‍රීඩා ඉතිහාසය</strong><button id="historyClose" type="button" aria-label="වසන්න">×</button></div>
+      <div id="historyList" class="history-list"><p>තවම සිදුවීම් නැත.</p></div>
+    </section>
 
     <div id="gSeatTop" class="g-seat g-top"></div>
     <div id="gSeatLeft" class="g-seat g-left"></div>
@@ -1029,13 +1082,202 @@
       try {
         let id = sessionStorage.getItem("omi_mqtt_pid");
         if (!id) {
-          id = "omi_" + (window.crypto?.randomUUID?.()?.replace(/-/g, "").slice(0, 16) || Math.random().toString(36).slice(2, 18));
+          id = "omi_" + (window.crypto?.randomUUID?.()?.replace(/-/g, "").slice(0, 20) || Math.random().toString(36).slice(2, 18));
           sessionStorage.setItem("omi_mqtt_pid", id);
         }
         return id;
       } catch (_) {
         return "omi_" + Math.random().toString(36).slice(2, 12);
       }
+    }
+
+    const encoder = new TextEncoder();
+    const decoder = new TextDecoder();
+    const seenPacketIds = new Set();
+    let roomSecretHex = "";
+    let roomInviteToken = "";
+    let roomCryptoKey = null;
+    let identityKeys = null;
+    let hostPeerKeys = new Map();
+    let hostPlayerTokens = new Map();
+    let hostPlayerPublicKeys = new Map();
+    let guestResumeToken = "";
+    let hostPeerKey = null;
+    let hostPlayerId = "";
+    let publishQueue = Promise.resolve();
+    let incomingQueue = Promise.resolve();
+    let lastGuestJoinAt = 0;
+
+    function requireSecureCrypto() {
+      if (!window.isSecureContext || !window.crypto?.subtle || !window.crypto?.getRandomValues) {
+        throw new Error("ආරක්ෂිත සංකේතනය සඳහා HTTPS හෝ ආරක්ෂිත බ්‍රවුසර පරිසරයක් අවශ්‍යයි.");
+      }
+    }
+
+    function randomHex(byteLength) {
+      const bytes = window.crypto.getRandomValues(new Uint8Array(byteLength));
+      return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function hexToBytes(hex) {
+      if (typeof hex !== "string" || hex.length % 2 || !/^[a-f0-9]+$/i.test(hex)) throw new Error("වැරදි ආරක්ෂිත යතුරක්.");
+      const bytes = new Uint8Array(hex.length / 2);
+      for (let i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+      return bytes;
+    }
+
+    function bytesToBase64Url(bytes) {
+      let binary = "";
+      bytes.forEach(b => { binary += String.fromCharCode(b); });
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function base64UrlToBytes(value) {
+      if (typeof value !== "string" || !/^[A-Za-z0-9_-]+$/.test(value)) throw new Error("වැරදි සංකේතාත්මක දත්ත.");
+      const base64 = value.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - value.length % 4) % 4);
+      const binary = atob(base64);
+      return Uint8Array.from(binary, c => c.charCodeAt(0));
+    }
+
+    async function getIdentityKeys() {
+      requireSecureCrypto();
+      if (identityKeys) return identityKeys;
+      const storageKey = "omi_identity_ecdh_v1";
+      let saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem(storageKey) || "null"); } catch (_) {}
+      if (saved?.privateJwk && saved?.publicJwk) {
+        const privateKey = await crypto.subtle.importKey("jwk", saved.privateJwk, { name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+        identityKeys = { privateKey, publicJwk: saved.publicJwk };
+        return identityKeys;
+      }
+      const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+      const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
+      const publicJwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
+      sessionStorage.setItem(storageKey, JSON.stringify({ privateJwk, publicJwk }));
+      identityKeys = { privateKey: pair.privateKey, publicJwk };
+      return identityKeys;
+    }
+
+    async function configureRoomSecurity(secretHex) {
+      requireSecureCrypto();
+      if (!/^[a-f0-9]{64}$/i.test(secretHex || "")) throw new Error("සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය ඇතුළත් කරන්න.");
+      roomSecretHex = secretHex.toLowerCase();
+      const keyBytes = hexToBytes(roomSecretHex);
+      roomCryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+      const topicDigest = await crypto.subtle.digest("SHA-256", encoder.encode(`OMI-SECURE-ROOM-V3:${roomCode}:${roomSecretHex}`));
+      const topicHash = Array.from(new Uint8Array(topicDigest), b => b.toString(16).padStart(2, "0")).join("");
+      roomTopic = `omi-p2p/v3/${topicHash}`;
+      await getIdentityKeys();
+      hostPeerKeys = new Map();
+      hostPeerKey = null;
+      hostPlayerId = "";
+      return true;
+    }
+
+    async function derivePeerKey(remotePublicJwk) {
+      if (!remotePublicJwk || remotePublicJwk.kty !== "EC" || remotePublicJwk.crv !== "P-256" || !remotePublicJwk.x || !remotePublicJwk.y) {
+        throw new Error("වලංගු ක්‍රීඩක ආරක්ෂිත යතුරක් නොවේ.");
+      }
+      await getIdentityKeys();
+      const remotePublicKey = await crypto.subtle.importKey("jwk", remotePublicJwk, { name: "ECDH", namedCurve: "P-256" }, false, []);
+      const sharedBits = await crypto.subtle.deriveBits({ name: "ECDH", public: remotePublicKey }, identityKeys.privateKey, 256);
+      const hkdfBase = await crypto.subtle.importKey("raw", sharedBits, "HKDF", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "HKDF", hash: "SHA-256", salt: hexToBytes(roomSecretHex), info: encoder.encode("OMI-PRIVATE-PLAYER-CHANNEL-V1") },
+        hkdfBase,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    async function encryptPacket(kind, key, pkt, extra = {}) {
+      const packetId = window.crypto.randomUUID ? crypto.randomUUID() : randomHex(16);
+      const plain = encoder.encode(JSON.stringify({ ...pkt, packetId }));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encrypted = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, plain);
+      const envelope = { v: 3, kind, id: packetId, iv: bytesToBase64Url(iv), data: bytesToBase64Url(new Uint8Array(encrypted)), ...extra };
+      return JSON.stringify(envelope);
+    }
+
+    function queuePublish(task) {
+      publishQueue = publishQueue.then(task).catch(err => console.warn("Encrypted publish failed:", err));
+      return publishQueue;
+    }
+
+    function publishRoomPacket(pkt) {
+      return queuePublish(async () => {
+        if (!mqttClient?.connected || !roomTopic || !roomCryptoKey) return false;
+        const payload = await encryptPacket("room", roomCryptoKey, pkt);
+        if (!mqttClient?.connected) return false;
+        await new Promise(resolve => mqttClient.publish(roomTopic, payload, { qos: 1, retain: false }, () => resolve()));
+        return true;
+      });
+    }
+
+    function publishPeerPacket(targetPlayerId, pkt) {
+      return queuePublish(async () => {
+        if (!mqttClient?.connected || !roomTopic || !identityKeys) return false;
+        const key = isHost ? hostPeerKeys.get(targetPlayerId) : hostPeerKey;
+        if (!key) return false;
+        const payload = await encryptPacket("peer", key, pkt, {
+          from: myId, to: targetPlayerId, publicKey: identityKeys.publicJwk
+        });
+        if (!mqttClient?.connected) return false;
+        await new Promise(resolve => mqttClient.publish(roomTopic, payload, { qos: 1, retain: false }, () => resolve()));
+        return true;
+      });
+    }
+
+    function rememberPacket(id) {
+      if (!id || seenPacketIds.has(id)) return false;
+      seenPacketIds.add(id);
+      if (seenPacketIds.size > 4000) {
+        const oldest = seenPacketIds.values().next().value;
+        seenPacketIds.delete(oldest);
+      }
+      return true;
+    }
+
+    async function decodeIncomingEnvelope(envelope) {
+      if (!envelope || envelope.v !== 3 || !envelope.id || typeof envelope.data !== "string" || typeof envelope.iv !== "string") return;
+      if (seenPacketIds.has(envelope.id)) return;
+      let key = null;
+      if (envelope.kind === "room") {
+        key = roomCryptoKey;
+      } else if (envelope.kind === "peer") {
+        if (isHost) {
+          if (envelope.to !== "HOST" || typeof envelope.from !== "string") return;
+          key = hostPeerKeys.get(envelope.from);
+          if (!key) return;
+        } else {
+          if (envelope.to !== myId || typeof envelope.from !== "string") return;
+          if (hostPlayerId && hostPlayerId !== envelope.from) return;
+          if (!hostPeerKey) {
+            hostPeerKey = await derivePeerKey(envelope.publicKey);
+            hostPlayerId = envelope.from;
+          }
+          key = hostPeerKey;
+        }
+      } else return;
+      if (!key) return;
+      try {
+        const iv = base64UrlToBytes(envelope.iv);
+        const data = base64UrlToBytes(envelope.data);
+        if (iv.length !== 12 || data.length > 500000) return;
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+        const pkt = JSON.parse(decoder.decode(plain));
+        if (!pkt || pkt.packetId !== envelope.id || !rememberPacket(envelope.id)) return;
+        if (envelope.kind === "peer" && isHost && pkt.playerId !== envelope.from) return;
+        await handleMqttPacket(pkt, envelope);
+      } catch (err) {
+        console.warn("Encrypted room packet rejected.", err);
+      }
+    }
+
+    function parseInviteToken(token) {
+      const match = String(token || "").trim().match(/^(\d{5})[-.]([a-f0-9]{64})$/i);
+      return match ? { code: match[1], secret: match[2].toLowerCase() } : null;
     }
 
     function setConnectionStatus(state, message) {
@@ -1049,7 +1291,9 @@
 
     function persistGuestSession() {
       try {
-        if (!isHost && roomCode) sessionStorage.setItem("omi_guest_session", JSON.stringify({ roomCode, myName }));
+        if (!isHost && roomCode) sessionStorage.setItem("omi_guest_session", JSON.stringify({
+          version: 5, roomCode, myName, inviteToken: roomInviteToken, mySeat, lastState: gameState, lastHand: myHand, hostPlayerId, guestResumeToken
+        }));
       } catch (_) {}
     }
 
@@ -1057,9 +1301,9 @@
       if (!isHost || !roomCode) return;
       try {
         const snapshot = {
-          version: 2, roomCode, myName, myId,
+          version: 5, roomCode, myName, myId, roomSecretHex, inviteToken: roomInviteToken,
           gameState, hostDecks: Array.from(hostDecks.entries()), hostMasterDeck,
-          hostRoundPts, hostCarryover
+          hostRoundPts, hostCarryover, hostPlayerTokens: Array.from(hostPlayerTokens.entries()), hostPlayerPublicKeys: Array.from(hostPlayerPublicKeys.entries())
         };
         sessionStorage.setItem("omi_host_session", JSON.stringify(snapshot));
       } catch (err) {
@@ -1068,7 +1312,38 @@
     }
 
     function generate5DigitCode() {
-      return String(Math.floor(10000 + Math.random() * 90000));
+      const bytes = crypto.getRandomValues(new Uint32Array(1));
+      return String(10000 + (bytes[0] % 90000));
+    }
+
+    function makeInviteToken() {
+      roomSecretHex = randomHex(32);
+      roomInviteToken = `${roomCode}-${roomSecretHex}`;
+      return roomInviteToken;
+    }
+
+    function logGameEvent(message) {
+      if (!isHost || !gameState) return;
+      if (!Array.isArray(gameState.history)) gameState.history = [];
+      gameState.history.push({ at: Date.now(), text: String(message).slice(0, 180) });
+      if (gameState.history.length > 80) gameState.history.splice(0, gameState.history.length - 80);
+      renderHistory();
+      if (/නැවත සම්බන්ධ|විසන්ධි විය|විසන්ධි වුණා/.test(String(message))) {
+        const panel = document.getElementById("historyPanel");
+        const toggle = document.getElementById("historyToggle");
+        if (panel && toggle) { panel.hidden = false; toggle.setAttribute("aria-expanded", "true"); }
+      }
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (!list) return;
+      const items = Array.isArray(gameState.history) ? gameState.history.slice().reverse() : [];
+      if (!items.length) { list.innerHTML = "<p>තවම සිදුවීම් නැත.</p>"; return; }
+      list.innerHTML = items.map(item => {
+        const time = new Date(item.at).toLocaleTimeString("si-LK", { hour: "2-digit", minute: "2-digit" });
+        return `<div class="history-item"><span class="history-time">${escapeHtml(time)}</span><span>${escapeHtml(item.text)}</span></div>`;
+      }).join("");
     }
 
     function teamOfSeat(seatIndex) {
@@ -1169,6 +1444,7 @@
       currentTurn: 1,
       trickCards: [],
       lastRoundSummary: null,
+      history: [],
       statusText: "ආසන සකස් කර OK තහවුරු කරන්න."
     };
 
@@ -1181,11 +1457,11 @@
       document.getElementById("lobbyStatus").textContent = msg;
     }
 
-    // ================= MQTT CONNECTION (FROM REFERENCE PATTERN) =================
+    // ================= SECURE MQTT CONNECTION =================
     function connectMqttAndSubscribe(topic, onReady) {
       if (mqttClient && mqttClient.connected) {
-        setConnectionStatus("online", "සේවාදායකයට සම්බන්ධයි");
-        mqttClient.subscribe(topic, { qos: 0 }, (err) => {
+        setConnectionStatus("online", "සංකේතාත්මක සම්බන්ධතාව සක්‍රීයයි");
+        mqttClient.subscribe(topic, { qos: 1 }, (err) => {
           if (err) { setLobbyStatus("කාමරයට සම්බන්ධ වීමට නොහැකි විය."); return; }
           if (onReady) onReady();
         });
@@ -1194,26 +1470,20 @@
 
       if (!window.mqtt || typeof mqtt.connect !== "function") {
         setConnectionStatus("offline", "MQTT පුස්තකාලය පූරණය නොවීය");
-        setLobbyStatus("සම්බන්ධතා පුස්තකාලය පූරණය නොවීය. අන්තර්ජාලය පරීක්ෂා කර පිටුව නැවත පූරණය කරන්න.");
+        setLobbyStatus("සම්බන්ධතා පුස්තකාලය පූරණය නොවීය. අන්තර්ජාලය පරීක්ෂා කර නැවත උත්සාහ කරන්න.");
         return;
       }
-      setConnectionStatus("connecting", "සේවාදායකයට සම්බන්ධ වෙමින්...");
-
-      const clientId = "omi_" + Math.random().toString(16).substring(2, 12);
+      setConnectionStatus("connecting", "ආරක්ෂිත සේවාදායකයට සම්බන්ධ වෙමින්...");
+      const clientId = "omi_" + randomHex(10);
       mqttClient = mqtt.connect(MQTT_BROKER, {
-        clientId,
-        clean: true,
-        reconnectPeriod: 1500,
-        connectTimeout: 10000,
-        keepalive: 30,
-        protocolVersion: 4
+        clientId, clean: true, reconnectPeriod: 1500, connectTimeout: 10000,
+        keepalive: 30, protocolVersion: 4
       });
 
       let initialSubscribed = false;
-
       mqttClient.on("connect", () => {
-        setConnectionStatus("online", "සජීවී සම්බන්ධතාව සක්‍රීයයි");
-        mqttClient.subscribe(topic, { qos: 0 }, (err) => {
+        setConnectionStatus("online", "සංකේතාත්මක සම්බන්ධතාව සක්‍රීයයි");
+        mqttClient.subscribe(topic, { qos: 1 }, (err) => {
           if (err) {
             setLobbyStatus("කාමරයට සම්බන්ධ වීම අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
             setConnectionStatus("offline", "කාමර සම්බන්ධතාව අසාර්ථකයි");
@@ -1223,101 +1493,105 @@
             initialSubscribed = true;
             if (onReady) onReady();
           } else if (!isHost && roomCode) {
-            // Re-announce after a guest reconnects.
-            publishPacket({ type: "GUEST_JOIN", playerId: myId, name: myName });
+            hostPeerKey = null;
+            sendGuestJoin();
           } else if (isHost && roomCode) {
-            broadcastState();
+            publishRoomPacket({ type: "ROOM_RECONNECT", hostPlayerId: myId });
           }
         });
       });
-
       mqttClient.on("reconnect", () => setConnectionStatus("connecting", "නැවත සම්බන්ධ වෙමින්..."));
       mqttClient.on("offline", () => setConnectionStatus("offline", "අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න"));
       mqttClient.on("close", () => setConnectionStatus("offline", "සේවාදායක සම්බන්ධතාව විසන්ධි විය"));
       mqttClient.on("error", (err) => {
         console.warn("MQTT error:", err);
         setConnectionStatus("offline", "සම්බන්ධතාවයේ දෝෂයක් — නැවත උත්සාහ කරයි");
-        setLobbyStatus("සේවාදායකය සමඟ සම්බන්ධතාව යළි සකස් කරමින් පවතී...");
       });
-
       mqttClient.on("message", (incomingTopic, payload) => {
         if (incomingTopic !== roomTopic) return;
-        try {
-          const pkt = JSON.parse(payload.toString());
-          handleMqttPacket(pkt);
-        } catch (_) {}
+        incomingQueue = incomingQueue.then(async () => {
+          try {
+            const envelope = JSON.parse(payload.toString());
+            await decodeIncomingEnvelope(envelope);
+          } catch (err) { console.warn("Room message ignored:", err); }
+        }).catch(err => console.warn("Message queue error:", err));
       });
     }
 
-    function publishPacket(pkt) {
-      if (!mqttClient || !mqttClient.connected || !roomTopic) return;
-      mqttClient.publish(roomTopic, JSON.stringify(pkt), { qos: 0, retain: false });
-    }
-
-    // Create 5-digit room
-    document.getElementById("createRoomBtn").addEventListener("click", () => {
-      myName = document.getElementById("playerNameInput").value.trim() || "සත්කාරක";
-      if (myName.length > 16) myName = myName.slice(0, 16);
-      try { sessionStorage.removeItem("omi_host_session"); sessionStorage.removeItem("omi_guest_session"); } catch (_) {}
-      roomCode = generate5DigitCode();
-      roomTopic = `omi-p2p/room/${roomCode}`;
-      isHost = true;
-      mySeat = 0;
-
-      setLobbyStatus("කාමරය සකස් කරමින්: " + roomCode);
-      connectMqttAndSubscribe(roomTopic, () => {
-        gameState = {
-          phase: "SEATING",
-          seats: [
-            { playerId: myId, name: myName, ready: false, isBot: false, handCount: 0 },
-            null,
-            null,
-            null
-          ],
-          tokens: { A: 0, B: 0 },
-          carryover: 0,
-          dealerIndex: 0,
-          trumpCallerIndex: 1,
-          trumpSuit: null,
-          trumpRevealed: false,
-          trumpCallerTeam: "B",
-          trickNum: 1,
-          currentTurn: 1,
-          trickCards: [],
-          lastRoundSummary: null,
-          statusText: "කාමරය සූදානම්. ඉලක්කම් 5ක කේතය මිතුරන්ට යවන්න."
-        };
-
-        hostLastSeen.set(myId, Date.now());
-        startHostWatchdog();
-        document.getElementById("seatingRoomCode").textContent = roomCode;
-        showScreen("seatingScreen");
-        renderSeating();
-        broadcastState();
-      });
+    // Create a secure room. The five-digit number is only a display ID; the 256-bit secret is mandatory.
+    document.getElementById("createRoomBtn").addEventListener("click", async () => {
+      try {
+        myName = document.getElementById("playerNameInput").value.trim() || "සත්කාරක";
+        myName = myName.slice(0, 16);
+        requireSecureCrypto();
+        await getIdentityKeys();
+        try { sessionStorage.removeItem("omi_host_session"); sessionStorage.removeItem("omi_guest_session"); } catch (_) {}
+        roomCode = generate5DigitCode();
+        makeInviteToken();
+        guestResumeToken = "";
+        hostPlayerTokens = new Map();
+        hostPlayerPublicKeys = new Map();
+        isHost = true;
+        mySeat = 0;
+        await configureRoomSecurity(roomSecretHex);
+        setLobbyStatus("ආරක්ෂිත කාමරය සකස් කරමින්: " + roomCode);
+        connectMqttAndSubscribe(roomTopic, () => {
+          gameState = {
+            phase: "SEATING",
+            seats: [
+              { playerId: myId, name: myName, ready: false, isBot: false, handCount: 0 },
+              null, null, null
+            ],
+            tokens: { A: 0, B: 0 }, carryover: 0, dealerIndex: 0,
+            trumpCallerIndex: 1, trumpSuit: null, trumpRevealed: false,
+            trumpCallerTeam: "B", trickNum: 1, currentTurn: 1, trickCards: [],
+            lastRoundSummary: null, history: [],
+            statusText: "ආරක්ෂිත කාමරය සූදානම්. සම්පූර්ණ ආරාධනා කේතය මිතුරන්ට යවන්න."
+          };
+          hostLastSeen.set(myId, Date.now());
+          startHostWatchdog();
+          document.getElementById("seatingRoomCode").textContent = roomCode;
+          showScreen("seatingScreen");
+          renderSeating();
+          logGameEvent("ආරක්ෂිත කාමරය නිර්මාණය කළා.");
+          broadcastState();
+          setLobbyStatus("කාමරය සූදානම්. පිටපත් බොත්තමෙන් සම්පූර්ණ ආරාධනාව යවන්න.");
+        });
+      } catch (err) {
+        console.error(err);
+        setLobbyStatus(err.message || "ආරක්ෂිත කාමරය සකස් කළ නොහැක.");
+      }
     });
 
-    // Join 5-digit room
-    document.getElementById("joinRoomBtn").addEventListener("click", () => {
-      myName = document.getElementById("playerNameInput").value.trim() || "ක්‍රීඩකයා";
-      if (myName.length > 16) myName = myName.slice(0, 16);
-      const code = document.getElementById("joinCodeInput").value.trim();
-      if (!/^\d{5}$/.test(code)) {
-        setLobbyStatus("කරුණාකර ඉලක්කම් 5ක නිවැරදි කාමර කේතයක් ඇතුළත් කරන්න.");
-        return;
+    // Join with the full 256-bit invitation secret.
+    document.getElementById("joinRoomBtn").addEventListener("click", async () => {
+      try {
+        myName = (document.getElementById("playerNameInput").value.trim() || "ක්‍රීඩකයා").slice(0, 16);
+        requireSecureCrypto();
+        await getIdentityKeys();
+        const parsed = parseInviteToken(document.getElementById("joinCodeInput").value);
+        if (!parsed) {
+          setLobbyStatus("ඉලක්කම් 5ක අංකය සහිත සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය ඇතුළත් කරන්න.");
+          return;
+        }
+        roomCode = parsed.code;
+        roomSecretHex = parsed.secret;
+        const nextInviteToken = `${roomCode}-${roomSecretHex}`;
+        if (roomInviteToken !== nextInviteToken) guestResumeToken = "";
+        roomInviteToken = nextInviteToken;
+        isHost = false;
+        await configureRoomSecurity(roomSecretHex);
+        setLobbyStatus("ආරක්ෂිත කාමරයට සම්බන්ධ වෙමින්: " + roomCode);
+        persistGuestSession();
+        startGuestHeartbeat();
+        connectMqttAndSubscribe(roomTopic, () => {
+          sendGuestJoin();
+          startJoinTimeout();
+        });
+      } catch (err) {
+        console.error(err);
+        setLobbyStatus(err.message || "කාමරයට සම්බන්ධ විය නොහැක.");
       }
-
-      roomCode = code;
-      roomTopic = `omi-p2p/room/${roomCode}`;
-      isHost = false;
-
-      setLobbyStatus("කාමරයට ඇතුළු වෙමින්: " + code);
-      persistGuestSession();
-      startGuestHeartbeat();
-      connectMqttAndSubscribe(roomTopic, () => {
-        publishPacket({ type: "GUEST_JOIN", playerId: myId, name: myName });
-        startJoinTimeout();
-      });
     });
 
     let guestHeartbeatTimer = null;
@@ -1327,7 +1601,9 @@
     function startGuestHeartbeat() {
       if (guestHeartbeatTimer) clearInterval(guestHeartbeatTimer);
       guestHeartbeatTimer = setInterval(() => {
-        if (!isHost && roomCode && mqttClient?.connected) publishPacket({ type: "PING", playerId: myId });
+        if (isHost || !roomCode || !mqttClient?.connected) return;
+        if (!hostPeerKey) sendGuestJoin();
+        else publishPeerPacket("HOST", { type: "PING", playerId: myId });
       }, 2500);
     }
 
@@ -1335,63 +1611,103 @@
       if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
       hasReceivedRoomState = false;
       guestJoinTimeout = setTimeout(() => {
-        if (!hasReceivedRoomState) setLobbyStatus("කාමරයෙන් පිළිතුරක් ලැබුණේ නැහැ. කේතය නිවැරදිද සහ සත්කාරකයා සබැඳිද පරීක්ෂා කරන්න.");
-      }, 9000);
+        if (!hasReceivedRoomState) setLobbyStatus("කාමරයෙන් පිළිතුරක් ලැබුණේ නැහැ. සම්පූර්ණ ආරාධනා කේතය නිවැරදිද සහ සත්කාරකයා සබැඳිද පරීක්ෂා කරන්න.");
+      }, 12000);
     }
 
     document.getElementById("copyCodeBtn").addEventListener("click", () => {
       const btn = document.getElementById("copyCodeBtn");
       const done = () => {
-        btn.textContent = "පිටපත් කළා!";
-        setTimeout(() => { btn.textContent = "පිටපත් කරන්න"; }, 1400);
+        btn.textContent = "ආරාධනාව පිටපත් කළා!";
+        setTimeout(() => { btn.textContent = "පිටපත්"; }, 1800);
       };
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(roomCode).then(done).catch(() => setLobbyStatus("කාමර කේතය: " + roomCode));
+        navigator.clipboard.writeText(roomInviteToken).then(done).catch(() => window.prompt("මෙම සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය මිතුරන්ට යවන්න:", roomInviteToken));
       } else {
-        setLobbyStatus("කාමර කේතය: " + roomCode);
+        window.prompt("මෙම සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය මිතුරන්ට යවන්න:", roomInviteToken);
       }
     });
 
-    // ================= PACKET ROUTING =================
-    function handleMqttPacket(pkt) {
+    // ================= SECURE PACKET ROUTING =================
+    async function handleMqttPacket(pkt, envelope) {
       if (!pkt || !pkt.type) return;
 
       if (isHost) {
-        if (pkt.type === "GUEST_JOIN" && pkt.playerId) {
+        if (envelope?.kind === "room" && pkt.type === "GUEST_JOIN" && pkt.playerId && pkt.playerId !== myId) {
+          try {
+            const existingSeat = gameState.seats.findIndex(slot => slot && slot.playerId === pkt.playerId);
+            if (existingSeat !== -1) {
+              const expectedToken = hostPlayerTokens.get(pkt.playerId);
+              const registeredKey = hostPlayerPublicKeys.get(pkt.playerId);
+              const sameDeviceKey = registeredKey && pkt.publicKey && ["kty", "crv", "x", "y"].every(k => registeredKey[k] === pkt.publicKey[k]);
+              const validResumeToken = expectedToken && typeof pkt.resumeToken === "string" && pkt.resumeToken === expectedToken;
+              if (!validResumeToken && !sameDeviceKey) {
+                publishRoomPacket({ type: "JOIN_REJECTED", targetPlayerId: pkt.playerId, reason: "මෙම ක්‍රීඩක හැඳුනුම තහවුරු කළ නොහැක. මුල් උපාංගයෙන් නැවත සම්බන්ධ වන්න." });
+                return;
+              }
+            } else {
+              if (gameState.phase !== "SEATING" || gameState.seats.every(Boolean)) {
+                publishRoomPacket({ type: "JOIN_REJECTED", targetPlayerId: pkt.playerId, reason: "ක්‍රීඩාව ආරම්භ වී ඇත හෝ කාමරය පිරී ඇත." });
+                return;
+              }
+              if (typeof pkt.resumeToken === "string" && hostPlayerTokens.has(pkt.playerId)) {
+                if (pkt.resumeToken !== hostPlayerTokens.get(pkt.playerId)) return;
+              } else {
+                hostPlayerTokens.set(pkt.playerId, randomHex(32));
+              }
+            }
+            const peerKey = await derivePeerKey(pkt.publicKey);
+            hostPeerKeys.set(pkt.playerId, peerKey);
+            hostPlayerPublicKeys.set(pkt.playerId, pkt.publicKey);
+            hostLastSeen.set(pkt.playerId, Date.now());
+            handleHostPlayerJoin(pkt.playerId, pkt.name);
+          } catch (err) { console.warn("Player key exchange rejected:", err); }
+        } else if (envelope?.kind === "peer" && pkt.type === "PING" && pkt.playerId === envelope.from) {
           hostLastSeen.set(pkt.playerId, Date.now());
-          handleHostPlayerJoin(pkt.playerId, pkt.name);
-        } else if (pkt.type === "PING" && pkt.playerId) {
-          hostLastSeen.set(pkt.playerId, Date.now());
-          const idx = gameState.seats.findIndex(s => s && s.playerId === pkt.playerId);
-          if (idx !== -1 && gameState.seats[idx].isBot) {
-            // Reconnected while Bot was covering!
-            gameState.seats[idx].isBot = false;
-            gameState.statusText = `${gameState.seats[idx].name} නැවත සම්බන්ධ විය!`;
-            broadcastState();
-          }
-        } else if (pkt.type === "ACTION" && pkt.playerId) {
+        } else if (envelope?.kind === "peer" && pkt.type === "ACTION" && pkt.playerId === envelope.from) {
           hostLastSeen.set(pkt.playerId, Date.now());
           const seat = gameState.seats.findIndex(s => s && s.playerId === pkt.playerId);
-          if (seat !== -1) {
-            handleActionFromSeat(seat, pkt.action);
-          }
+          if (seat !== -1) handleActionFromSeat(seat, pkt.action);
         }
       } else {
-        if (pkt.type === "STATE_FOR_PLAYER" && pkt.targetPlayerId === myId) {
-          if (!pkt.state || !Array.isArray(pkt.state.seats) || pkt.state.seats.length !== 4 || !Array.isArray(pkt.hand)) return;
-          hasReceivedRoomState = true;
-          if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
-          mySeat = Number.isInteger(pkt.seat) && pkt.seat >= 0 && pkt.seat < 4 ? pkt.seat : 0;
-          myHand = sortHand(pkt.hand || []);
-          gameState = pkt.state;
-          persistGuestSession();
-          document.getElementById("seatingRoomCode").textContent = roomCode;
-          renderFromState();
-        } else if (pkt.type === "JOIN_REJECTED" && pkt.targetPlayerId === myId) {
+        if (envelope?.kind === "room" && pkt.type === "ROOM_RECONNECT") {
+          hostPeerKey = null;
+          hostPlayerId = "";
+          sendGuestJoin();
+          setConnectionStatus("connecting", "සත්කාරකයා නැවත සම්බන්ධ විය — ක්‍රීඩාව ලබාගනිමින්...");
+        } else if (envelope?.kind === "room" && pkt.type === "JOIN_REJECTED" && pkt.targetPlayerId === myId) {
           setLobbyStatus(pkt.reason || "මෙම කාමරයට ඇතුළු විය නොහැක.");
           showScreen("lobbyScreen");
+        } else if (envelope?.kind === "peer" && pkt.type === "STATE_FOR_PLAYER" && pkt.targetPlayerId === myId) {
+          if (!pkt.state || !Array.isArray(pkt.state.seats) || pkt.state.seats.length !== 4 || !Array.isArray(pkt.hand)) return;
+          hasReceivedRoomState = true;
+          lastGuestJoinAt = Date.now();
+          if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
+          const isReturningPlayer = Boolean(guestResumeToken);
+          mySeat = Number.isInteger(pkt.seat) && pkt.seat >= 0 && pkt.seat < 4 ? pkt.seat : 0;
+          myHand = sortHand(pkt.hand);
+          gameState = pkt.state;
+          if (typeof pkt.playerResumeToken === "string" && /^[a-f0-9]{64}$/i.test(pkt.playerResumeToken)) guestResumeToken = pkt.playerResumeToken;
+          if (!hostPlayerId) hostPlayerId = envelope.from;
+          document.getElementById("seatingRoomCode").textContent = roomCode;
+          persistGuestSession();
+          renderFromState();
+          renderHistory();
+          if (isReturningPlayer && Array.isArray(gameState.history) && gameState.history.length) {
+            document.getElementById("historyPanel").hidden = false;
+            document.getElementById("historyToggle").setAttribute("aria-expanded", "true");
+          }
+          setConnectionStatus("online", "ආරක්ෂිත ක්‍රීඩා සම්බන්ධතාව සක්‍රීයයි");
         }
       }
+    }
+
+    function sendGuestJoin() {
+      if (isHost || !roomCode || !mqttClient?.connected || !identityKeys) return;
+      const now = Date.now();
+      if (now - lastGuestJoinAt < 5000) return;
+      lastGuestJoinAt = now;
+      publishRoomPacket({ type: "GUEST_JOIN", playerId: myId, name: myName, publicKey: identityKeys.publicJwk, resumeToken: guestResumeToken || null });
     }
 
     function sendAction(action) {
@@ -1399,44 +1715,46 @@
         const hostSeat = gameState.seats.findIndex(s => s && s.playerId === myId);
         mySeat = hostSeat >= 0 ? hostSeat : mySeat;
         handleActionFromSeat(mySeat, action);
+      } else if (hostPeerKey) {
+        publishPeerPacket("HOST", { type: "ACTION", playerId: myId, action });
       } else {
-        publishPacket({ type: "ACTION", playerId: myId, action });
+        sendGuestJoin();
+        setConnectionStatus("connecting", "ආරක්ෂිත ක්‍රීඩා සම්බන්ධතාව නැවත සකස් කරමින්...");
       }
     }
 
-    // ================= HOST JOIN, WATCHDOG & BOT FAILOVER =================
+    // ================= HOST JOIN & RECONNECT =================
     function handleHostPlayerJoin(playerId, name) {
+      if (typeof playerId !== "string" || playerId.length > 64) return;
       const existingSeat = gameState.seats.findIndex(s => s && s.playerId === playerId);
       if (existingSeat !== -1) {
-        gameState.seats[existingSeat].name = name || gameState.seats[existingSeat].name;
+        const wasBot = Boolean(gameState.seats[existingSeat].isBot);
+        gameState.seats[existingSeat].name = String(name || gameState.seats[existingSeat].name).slice(0, 16);
         gameState.seats[existingSeat].isBot = false;
-        gameState.statusText = `${gameState.seats[existingSeat].name} නැවත පැමිණියා!`;
+        gameState.statusText = `${gameState.seats[existingSeat].name} නැවත සම්බන්ධ විය! පෙර ක්‍රීඩාව යථා තත්ත්වයට පත් කළා.`;
+        if (wasBot) logGameEvent(`${gameState.seats[existingSeat].name} නැවත සම්බන්ධ විය. ස්වයංක්‍රීය ක්‍රීඩකයා ඉවත් කළා.`);
+        else logGameEvent(`${gameState.seats[existingSeat].name} නැවත සම්බන්ධ විය.`);
         broadcastState();
         scheduleBotIfNeeded();
         return;
       }
 
       if (gameState.phase !== "SEATING") {
-        publishPacket({ type: "JOIN_REJECTED", targetPlayerId: playerId, reason: "Game already started." });
+        publishRoomPacket({ type: "JOIN_REJECTED", targetPlayerId: playerId, reason: "ක්‍රීඩාව දැනටමත් ආරම්භ වී ඇත." });
         return;
       }
-
       const openSeat = gameState.seats.findIndex(s => s === null);
       if (openSeat === -1) {
-        publishPacket({ type: "JOIN_REJECTED", targetPlayerId: playerId, reason: "Room full (4/4)." });
+        publishRoomPacket({ type: "JOIN_REJECTED", targetPlayerId: playerId, reason: "කාමරය පිරී ඇත (4/4)." });
         return;
       }
-
       gameState.seats[openSeat] = {
-        playerId,
-        name: name || `Player ${openSeat + 1}`,
-        ready: false,
-        isBot: false,
-        handCount: 0
+        playerId, name: String(name || `ක්‍රීඩකයා ${openSeat + 1}`).slice(0, 16),
+        ready: false, isBot: false, handCount: 0
       };
-
       const count = gameState.seats.filter(Boolean).length;
       gameState.statusText = `ක්‍රීඩකයන් ${count}/4. ආසන සකස් කර OK තහවුරු කරන්න.`;
+      logGameEvent(`${gameState.seats[openSeat].name} කාමරයට එක් විය.`);
       broadcastState();
     }
 
@@ -1454,13 +1772,18 @@
           if (now - last > 8500) {
             if (gameState.phase === "SEATING") {
               gameState.seats[i] = null;
+              hostPlayerTokens.delete(slot.playerId);
+              hostPlayerPublicKeys.delete(slot.playerId);
+              hostPeerKeys.delete(slot.playerId);
               gameState.seats.forEach(s => { if (s) s.ready = false; });
               gameState.statusText = `${slot.name} කාමරයෙන් විසන්ධි විය.`;
+              logGameEvent(`${slot.name} සූදානම් වීමේදී විසන්ධි විය.`);
               broadcastState();
             } else if (!slot.isBot) {
               slot.isBot = true;
               if (!hostDecks.has(i)) hostDecks.set(i, []);
               gameState.statusText = `${slot.name} විසන්ධි විය — ස්වයංක්‍රීය ක්‍රීඩකයා ක්‍රියාත්මකයි`;
+              logGameEvent(`${slot.name} විසන්ධි විය. ඔහුගේ/ඇයගේ කාඩ්පත් තත්ත්වය රැකගෙන ස්වයංක්‍රීය ක්‍රීඩකයා ක්‍රියාත්මක කළා.`);
               broadcastState();
               scheduleBotIfNeeded();
             }
@@ -1470,35 +1793,28 @@
     }
 
     function broadcastState() {
-      // The host may move seats during team arrangement; always resolve by player ID.
       const resolvedHostSeat = gameState.seats.findIndex(s => s && s.playerId === myId);
       if (isHost && resolvedHostSeat !== -1) mySeat = resolvedHostSeat;
       for (let i = 0; i < 4; i++) {
-        if (gameState.seats[i]) {
-          gameState.seats[i].handCount = (hostDecks.get(i) || []).length;
-        }
+        if (gameState.seats[i]) gameState.seats[i].handCount = (hostDecks.get(i) || []).length;
       }
-
-      // Update host local UI using the host's current seat, not a hard-coded seat 0.
       if (isHost) {
         mySeat = gameState.seats.findIndex(s => s && s.playerId === myId);
         if (mySeat < 0) mySeat = 0;
         myHand = sortHand(hostDecks.get(mySeat) || []);
       }
       renderFromState();
+      renderHistory();
       persistHostSession();
 
-      // Send each non-host seat its own hand plus the public state.
-      // The host can occupy any seat after the seating swap phase.
+      // Each player's state and private hand travel through a separate ECDH-derived AES-GCM channel.
       for (let i = 0; i < 4; i++) {
         const slot = gameState.seats[i];
-        if (slot && slot.playerId !== myId && !slot.isBot) {
-          publishPacket({
-            type: "STATE_FOR_PLAYER",
-            targetPlayerId: slot.playerId,
-            seat: i,
-            hand: sortHand(hostDecks.get(i) || []),
-            state: gameState
+        if (slot && slot.playerId !== myId && !slot.isBot && hostPeerKeys.has(slot.playerId)) {
+          publishPeerPacket(slot.playerId, {
+            type: "STATE_FOR_PLAYER", targetPlayerId: slot.playerId, seat: i,
+            hand: sortHand(hostDecks.get(i) || []), state: gameState,
+            playerResumeToken: hostPlayerTokens.get(slot.playerId) || null
           });
         }
       }
@@ -1521,6 +1837,7 @@
 
         gameState.seats.forEach(s => { if (s) s.ready = false; });
         gameState.statusText = "ආසන මාරු කළා. හතරදෙනාම OK තහවුරු කරන්න.";
+        logGameEvent(`${gameState.seats[a]?.name || "හිස් ආසනය"} සහ ${gameState.seats[b]?.name || "හිස් ආසනය"} ආසන මාරු කළා.`);
         broadcastState();
         return;
       }
@@ -1528,6 +1845,7 @@
       if (action.type === "TOGGLE_OK") {
         if (gameState.phase !== "SEATING" || !gameState.seats[seat]) return;
         gameState.seats[seat].ready = !gameState.seats[seat].ready;
+        logGameEvent(`${gameState.seats[seat].name} ${gameState.seats[seat].ready ? "OK තහවුරු කළා" : "OK අවලංගු කළා"}.`);
 
         const allPresent = gameState.seats.every(s => s !== null);
         const allReady = allPresent && gameState.seats.every(s => s.ready);
@@ -1557,6 +1875,7 @@
 
         gameState.trumpSuit = action.suit;
         gameState.trumpCallerTeam = teamOfSeat(seat);
+        logGameEvent(`${gameState.seats[seat].name} තුරුම්පුව ${SUIT_SYMBOL[action.suit]} ලෙස තෝරාගත්තා.`);
         gameState.phase = "WAIT_DEAL_2";
         gameState.statusText = `තුරුම්පු තෝරාගෙන ඇත! ඉතිරි කාඩ් බෙදීම ${gameState.seats[gameState.dealerIndex].name} විසින් කළ යුතුයි.`;
         broadcastState();
@@ -1577,6 +1896,7 @@
         hand.splice(cardIdx, 1);
         hostDecks.set(seat, hand);
         gameState.trickCards.push({ seat, card });
+        logGameEvent(`${gameState.seats[seat].name} ${card.rank}${SUIT_SYMBOL[card.suit]} කාඩ්පත ක්‍රීඩා කළා.`);
 
         if (!gameState.trumpRevealed && gameState.trumpSuit && card.suit === gameState.trumpSuit) {
           const leadSuit = gameState.trickCards[0].card.suit;
@@ -1633,6 +1953,7 @@
       gameState.lastRoundSummary = null;
       gameState.carryover = hostCarryover;
       gameState.statusText = `කාඩ් බෙදන්න: ${gameState.seats[dealerIdx].name}ගේ වාරයයි.`;
+      logGameEvent(`නව වටය ආරම්භයි. කාඩ් බෙදන්නේ ${gameState.seats[dealerIdx].name}.`);
 
       broadcastState();
       scheduleBotIfNeeded();
@@ -1647,6 +1968,7 @@
       }
       gameState.phase = "SELECT_TRUMP";
       gameState.currentTurn = gameState.trumpCallerIndex;
+      logGameEvent("පළමු කාඩ්පත් හතර බෙදා අවසන්. තුරුම්පුව තෝරාගැනීමට සූදානම්.");
       gameState.statusText = `${gameState.seats[gameState.trumpCallerIndex].name} තුරුම්පු තෝරමින්...`;
       broadcastState();
       scheduleBotIfNeeded();
@@ -1661,6 +1983,7 @@
       }
       gameState.phase = "PLAYING";
       gameState.currentTurn = gameState.trumpCallerIndex;
+      logGameEvent("ඉතිරි කාඩ්පත් බෙදා අවසන්. ක්‍රීඩාව ආරම්භයි.");
       gameState.statusText = `${gameState.seats[gameState.currentTurn].name} පළමු වාරය ආරම්භ කරයි.`;
       broadcastState();
       scheduleBotIfNeeded();
@@ -1672,6 +1995,7 @@
       const winnerTeam = teamOfSeat(winnerSeat);
       const pts = gameState.trickCards.reduce((sum, item) => sum + item.card.points, 0);
       hostRoundPts[winnerTeam] += pts;
+      logGameEvent(`${gameState.seats[winnerSeat].name} වාරය ජයගත්තා. කණ්ඩායම ${winnerTeam}ට ${pts} ලකුණු.`);
       gameState.trickCards = [];
 
       if (gameState.trickNum < 8) {
@@ -1712,6 +2036,8 @@
         const matchWinner = gameState.tokens.A >= WIN_TOKENS ? "A" : (gameState.tokens.B >= WIN_TOKENS ? "B" : null);
 
         gameState.lastRoundSummary = { aPts, bPts, isKappal, resultText, matchWinner };
+        logGameEvent(`වටය අවසන්: A ${aPts} - B ${bPts}. ${resultText}`);
+        if (matchWinner) logGameEvent(`තරගය අවසන්. කණ්ඩායම ${matchWinner} ජයග්‍රහණය කළා.`);
         gameState.phase = matchWinner ? "MATCH_END" : "ROUND_END";
         gameState.currentTurn = -1;
         broadcastState();
@@ -1848,51 +2174,70 @@
 
     let draggingSeat = null;
     let dragGhost = null;
+    let dragSourceEl = null;
+    let dragPointerId = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragMoved = false;
 
-    document.querySelectorAll(".seat-slot").forEach(slotEl => {
-      slotEl.addEventListener("pointerdown", (e) => {
-        if (gameState.phase !== "SEATING") return;
-        const idx = Number(slotEl.dataset.seat);
-        if (!gameState.seats[idx]) return;
-        draggingSeat = idx;
-        dragGhost = slotEl.cloneNode(true);
-        dragGhost.classList.add("drag-ghost");
-        dragGhost.style.left = e.clientX + "px";
-        dragGhost.style.top = e.clientY + "px";
-        document.body.appendChild(dragGhost);
-      });
+    const seatingTable = document.getElementById("seatingTable");
+    seatingTable.addEventListener("pointerdown", (e) => {
+      const slotEl = e.target.closest(".seat-slot");
+      if (!slotEl || gameState.phase !== "SEATING" || draggingSeat !== null) return;
+      const idx = Number(slotEl.dataset.seat);
+      if (!Number.isInteger(idx) || !gameState.seats[idx]) return;
+      e.preventDefault();
+      draggingSeat = idx;
+      dragPointerId = e.pointerId;
+      dragSourceEl = slotEl;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragMoved = false;
+      try { slotEl.setPointerCapture(e.pointerId); } catch (_) {}
+      dragGhost = slotEl.cloneNode(true);
+      dragGhost.classList.add("drag-ghost");
+      dragGhost.style.position = "fixed";
+      dragGhost.style.left = e.clientX + "px";
+      dragGhost.style.top = e.clientY + "px";
+      document.body.appendChild(dragGhost);
+      slotEl.classList.add("dragging");
     });
 
     window.addEventListener("pointermove", (e) => {
-      if (draggingSeat === null || !dragGhost) return;
+      if (draggingSeat === null || e.pointerId !== dragPointerId || !dragGhost) return;
+      if (Math.hypot(e.clientX - dragStartX, e.clientY - dragStartY) > 7) dragMoved = true;
       dragGhost.style.left = e.clientX + "px";
       dragGhost.style.top = e.clientY + "px";
+      const under = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".seat-slot");
       document.querySelectorAll(".seat-slot").forEach(el => {
-        const r = el.getBoundingClientRect();
-        const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-        el.classList.toggle("drop-target", over && Number(el.dataset.seat) !== draggingSeat);
+        el.classList.toggle("drop-target", Boolean(dragMoved && under === el && Number(el.dataset.seat) !== draggingSeat));
       });
-    });
+    }, { passive: false });
 
-    window.addEventListener("pointerup", (e) => {
-      if (draggingSeat === null) return;
-      let target = null;
+    function finishSeatDrag(e) {
+      if (draggingSeat === null || (e && e.pointerId !== undefined && e.pointerId !== dragPointerId)) return;
+      const under = e ? document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".seat-slot") : null;
+      const target = under ? Number(under.dataset.seat) : null;
       document.querySelectorAll(".seat-slot").forEach(el => {
-        const r = el.getBoundingClientRect();
-        const over = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-        el.classList.remove("drop-target");
-        if (over) target = Number(el.dataset.seat);
+        el.classList.remove("drop-target", "dragging");
       });
-      if (target !== null && target !== draggingSeat) {
+      if (dragMoved && target !== null && target !== draggingSeat) {
         sendAction({ type: "SWAP_SEATS", fromSeat: draggingSeat, toSeat: target });
       }
       if (dragGhost) dragGhost.remove();
       dragGhost = null;
+      dragSourceEl = null;
       draggingSeat = null;
-    });
+      dragPointerId = null;
+      dragMoved = false;
+    }
+
+    window.addEventListener("pointerup", finishSeatDrag);
+    window.addEventListener("pointercancel", finishSeatDrag);
 
     let prevPhase = "";
     let prevTrumpRevealed = false;
+    let prevTrumpSuit = null;
 
     function renderGameTable() {
       document.getElementById("tokensA").textContent = gameState.tokens.A;
@@ -1901,18 +2246,17 @@
       document.getElementById("trickNum").textContent = gameState.trickNum;
 
       const trumpHud = document.getElementById("trumpHud");
-      if (gameState.trumpRevealed && gameState.trumpSuit) {
-        trumpHud.textContent = `තුරුම්පු: ${SUIT_SYMBOL[gameState.trumpSuit]}`;
-        if (!prevTrumpRevealed) {
+      if (gameState.trumpSuit) {
+        trumpHud.textContent = `තෝරාගත් තුරුම්පුව: ${SUIT_SYMBOL[gameState.trumpSuit]}`;
+        if (!prevTrumpSuit || prevTrumpSuit !== gameState.trumpSuit) {
           trumpHud.classList.remove("reveal-pop");
           void trumpHud.offsetWidth;
           trumpHud.classList.add("reveal-pop");
         }
-      } else if (gameState.trumpSuit) {
-        trumpHud.textContent = "තුරුම්පු: සඟවා ඇත";
       } else {
-        trumpHud.textContent = "තුරුම්පු: තෝරා නැත";
+        trumpHud.textContent = "තුරුම්පුව තෝරා නැත";
       }
+      prevTrumpSuit = gameState.trumpSuit || null;
       prevTrumpRevealed = gameState.trumpRevealed;
 
       document.getElementById("statusToast").textContent = gameState.statusText || "";
@@ -2018,7 +2362,7 @@
         const el = createCardElement(card);
         if (shouldAnimate) {
           el.classList.add("deal-enter");
-          el.style.animationDelay = `${idx * 45}ms`;
+          el.style.animationDelay = `${idx * 80}ms`;
         }
         if (isMyTurn && validIds.has(card.id)) {
           el.classList.add("playable");
@@ -2067,8 +2411,8 @@
             flyer.style.top = (t.y - 38) + "px";
             flyer.style.transform = `rotate(${(i % 2 === 0 ? 1 : -1) * 18}deg) scale(0.75)`;
           });
-          setTimeout(() => flyer.remove(), 380);
-        }, i * 65);
+          setTimeout(() => flyer.remove(), 720);
+        }, i * 115);
       }
     }
 
@@ -2085,41 +2429,58 @@
       sendAction({ type: "NEXT_ROUND" });
     });
 
+    document.getElementById("historyToggle").addEventListener("click", () => {
+      const panel = document.getElementById("historyPanel");
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      document.getElementById("historyToggle").setAttribute("aria-expanded", String(opening));
+      if (opening) renderHistory();
+    });
+    document.getElementById("historyClose").addEventListener("click", () => {
+      document.getElementById("historyPanel").hidden = true;
+      document.getElementById("historyToggle").setAttribute("aria-expanded", "false");
+    });
+
     function escapeHtml(str) {
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
 
-    // ================= SESSION RECOVERY =================
-    function restoreSessionAfterReload() {
+    // ================= SECURE SESSION & ROUND RECOVERY =================
+    async function restoreSessionAfterReload() {
       let hostSnapshot = null;
       try { hostSnapshot = JSON.parse(sessionStorage.getItem("omi_host_session") || "null"); } catch (_) {}
 
-      if (hostSnapshot && hostSnapshot.version === 2 && hostSnapshot.myId === myId && /^\d{5}$/.test(hostSnapshot.roomCode || "") && Array.isArray(hostSnapshot.gameState?.seats)) {
+      if (hostSnapshot && hostSnapshot.version === 5 && hostSnapshot.myId === myId && /^\d{5}$/.test(hostSnapshot.roomCode || "") && Array.isArray(hostSnapshot.gameState?.seats) && /^[a-f0-9]{64}$/i.test(hostSnapshot.roomSecretHex || "")) {
         try {
           roomCode = hostSnapshot.roomCode;
-          roomTopic = `omi-p2p/room/${roomCode}`;
+          roomSecretHex = hostSnapshot.roomSecretHex;
+          roomInviteToken = hostSnapshot.inviteToken || `${roomCode}-${roomSecretHex}`;
           myName = hostSnapshot.myName || "සත්කාරක";
           isHost = true;
           gameState = hostSnapshot.gameState;
+          if (!Array.isArray(gameState.history)) gameState.history = [];
           hostDecks = new Map(Array.isArray(hostSnapshot.hostDecks) ? hostSnapshot.hostDecks : []);
           hostMasterDeck = Array.isArray(hostSnapshot.hostMasterDeck) ? hostSnapshot.hostMasterDeck : [];
           hostRoundPts = hostSnapshot.hostRoundPts || { A: 0, B: 0 };
           hostCarryover = Number(hostSnapshot.hostCarryover) || 0;
+          hostPlayerTokens = new Map(Array.isArray(hostSnapshot.hostPlayerTokens) ? hostSnapshot.hostPlayerTokens : []);
+          hostPlayerPublicKeys = new Map(Array.isArray(hostSnapshot.hostPlayerPublicKeys) ? hostSnapshot.hostPlayerPublicKeys : []);
           mySeat = gameState.seats.findIndex(slot => slot && slot.playerId === myId);
-          if (mySeat < 0) throw new Error("Host seat missing");
+          if (mySeat < 0) throw new Error("සත්කාරක ආසනය සොයාගත නොහැක.");
+          await configureRoomSecurity(roomSecretHex);
           hostLastSeen = new Map();
           gameState.seats.forEach(slot => { if (slot && slot.playerId !== myId && !slot.isBot) hostLastSeen.set(slot.playerId, Date.now()); });
           document.getElementById("seatingRoomCode").textContent = roomCode;
-          setLobbyStatus("Өබේ පෙර ක්‍රීඩාව නැවත සම්බන්ධ කරමින්...");
+          setLobbyStatus("ඔබගේ පෙර ක්‍රීඩාව සහ සිදුවීම් ඉතිහාසය නැවත ලබාගනිමින්...");
           connectMqttAndSubscribe(roomTopic, () => {
             startHostWatchdog();
+            logGameEvent("සත්කාරකයා නැවත සම්බන්ධ විය. පෙර වටයේ තත්ත්වය ප්‍රතිසාධනය කළා.");
             broadcastState();
+            publishRoomPacket({ type: "ROOM_RECONNECT", hostPlayerId: myId });
             if (gameState.phase === "PLAYING" && gameState.trickCards?.length === 4) {
-              setTimeout(resolveCompletedTrick, 800);
-            } else {
-              scheduleBotIfNeeded();
-            }
+              setTimeout(resolveCompletedTrick, 1200);
+            } else scheduleBotIfNeeded();
           });
           return;
         } catch (err) {
@@ -2130,35 +2491,61 @@
 
       let guestSnapshot = null;
       try { guestSnapshot = JSON.parse(sessionStorage.getItem("omi_guest_session") || "null"); } catch (_) {}
-      if (guestSnapshot && /^\d{5}$/.test(guestSnapshot.roomCode || "")) {
-        roomCode = guestSnapshot.roomCode;
-        roomTopic = `omi-p2p/room/${roomCode}`;
-        myName = guestSnapshot.myName || "ක්‍රීඩකයා";
-        isHost = false;
-        setLobbyStatus("පෙර කාමරයට නැවත සම්බන්ධ වෙමින්...");
-        startGuestHeartbeat();
-        connectMqttAndSubscribe(roomTopic, () => {
-          publishPacket({ type: "GUEST_JOIN", playerId: myId, name: myName });
-          startJoinTimeout();
-        });
+      if (guestSnapshot && guestSnapshot.version === 5 && /^\d{5}$/.test(guestSnapshot.roomCode || "") && parseInviteToken(guestSnapshot.inviteToken)) {
+        try {
+          const invite = parseInviteToken(guestSnapshot.inviteToken);
+          roomCode = invite.code;
+          roomSecretHex = invite.secret;
+          roomInviteToken = guestSnapshot.inviteToken;
+          guestResumeToken = guestSnapshot.guestResumeToken || "";
+          myName = guestSnapshot.myName || "ක්‍රීඩකයා";
+          isHost = false;
+          await configureRoomSecurity(roomSecretHex);
+          if (guestSnapshot.lastState?.seats?.length === 4) {
+            gameState = guestSnapshot.lastState;
+            myHand = Array.isArray(guestSnapshot.lastHand) ? sortHand(guestSnapshot.lastHand) : [];
+            mySeat = Number.isInteger(guestSnapshot.mySeat) ? guestSnapshot.mySeat : 0;
+            hostPlayerId = guestSnapshot.hostPlayerId || "";
+            renderFromState();
+            renderHistory();
+          }
+          setLobbyStatus("පෙර ක්‍රීඩාව සුරක්ෂිතව නැවත සම්බන්ධ කරමින්...");
+          startGuestHeartbeat();
+          connectMqttAndSubscribe(roomTopic, () => {
+            sendGuestJoin();
+            startJoinTimeout();
+          });
+        } catch (err) {
+          console.warn("Saved guest session could not be restored:", err);
+          setLobbyStatus("පෙර ක්‍රීඩාව නැවත ලබාගත නොහැක. සම්පූර්ණ ආරාධනා කේතය නැවත ඇතුළත් කරන්න.");
+        }
       }
     }
 
-    // Load the MQTT client from a secondary CDN if the primary one is unavailable.
-    function loadMqttFallback() {
-      if (window.mqtt?.connect) return;
+    // Load a pinned MQTT.js release from a secondary CDN if the primary one is unavailable.
+    function loadMqttFallback(onLoaded) {
+      if (window.mqtt?.connect) { if (onLoaded) onLoaded(); return; }
       const fallback = document.createElement("script");
-      fallback.src = "https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js";
+      fallback.src = "https://cdn.jsdelivr.net/npm/mqtt@5.17.0/dist/mqtt.min.js";
       fallback.onload = () => {
-        if (window.mqtt?.connect) setConnectionStatus("connecting", "පුස්තකාලය සූදානම්. නැවත උත්සාහ කරන්න.");
-        else setConnectionStatus("offline", "MQTT පුස්තකාලය ලබාගත නොහැක");
+        if (window.mqtt?.connect) {
+          setConnectionStatus("connecting", "සම්බන්ධතා පුස්තකාලය සූදානම්...");
+          if (onLoaded) onLoaded();
+        } else setConnectionStatus("offline", "MQTT පුස්තකාලය ලබාගත නොහැක");
       };
       fallback.onerror = () => setConnectionStatus("offline", "MQTT පුස්තකාලය ලබාගත නොහැක");
       document.head.appendChild(fallback);
     }
 
-    if (!window.mqtt?.connect) loadMqttFallback();
-    restoreSessionAfterReload();
+    function restoreWithErrorHandling() {
+      restoreSessionAfterReload().catch(err => {
+        console.warn("Session recovery failed:", err);
+        setLobbyStatus("පෙර ක්‍රීඩාව නැවත ලබාගැනීමේදී දෝෂයක් ඇති විය.");
+      });
+    }
+
+    if (window.mqtt?.connect) restoreWithErrorHandling();
+    else loadMqttFallback(restoreWithErrorHandling);
 
     window.addEventListener("beforeunload", () => {
       if (isHost) persistHostSession();
