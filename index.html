@@ -919,8 +919,317 @@
       .history-toggle { top: 150px; }
       .history-panel { top: 186px; }
     }
+
+    @keyframes scoreNumberBump { 0% { transform:scale(1); color:#fff; } 38% { transform:scale(1.48); color:#ffe18a; text-shadow:0 0 18px rgba(255,220,130,.70); } 100% { transform:scale(1); color:#fff; } }
+    @keyframes trickCounterBump { 0% { transform:scale(1); } 45% { transform:scale(1.32); color:#ffe7a0; } 100% { transform:scale(1); } }
+    .score-bump { display:inline-block; animation:scoreNumberBump .62s cubic-bezier(.2,.8,.2,1); }
+    .counter-bump { display:inline-block; animation:trickCounterBump .42s ease; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
+
+
+    /* ================= CHAMPIONSHIP TABLE POLISH ================= */
+    :root {
+      --felt-dark: #041b12;
+      --felt-mid: #0a3c2a;
+      --felt-light: #176b49;
+      --gold: #f7d66f;
+      --gold-dim: rgba(247,214,111,.32);
+      --glass: rgba(3,19,13,.86);
+      --border: rgba(255,255,255,.14);
+    }
+    #gameScreen {
+      background:
+        radial-gradient(ellipse at 50% 44%, rgba(38,128,86,.8) 0%, rgba(11,70,47,.96) 42%, #03170f 100%),
+        repeating-linear-gradient(125deg, rgba(255,255,255,.012) 0 1px, transparent 1px 5px);
+    }
+    #gameScreen::before {
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:1;
+      background: radial-gradient(ellipse at center, transparent 34%, rgba(0,0,0,.26) 100%);
+    }
+    .felt-ring {
+      inset: 60px 12px 124px;
+      border: 1px solid rgba(255,224,145,.38);
+      border-radius: 44px;
+      background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.035), transparent 70%);
+      box-shadow: inset 0 0 65px rgba(0,0,0,.36), 0 0 0 5px rgba(4,24,16,.30), 0 0 0 6px rgba(247,214,111,.075), 0 18px 55px rgba(0,0,0,.16);
+      z-index:2;
+    }
+    .hud-top { z-index:31; right:108px; gap:7px; align-items:center; }
+    .hud-box, .trump-pill {
+      border:1px solid rgba(255,232,175,.21);
+      background:linear-gradient(145deg, rgba(2,22,14,.94), rgba(6,36,25,.88));
+      box-shadow:0 10px 28px rgba(0,0,0,.26), inset 0 1px rgba(255,255,255,.08);
+      backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    }
+    .score-hud { gap:9px; padding:8px 11px; min-width:0; }
+    .score-side { display:flex; align-items:baseline; gap:4px; white-space:nowrap; }
+    .score-side > span:first-child { font-size:11px; font-weight:900; }
+    .score-side small { color:#8ea99a; font-size:9px; }
+    .score-divider { color:rgba(255,255,255,.26); font-weight:400; }
+    .round-tricks { color:#d5e6dc; font-size:10px; white-space:nowrap; }
+    .round-tricks b { color:#fff0ba; font-size:13px; font-variant-numeric:tabular-nums; }
+    .carry-badge { color:var(--gold); font-size:9px; font-weight:800; white-space:nowrap; }
+    .score-val { font-size:16px; line-height:1; color:#fff; font-variant-numeric:tabular-nums; }
+    .trump-pill { padding:9px 12px; min-width:120px; text-align:center; color:#ffe7a0; font-size:11px; border-color:rgba(247,214,111,.38); }
+    .turn-hud { gap:4px; white-space:nowrap; font-size:10px; }
+    .turn-hud strong { font-size:15px; color:#ffedb7; font-variant-numeric:tabular-nums; }
+    .leave-room-btn {
+      position:fixed; z-index:80; top:max(10px, env(safe-area-inset-top)); right:11px;
+      min-width:82px; min-height:40px; display:flex; align-items:center; justify-content:center; gap:6px;
+      padding:0 12px; border-radius:13px; border:1px solid rgba(255,143,143,.48);
+      color:#ffe2df; background:linear-gradient(145deg, rgba(112,34,36,.96), rgba(61,16,21,.96));
+      box-shadow:0 8px 24px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.12);
+      font:900 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:.06em;
+      cursor:pointer; transition:transform .18s ease, filter .18s ease, box-shadow .18s ease;
+    }
+    .leave-room-btn:hover { transform:translateY(-2px); filter:brightness(1.12); box-shadow:0 12px 26px rgba(0,0,0,.34); }
+    .leave-room-btn:active { transform:scale(.96); }
+    .leave-room-btn:disabled { opacity:.65; cursor:wait; }
+    .leave-room-btn[hidden] { display:none !important; }
+    .top-bar { right:108px; }
+    .room-pill, .team-legend { box-shadow:0 10px 28px rgba(0,0,0,.22), inset 0 1px rgba(255,255,255,.07); }
+    .g-seat { z-index:16; }
+    .g-avatar {
+      border-width:2px; background:linear-gradient(145deg,#1b6448,#052218);
+      box-shadow:0 9px 24px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.18);
+    }
+    .g-seat.team-a .g-avatar { border-color:rgba(98,207,255,.88); box-shadow:0 0 0 3px rgba(56,189,248,.08),0 9px 24px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.18); }
+    .g-seat.team-b .g-avatar { border-color:rgba(255,177,105,.9); box-shadow:0 0 0 3px rgba(251,146,60,.08),0 9px 24px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.18); }
+    .g-seat.active-turn .g-avatar { animation:championTurn 1.45s ease-in-out infinite; }
+    .g-name { border:1px solid rgba(255,255,255,.12); background:rgba(0,13,8,.84); box-shadow:0 5px 14px rgba(0,0,0,.18); }
+    .center-stage { z-index:14; filter:drop-shadow(0 12px 25px rgba(0,0,0,.20)); }
+    .center-stage::before {
+      content:""; position:absolute; inset:12px 25px; border-radius:50%;
+      border:1px solid rgba(255,225,151,.10); box-shadow:0 0 32px rgba(0,0,0,.14), inset 0 0 24px rgba(0,0,0,.12);
+      pointer-events:none;
+    }
+    .trick-slot { z-index:2; }
+    .trick-slot .card { border:1px solid rgba(0,0,0,.20); box-shadow:0 13px 24px rgba(0,0,0,.40), inset 0 1px rgba(255,255,255,.9); }
+    .hand-dock {
+      z-index:24; height:120px; padding:0 10px max(4px, env(safe-area-inset-bottom));
+      background:linear-gradient(0deg, rgba(1,13,8,.68), rgba(1,13,8,.27) 58%, transparent);
+    }
+    .hand-fan { gap:0; align-items:flex-end; }
+    .hand-fan .card {
+      border:1px solid rgba(0,0,0,.22); box-shadow:0 11px 23px rgba(0,0,0,.43), inset 0 1px rgba(255,255,255,.85);
+      transition:transform .22s cubic-bezier(.2,.8,.2,1), opacity .2s ease, filter .2s ease;
+    }
+    .hand-fan .card.playable { border:1.5px solid rgba(255,224,134,.98); box-shadow:0 12px 25px rgba(0,0,0,.40),0 0 0 1px rgba(247,214,111,.12),inset 0 1px rgba(255,255,255,.85); }
+    .hand-fan .card.playable:hover { transform:translateY(-14px) rotate(0deg); }
+    .hand-fan .card.disabled { opacity:.68; filter:saturate(.82); }
+    .collection-layer { position:absolute; inset:0; z-index:36; pointer-events:none; overflow:visible; }
+    .collection-layer .trick-slot { position:absolute; left:50%; top:50%; transform-origin:center; }
+    .collection-layer .trick-slot.collecting {
+      transform:translate(var(--collect-x),var(--collect-y)) scale(.16) rotate(var(--collect-rotate));
+      opacity:0; filter:drop-shadow(0 0 13px rgba(255,224,142,.72));
+      transition:transform .88s cubic-bezier(.16,1,.3,1),opacity .76s .12s ease;
+    }
+    .collection-layer .trick-slot.collecting .card { box-shadow:0 0 20px rgba(255,228,156,.54); }
+    .collection-label {
+      position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+      margin-top:3px; padding:6px 11px; border:1px solid rgba(255,226,153,.34); border-radius:999px;
+      color:#fff0bd; background:rgba(1,18,11,.86); box-shadow:0 8px 22px rgba(0,0,0,.28);
+      font-size:10px; font-weight:900; white-space:nowrap; opacity:0; animation:winnerLabel .95s .12s ease both;
+    }
+    .action-banner { z-index:38; }
+    .deal-btn { border:1px solid rgba(255,239,193,.52); box-shadow:0 12px 28px rgba(0,0,0,.25),0 0 24px rgba(247,214,111,.12),inset 0 1px rgba(255,255,255,.42); }
+    .trump-picker { border:1px solid rgba(255,228,160,.40); box-shadow:0 18px 45px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08); }
+    .suit-btn { background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.035)); }
+    .modal-backdrop { z-index:75; }
+    .modal-card { border:1px solid rgba(255,225,147,.34); }
+    .result-emblem { margin:0 auto 6px; color:#f8d97d; font-size:20px; letter-spacing:7px; text-shadow:0 4px 20px rgba(247,214,111,.24); }
+    .kapothi-badge { display:inline-block; margin-bottom:8px; padding:5px 12px; border-radius:999px; border:1px solid rgba(248,113,113,.48); color:#ffd4bf; background:rgba(148,55,38,.24); font-size:11px; font-weight:900; letter-spacing:.04em; }
+    .result-message { margin:12px 0 14px; padding:11px 12px; border-radius:14px; border:1px solid rgba(255,225,147,.17); background:rgba(255,255,255,.045); color:#f7e7bc; font-size:12px; line-height:1.55; }
+    .summary-row { gap:12px; }
+    .summary-row strong { color:#fff4d1; }
+    #nextRoundBtn { min-height:48px; }
+    .history-toggle { top:118px; }
+    .history-panel { top:157px; }
+    @keyframes championTurn { 0%,100% { box-shadow:0 0 0 3px rgba(247,214,111,.18),0 0 17px rgba(247,214,111,.38); } 50% { box-shadow:0 0 0 6px rgba(247,214,111,.08),0 0 28px rgba(247,214,111,.70); } }
+    @keyframes winnerLabel { 0% { opacity:0; transform:translate(-50%,-30%) scale(.82); } 22% { opacity:1; transform:translate(-50%,-50%) scale(1.04); } 78% { opacity:1; } 100% { opacity:0; transform:translate(-50%,-68%) scale(.98); } }
+    @media (max-width:600px) {
+      .top-bar { right:104px; left:7px; top:7px; }
+      .team-legend { gap:6px; padding:6px 7px; font-size:9px; }
+      .hud-top { right:101px; left:7px; top:7px; gap:4px; }
+      .score-hud { gap:5px; padding:6px 7px; border-radius:12px; }
+      .score-side { gap:3px; }
+      .score-side > span:first-child { font-size:9px; }
+      .score-val { font-size:13px; }
+      .score-side small { font-size:8px; }
+      .round-tricks { font-size:9px; }
+      .round-tricks b { font-size:11px; }
+      .carry-badge { font-size:8px; }
+      .trump-pill { min-width:84px; padding:7px 7px; font-size:9px; border-radius:12px; }
+      .turn-hud { padding:6px 6px; font-size:9px; border-radius:12px; }
+      .turn-hud strong { font-size:12px; }
+      .leave-room-btn { min-width:76px; min-height:36px; right:7px; top:7px; padding:0 8px; font-size:10px; }
+      .felt-ring { inset:62px 6px 112px; border-radius:28px; }
+      .collection-label { font-size:9px; max-width:calc(100vw - 34px); }
+      .history-toggle { top:119px; }
+      .history-panel { top:157px; }
+    }
+    @media (max-width:420px) {
+      .hud-top { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"score trump" "score turn"; align-items:stretch; }
+      .score-hud { grid-area:score; align-content:center; flex-wrap:wrap; }
+      .trump-pill { grid-area:trump; min-width:92px; }
+      .turn-hud { grid-area:turn; justify-self:end; }
+      .connection-status { top:58px; }
+      .toast { top:82px; }
+      .g-top { top:75px; }
+      .history-toggle { top:133px; }
+      .history-panel { top:170px; }
+    }
+    @media (max-width:360px) {
+      .top-bar { right:96px; }
+      .team-legend { display:none; }
+      .hud-top { right:91px; }
+      .score-hud { gap:4px; padding:6px; }
+      .score-divider { display:none; }
+      .score-side small { display:none; }
+      .round-tricks { flex-basis:100%; }
+      .leave-room-btn { min-width:70px; }
+    }
+    @media (max-height:650px) {
+      .hand-dock { height:92px; }
+      .g-top { top:52px; }
+      .felt-ring { inset:55px 10px 100px; }
+      .history-toggle { top:100px; }
+      .history-panel { top:139px; }
+    }
+
+
+
+    /* ================= PREMIUM OMI EXPERIENCE ================= */
+    html { color-scheme: dark; }
+    body { background:#03130d; }
+    .screen.active { animation: screenReveal .48s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes screenReveal { from { opacity:0; transform:translateY(9px) scale(.992); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+    #lobbyScreen {
+      overflow:auto;
+      background:
+        radial-gradient(ellipse at 14% 10%, rgba(35,142,92,.30), transparent 42%),
+        radial-gradient(ellipse at 90% 86%, rgba(214,164,65,.10), transparent 35%),
+        linear-gradient(145deg,#03150e,#082b1d 52%,#03150e);
+    }
+    #lobbyScreen::before, #seatingScreen::before {
+      content:"♠"; position:fixed; left:-30px; top:8%; font-size:clamp(180px,34vw,360px);
+      line-height:1; color:rgba(255,255,255,.018); transform:rotate(-18deg); pointer-events:none;
+    }
+    #lobbyScreen::after {
+      content:"♦"; position:fixed; right:-24px; bottom:-70px; font-size:clamp(210px,38vw,420px);
+      line-height:1; color:rgba(247,214,111,.028); transform:rotate(14deg); pointer-events:none;
+    }
+    .lobby-card {
+      position:relative; z-index:2; width:min(100%,440px); max-width:440px;
+      padding:clamp(25px,6vw,36px) clamp(20px,5vw,30px) 25px;
+      border:1px solid rgba(255,226,153,.24); border-radius:30px;
+      background:linear-gradient(150deg,rgba(10,48,33,.94),rgba(3,19,13,.94) 72%);
+      box-shadow:0 30px 90px rgba(0,0,0,.52),0 0 0 6px rgba(255,255,255,.018),inset 0 1px rgba(255,255,255,.11);
+      backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+      animation:lobbyRise .65s cubic-bezier(.18,.8,.2,1) both;
+    }
+    @keyframes lobbyRise { from { opacity:0; transform:translateY(20px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .brand { margin-bottom:25px; }
+    .brand .suits { display:inline-block; margin:0 auto 12px; padding:8px 17px; border:1px solid rgba(247,214,111,.28); border-radius:999px; background:rgba(247,214,111,.07); color:#ffe29a; font-size:25px; letter-spacing:8px; text-shadow:0 3px 18px rgba(247,214,111,.28); }
+    .brand h1 { font-size:clamp(34px,8vw,43px); line-height:1.08; letter-spacing:.045em; font-weight:950; color:#ffe7a4; background:linear-gradient(180deg,#fff4ca 0%,#f4cf6c 55%,#c08b27 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:0 12px 28px rgba(247,214,111,.08); }
+    .brand p { margin:9px 0 0; color:#b5cabc; font-size:12px; letter-spacing:.035em; }
+    .field { margin-bottom:16px; }
+    .field label { margin-bottom:8px; color:#c5d9cc; font-size:12px; font-weight:800; }
+    .field input, .join-row input {
+      border:1px solid rgba(211,235,219,.16); border-radius:15px; padding:14px 15px;
+      background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+      box-shadow:inset 0 2px 8px rgba(0,0,0,.16); color:#f8fff9;
+      transition:border-color .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .field input::placeholder,.join-row input::placeholder { color:#799487; }
+    .field input:focus,.join-row input:focus { border-color:rgba(247,214,111,.78); background:rgba(255,255,255,.085); box-shadow:0 0 0 4px rgba(247,214,111,.09),inset 0 2px 8px rgba(0,0,0,.14); }
+    .btn { min-height:48px; font-size:14px; letter-spacing:.01em; transition:transform .2s ease,box-shadow .2s ease,filter .2s ease; }
+    .btn-gold { border:1px solid rgba(255,242,190,.52); background:linear-gradient(135deg,#ffe69a 0%,#f2c455 48%,#c78d22 100%); box-shadow:0 10px 28px rgba(196,139,35,.24),inset 0 1px rgba(255,255,255,.65); }
+    .btn-gold:hover { transform:translateY(-2px); filter:brightness(1.06); box-shadow:0 15px 32px rgba(196,139,35,.32),inset 0 1px rgba(255,255,255,.7); }
+    .btn-outline { border:1px solid rgba(220,238,225,.22); background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.045)); box-shadow:inset 0 1px rgba(255,255,255,.09); }
+    .btn-outline:hover { border-color:rgba(247,214,111,.45); background:rgba(247,214,111,.08); }
+    .divider { margin:19px 0; color:#91ac9c; font-size:10px; font-weight:800; letter-spacing:.08em; }
+    .divider::before,.divider::after { background:linear-gradient(90deg,transparent,rgba(247,214,111,.28),transparent); }
+    .join-row { gap:9px; }
+    .join-row input { flex:0 0 125px; width:125px; letter-spacing:4px; font-size:18px; }
+    .join-row .btn { flex:1; }
+    .status-msg { min-height:22px; margin-top:14px; color:#f6d77e; font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+
+    #seatingScreen {
+      overflow:auto; justify-content:center;
+      background:radial-gradient(ellipse at 50% 34%,rgba(24,111,73,.95),rgba(7,54,36,.98) 50%,#03170f 100%);
+    }
+    #seatingScreen::after { content:""; position:fixed; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 25%,rgba(0,0,0,.24) 100%); }
+    .top-bar { z-index:35; }
+    .room-pill,.team-legend { min-height:38px; border:1px solid rgba(247,214,111,.19); background:linear-gradient(145deg,rgba(2,24,15,.92),rgba(5,40,26,.88)); box-shadow:0 9px 25px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.07); }
+    .team-legend { gap:9px; }
+    .seating-table {
+      z-index:3; height:min(72vh,540px); margin-top:34px; padding:12px;
+      border-radius:44px; border:1px solid rgba(247,214,111,.19);
+      background:radial-gradient(ellipse at center,rgba(2,23,14,.12),rgba(0,0,0,.14));
+      box-shadow:inset 0 0 60px rgba(0,0,0,.15),0 22px 70px rgba(0,0,0,.13);
+    }
+    .team-lines { opacity:.85; }
+    .seat-slot {
+      width:clamp(112px,31vw,142px); min-height:90px; padding:11px 8px;
+      border-radius:19px; background:linear-gradient(145deg,rgba(2,25,16,.92),rgba(8,49,33,.92));
+      box-shadow:0 12px 28px rgba(0,0,0,.23),inset 0 1px rgba(255,255,255,.09);
+      cursor:grab; touch-action:none; user-select:none;
+      transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .22s ease,box-shadow .22s ease,background .22s ease;
+    }
+    .seat-slot:active { cursor:grabbing; }
+    .seat-slot:hover { transform:translateY(-2px); box-shadow:0 16px 34px rgba(0,0,0,.29),inset 0 1px rgba(255,255,255,.12); }
+    .seat-slot.team-a { border-color:rgba(56,189,248,.56); }
+    .seat-slot.team-b { border-color:rgba(251,146,60,.56); }
+    .seat-slot.dragging { opacity:.36; transform:scale(.96); }
+    .seat-slot.drop-target { transform:scale(1.075); border-color:#ffe49a; box-shadow:0 0 0 4px rgba(247,214,111,.12),0 0 30px rgba(247,214,111,.40); }
+    .seat-name { font-size:13px; color:#f8fff9; }
+    .seat-sub { color:#9cb7a9; font-size:10px; }
+    .ready-badge { margin-top:2px; border:1px solid rgba(255,255,255,.10); color:#a8bcb0; background:rgba(255,255,255,.055); }
+    .ready-badge.is-ready { color:#9ff1cb; background:rgba(16,185,129,.15); border-color:rgba(52,211,153,.40); }
+    .center-consensus { padding:10px; border-radius:24px; background:radial-gradient(circle,rgba(2,28,18,.50),rgba(2,28,18,.05) 72%); }
+    .btn-ok { width:118px; height:56px; border:1px solid rgba(255,244,195,.56); border-radius:18px; background:linear-gradient(135deg,#ffe8a1,#f3c456 56%,#be861e); box-shadow:0 12px 30px rgba(0,0,0,.25),0 0 25px rgba(247,214,111,.18),inset 0 1px rgba(255,255,255,.62); transition:transform .2s ease,filter .2s ease; }
+    .btn-ok:hover { transform:translateY(-2px); filter:brightness(1.07); }
+    .btn-ok.confirmed { background:linear-gradient(135deg,#9ef2ce,#21bf82 70%,#08744c); border-color:rgba(176,255,219,.58); }
+    .consensus-hint { color:#d0e0d6; max-width:190px; line-height:1.5; }
+
+    .g-avatar { width:52px; height:52px; font-size:15px; }
+    .g-name { font-size:11px; }
+    .toast { border:1px solid rgba(247,214,111,.20); background:rgba(2,19,12,.88); box-shadow:0 9px 24px rgba(0,0,0,.24); backdrop-filter:blur(12px); }
+    .card { border-radius:10px; }
+    .hand-fan .card.deal-enter { animation:dealPop .48s cubic-bezier(.16,1,.3,1) both; }
+    @keyframes dealPop { 0% { opacity:0; transform:translateY(-55px) scale(.72) rotate(-9deg); } 68% { opacity:1; transform:translateY(4px) scale(1.025) rotate(2deg); } 100% { opacity:1; transform:translateY(0) scale(1) rotate(0); } }
+
+    @media (max-width:600px) {
+      .lobby-card { border-radius:26px; }
+      .seating-table { height:min(69vh,520px); gap:6px; margin-top:42px; }
+      .seat-slot { min-height:78px; padding:8px 5px; }
+      .seat-name { max-width:100px; font-size:11px; }
+      .seat-sub { font-size:9px; }
+      .ready-badge { font-size:9px; padding:2px 6px; }
+      .consensus-hint { max-width:160px; font-size:10px; }
+      .btn-ok { width:100px; height:50px; }
+      .hand-fan .card { width:46px; height:70px; margin-left:-11px; padding:4px; border-radius:8px; }
+      .hand-fan .card:first-child { margin-left:0; }
+      .hand-fan .card-corner { font-size:10px; }
+      .hand-fan .card-center { font-size:19px; }
+      .hand-dock { height:100px; }
+    }
+    @media (max-width:380px) {
+      .lobby-card { padding:23px 16px; }
+      .join-row input { flex-basis:108px; width:108px; }
+      .seat-slot { width:108px; }
+      .seating-table { gap:3px; }
+      .hand-fan .card { width:43px; height:66px; margin-left:-10px; }
+      .hand-fan .card-corner { font-size:9px; }
+      .hand-fan .card-center { font-size:17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
     }
 
   </style>
@@ -992,19 +1301,25 @@
     <div class="felt-ring"></div>
 
     <div class="hud-top">
-      <div class="hud-box score-hud">
-        <span class="dot-a">A කණ්ඩායම:</span>
-        <span id="tokensA" class="score-val">0</span>
-        <span style="color:var(--muted)">|</span>
-        <span class="dot-b">B කණ්ඩායම:</span>
-        <span id="tokensB" class="score-val">0</span>
-        <span id="carryBadge" style="color:var(--gold); font-size:11px;"></span>
+      <div class="hud-box score-hud" aria-label="තරග ටෝකන සහ වටයේ වාර">
+        <div class="score-side">
+          <span class="dot-a">A</span>
+          <strong id="tokensA" class="score-val">0</strong><small>/10</small>
+        </div>
+        <span class="score-divider">·</span>
+        <div class="score-side">
+          <span class="dot-b">B</span>
+          <strong id="tokensB" class="score-val">0</strong><small>/10</small>
+        </div>
+        <span class="score-divider">|</span>
+        <div class="round-tricks">වාර <b id="tricksA">0</b> : <b id="tricksB">0</b></div>
+        <span id="carryBadge" class="carry-badge"></span>
       </div>
 
       <div id="trumpHud" class="trump-pill">තුරුම්පුව තෝරා නැත</div>
 
-      <div class="hud-box">
-        <span>වාරය <strong id="trickNum">1</strong>/8</span>
+      <div class="hud-box turn-hud">
+        <span>වාරය</span><strong id="trickNum">1</strong><span>/8</span>
       </div>
     </div>
 
@@ -1024,13 +1339,14 @@
     <div id="centerStage" class="center-stage">
       <div id="dealerDeck" class="dealer-deck"></div>
       <div id="trickArea"></div>
+      <div id="collectionLayer" class="collection-layer" aria-hidden="true"></div>
     </div>
 
     <div class="action-banner">
       <button id="dealCardsBtn" class="deal-btn" style="display:none;">කාඩ් බෙදන්න</button>
 
       <div id="trumpPicker" class="trump-picker">
-        <div class="trump-picker-title">තුරුම්පු වර්ගය තෝරන්න</div>
+        <div class="trump-picker-title">තුරුම්පුව තෝරන්න · තෝරාගත් විගස සියලු දෙනාට පෙනේ</div>
         <div class="trump-btns">
           <button class="suit-btn black" data-suit="SPADES">♠</button>
           <button class="suit-btn red" data-suit="HEARTS">♥</button>
@@ -1045,35 +1361,43 @@
     </div>
   </section>
 
-  <!-- 4. ROUND / MATCH MODAL -->
-  <div id="roundModal" class="modal-backdrop">
+  <button id="leaveRoomBtn" class="leave-room-btn" type="button" hidden aria-label="කාමරයෙන් පිටවන්න">↗ <span>LEAVE</span></button>
+
+  <!-- 4. ROUND / MATCH RESULT -->
+  <div id="roundModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <div id="kappalTag" class="kappal-badge" style="display:none;">කප්පල් · විශේෂ ජය</div>
-      <h2 id="modalTitle" style="margin:0 0 12px;">වටය අවසන්</h2>
+      <div id="kapothiTag" class="kapothi-badge" style="display:none;">කපෝති · වාර 8ම ජයග්‍රහණය</div>
+      <div class="result-emblem" aria-hidden="true">♠ ♥ ♣ ♦</div>
+      <h2 id="modalTitle" style="margin:0 0 14px;">වටය අවසන්</h2>
       <div class="summary-row">
-        <span class="dot-a">A කණ්ඩායමේ ලකුණු</span>
-        <strong id="ptsA">0</strong>
+        <span class="dot-a">A කණ්ඩායමේ වාර ජය</span>
+        <strong id="tricksAEnd">0</strong>
       </div>
       <div class="summary-row">
-        <span class="dot-b">B කණ්ඩායමේ ලකුණු</span>
-        <strong id="ptsB">0</strong>
+        <span class="dot-b">B කණ්ඩායමේ වාර ජය</span>
+        <strong id="tricksBEnd">0</strong>
       </div>
       <div class="summary-row">
-        <span>ප්‍රතිඵලය</span>
-        <strong id="roundResultText" style="color:var(--gold);">—</strong>
+        <span>මෙම වටයෙන් ලැබූ ටෝකන</span>
+        <strong id="tokensAwarded">0</strong>
       </div>
+      <div class="summary-row">
+        <span>මුළු තරග ටෝකන</span>
+        <strong id="finalTokenTotals">A 0 · B 0</strong>
+      </div>
+      <div class="result-message" id="roundResultText" aria-live="polite">—</div>
       <button id="nextRoundBtn" class="btn btn-gold">ඊළඟ වටය</button>
     </div>
   </div>
-
   <script>
     // ================= OMI RULES & CONSTANTS =================
     const SUITS = ["SPADES", "HEARTS", "CLUBS", "DIAMONDS"];
     const SUIT_SYMBOL = { SPADES: "♠", HEARTS: "♥", CLUBS: "♣", DIAMONDS: "♦" };
     const RED_SUITS = new Set(["HEARTS", "DIAMONDS"]);
     const RANKS = ["7", "8", "9", "10", "J", "Q", "K", "A"];
-    const RANK_STRENGTH = { "7": 1, "8": 2, "Q": 3, "K": 4, "10": 5, "A": 6, "9": 7, "J": 8 };
-    const CARD_POINTS = { "7": 0, "8": 0, "Q": 0, "K": 0, "10": 1, "A": 1, "9": 2, "J": 3 };
+    // Omi card order: A, K, Q, J, 10, 9, 8, 7 (high to low).
+    // Omi scoring counts tricks won, not point values printed on individual cards.
+    const RANK_STRENGTH = { "7": 1, "8": 2, "9": 3, "10": 4, "J": 5, "Q": 6, "K": 7, "A": 8 };
     const WIN_TOKENS = 10;
 
     const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
@@ -1292,7 +1616,7 @@
     function persistGuestSession() {
       try {
         if (!isHost && roomCode) sessionStorage.setItem("omi_guest_session", JSON.stringify({
-          version: 5, roomCode, myName, inviteToken: roomInviteToken, mySeat, lastState: gameState, lastHand: myHand, hostPlayerId, guestResumeToken
+          version: 6, roomCode, myName, inviteToken: roomInviteToken, mySeat, lastState: gameState, lastHand: myHand, hostPlayerId, guestResumeToken
         }));
       } catch (_) {}
     }
@@ -1301,9 +1625,9 @@
       if (!isHost || !roomCode) return;
       try {
         const snapshot = {
-          version: 5, roomCode, myName, myId, roomSecretHex, inviteToken: roomInviteToken,
+          version: 6, roomCode, myName, myId, roomSecretHex, inviteToken: roomInviteToken,
           gameState, hostDecks: Array.from(hostDecks.entries()), hostMasterDeck,
-          hostRoundPts, hostCarryover, hostPlayerTokens: Array.from(hostPlayerTokens.entries()), hostPlayerPublicKeys: Array.from(hostPlayerPublicKeys.entries())
+          hostCarryover, hostPlayerTokens: Array.from(hostPlayerTokens.entries()), hostPlayerPublicKeys: Array.from(hostPlayerPublicKeys.entries())
         };
         sessionStorage.setItem("omi_host_session", JSON.stringify(snapshot));
       } catch (err) {
@@ -1347,7 +1671,26 @@
     }
 
     function teamOfSeat(seatIndex) {
-      return seatIndex % 2 === 0 ? "A" : "B"; // 0 & 2 = Team A, 1 & 3 = Team B
+      return seatIndex % 2 === 0 ? "A" : "B"; // opposite seats are partners
+    }
+
+    // Seats are rendered bottom → left → top → right; moving toward the right-hand
+    // neighbour and playing counter-clockwise therefore decrements the seat index.
+    function nextSeatCounterClockwise(seatIndex) {
+      return (seatIndex + 3) % 4;
+    }
+
+    function secureRandomInt(maxExclusive) {
+      if (!Number.isSafeInteger(maxExclusive) || maxExclusive < 1) throw new Error("Invalid random range.");
+      const range = 0x100000000;
+      const limit = Math.floor(range / maxExclusive) * maxExclusive;
+      const sample = new Uint32Array(1);
+      let value;
+      do {
+        crypto.getRandomValues(sample);
+        value = sample[0];
+      } while (value >= limit);
+      return value % maxExclusive;
     }
 
     function createDeck() {
@@ -1359,12 +1702,12 @@
             suit,
             rank,
             strength: RANK_STRENGTH[rank],
-            points: CARD_POINTS[rank]
           });
         }
       }
+      // Fisher–Yates shuffle using Web Crypto instead of Math.random.
       for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = secureRandomInt(i + 1);
         [deck[i], deck[j]] = [deck[j], deck[i]];
       }
       return deck;
@@ -1385,25 +1728,25 @@
       return matching.length > 0 ? matching : hand;
     }
 
-    function determineTrickWinner(trickCards, trumpSuit, trumpRevealed) {
+    function determineTrickWinner(trickCards, trumpSuit) {
+      if (!Array.isArray(trickCards) || trickCards.length !== 4) return -1;
+      const leadSuit = trickCards[0].card.suit;
       let winner = trickCards[0];
+
       for (let i = 1; i < trickCards.length; i++) {
         const challenger = trickCards[i];
         const wCard = winner.card;
         const cCard = challenger.card;
-
-        const wIsTrump = trumpRevealed && trumpSuit && wCard.suit === trumpSuit;
-        const cIsTrump = trumpRevealed && trumpSuit && cCard.suit === trumpSuit;
+        const wIsTrump = Boolean(trumpSuit && wCard.suit === trumpSuit);
+        const cIsTrump = Boolean(trumpSuit && cCard.suit === trumpSuit);
 
         if (cIsTrump && !wIsTrump) {
           winner = challenger;
-        } else if (cIsTrump && wIsTrump) {
-          if (cCard.strength > wCard.strength) winner = challenger;
-        } else if (!cIsTrump && !wIsTrump) {
-          const leadSuit = trickCards[0].card.suit;
-          if (cCard.suit === leadSuit && (wCard.suit !== leadSuit || cCard.strength > wCard.strength)) {
-            winner = challenger;
-          }
+        } else if (cIsTrump && wIsTrump && cCard.strength > wCard.strength) {
+          winner = challenger;
+        } else if (!cIsTrump && !wIsTrump && cCard.suit === leadSuit &&
+                   (wCard.suit !== leadSuit || cCard.strength > wCard.strength)) {
+          winner = challenger;
         }
       }
       return winner.seat;
@@ -1423,7 +1766,6 @@
     // Host-only state
     let hostDecks = new Map();
     let hostMasterDeck = [];
-    let hostRoundPts = { A: 0, B: 0 };
     let hostCarryover = 0;
     let hostLastSeen = new Map(); // playerId -> timestamp
     let botTimer = null;
@@ -1436,13 +1778,15 @@
       tokens: { A: 0, B: 0 },
       carryover: 0,
       dealerIndex: 0,
-      trumpCallerIndex: 1,
+      trumpCallerIndex: 3,
       trumpSuit: null,
       trumpRevealed: false,
       trumpCallerTeam: "B",
       trickNum: 1,
-      currentTurn: 1,
+      currentTurn: 3,
       trickCards: [],
+      tricks: { A: 0, B: 0 },
+      lastTrickResult: null,
       lastRoundSummary: null,
       history: [],
       statusText: "ආසන සකස් කර OK තහවුරු කරන්න."
@@ -1451,6 +1795,8 @@
     function showScreen(id) {
       document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
       document.getElementById(id).classList.add("active");
+      const leaveBtn = document.getElementById("leaveRoomBtn");
+      if (leaveBtn) leaveBtn.hidden = (id === "lobbyScreen" || !roomCode);
     }
 
     function setLobbyStatus(msg) {
@@ -1543,8 +1889,9 @@
               null, null, null
             ],
             tokens: { A: 0, B: 0 }, carryover: 0, dealerIndex: 0,
-            trumpCallerIndex: 1, trumpSuit: null, trumpRevealed: false,
-            trumpCallerTeam: "B", trickNum: 1, currentTurn: 1, trickCards: [],
+            trumpCallerIndex: 3, trumpSuit: null, trumpRevealed: false,
+            trumpCallerTeam: "B", trickNum: 1, currentTurn: 3, trickCards: [],
+            tricks: { A: 0, B: 0 }, lastTrickResult: null,
             lastRoundSummary: null, history: [],
             statusText: "ආරක්ෂිත කාමරය සූදානම්. සම්පූර්ණ ආරාධනා කේතය මිතුරන්ට යවන්න."
           };
@@ -1668,9 +2015,13 @@
           hostLastSeen.set(pkt.playerId, Date.now());
           const seat = gameState.seats.findIndex(s => s && s.playerId === pkt.playerId);
           if (seat !== -1) handleActionFromSeat(seat, pkt.action);
+        } else if (envelope?.kind === "peer" && pkt.type === "LEAVE" && pkt.playerId === envelope.from) {
+          handleIntentionalPlayerLeave(pkt.playerId);
         }
       } else {
-        if (envelope?.kind === "room" && pkt.type === "ROOM_RECONNECT") {
+        if (envelope?.kind === "room" && pkt.type === "ROOM_CLOSED") {
+          resetRoomToLobby(pkt.reason || "සත්කාරකයා කාමරය වසා දැමුවා.");
+        } else if (envelope?.kind === "room" && pkt.type === "ROOM_RECONNECT") {
           hostPeerKey = null;
           hostPlayerId = "";
           sendGuestJoin();
@@ -1699,6 +2050,115 @@
           }
           setConnectionStatus("online", "ආරක්ෂිත ක්‍රීඩා සම්බන්ධතාව සක්‍රීයයි");
         }
+      }
+    }
+
+    function handleIntentionalPlayerLeave(playerId) {
+      if (!isHost || !playerId) return;
+      const seat = gameState.seats.findIndex(slot => slot && slot.playerId === playerId);
+      if (seat < 0) return;
+      const slot = gameState.seats[seat];
+      hostLastSeen.delete(playerId);
+      hostPeerKeys.delete(playerId);
+
+      if (gameState.phase === "SEATING") {
+        gameState.seats[seat] = null;
+        gameState.seats.forEach(player => { if (player) player.ready = false; });
+        hostPlayerTokens.delete(playerId);
+        hostPlayerPublicKeys.delete(playerId);
+        hostDecks.delete(seat);
+        logGameEvent(`${slot.name} කැමැත්තෙන් කාමරයෙන් පිටවිය.`);
+        gameState.statusText = `${slot.name} කාමරයෙන් පිටවිය. හිස් ආසනයකට නව ක්‍රීඩකයෙකුට එක්විය හැකියි.`;
+      } else if (!slot.isBot) {
+        slot.isBot = true;
+        logGameEvent(`${slot.name} ක්‍රීඩාවෙන් පිටවිය. ඉතිරි වටය ස්වයංක්‍රීය ක්‍රීඩකයා දිගටම කරයි.`);
+        gameState.statusText = `${slot.name} පිටවිය — ඔහුගේ/ඇයගේ ආසනයට ස්වයංක්‍රීය ක්‍රීඩකයා ක්‍රීඩා කරයි.`;
+      }
+      broadcastState();
+      scheduleBotIfNeeded();
+    }
+
+    function resetRoomToLobby(message) {
+      if (guestHeartbeatTimer) clearInterval(guestHeartbeatTimer);
+      if (watchdogTimer) clearInterval(watchdogTimer);
+      if (botTimer) clearTimeout(botTimer);
+      if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
+      guestHeartbeatTimer = watchdogTimer = botTimer = guestJoinTimeout = null;
+      try {
+        sessionStorage.removeItem("omi_host_session");
+        sessionStorage.removeItem("omi_guest_session");
+      } catch (_) {}
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (_) {}
+      }
+      mqttClient = null;
+      roomCode = "";
+      roomTopic = "";
+      roomSecretHex = "";
+      roomInviteToken = "";
+      roomCryptoKey = null;
+      hostPeerKeys = new Map();
+      hostPlayerTokens = new Map();
+      hostPlayerPublicKeys = new Map();
+      hostPeerKey = null;
+      hostPlayerId = "";
+      guestResumeToken = "";
+      hostDecks = new Map();
+      hostMasterDeck = [];
+      hostCarryover = 0;
+      hostLastSeen = new Map();
+      myHand = [];
+      lastHandIds = "";
+      isHost = false;
+      mySeat = 0;
+      prevPhase = "";
+      prevTrumpRevealed = false;
+      prevTrumpSuit = null;
+      lastCollectionAnimationId = "";
+      lastModalSignature = "";
+      if (roundModalTimer) clearTimeout(roundModalTimer);
+      roundModalTimer = null;
+      const roundModal = document.getElementById("roundModal");
+      if (roundModal) roundModal.classList.remove("active");
+      const collectionLayer = document.getElementById("collectionLayer");
+      if (collectionLayer) collectionLayer.innerHTML = "";
+      lastDisplayedTokens = { A: null, B: null };
+      lastDisplayedTricks = { A: null, B: null };
+      isHost = false;
+      mySeat = 0;
+      gameState = {
+        phase: "SEATING", seats: [null, null, null, null], tokens: { A: 0, B: 0 },
+        carryover: 0, dealerIndex: 0, trumpCallerIndex: 3, trumpSuit: null,
+        trumpRevealed: false, trumpCallerTeam: "B", trickNum: 1, currentTurn: 3,
+        trickCards: [], tricks: { A: 0, B: 0 }, lastTrickResult: null,
+        lastRoundSummary: null, history: [], statusText: "නව කාමරයක් සෑදීමට හෝ ආරාධනා කේතයක් ඇතුළත් කිරීමට සූදානම්."
+      };
+      const leaveBtn = document.getElementById("leaveRoomBtn");
+      if (leaveBtn) leaveBtn.hidden = true;
+      setConnectionStatus("offline", "කාමරයෙන් පිටවී ඇත");
+      showScreen("lobbyScreen");
+      setLobbyStatus(message || "කාමරයෙන් පිටවිය.");
+    }
+
+    async function leaveRoom() {
+      if (!roomCode) return;
+      const promptText = isHost
+        ? "ඔබ සත්කාරකයා ලෙස පිටවුවහොත් මෙම කාමරය සියලු දෙනාටම අවසන් වේ. පිටවීමට කැමතිද?"
+        : "මෙම කාමරයෙන් පිටවීමට කැමතිද? ක්‍රීඩාවේදී ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයා භාරගනී.";
+      if (!window.confirm(promptText)) return;
+
+      const btn = document.getElementById("leaveRoomBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "පිටවෙමින්..."; }
+      try {
+        if (isHost) {
+          await publishRoomPacket({ type: "ROOM_CLOSED", reason: "සත්කාරකයා කාමරය වසා දැමුවා." });
+        } else if (hostPeerKey) {
+          await publishPeerPacket("HOST", { type: "LEAVE", playerId: myId });
+        }
+        await new Promise(resolve => setTimeout(resolve, 260));
+      } finally {
+        resetRoomToLobby(isHost ? "කාමරය වසා දමා පිටවිය." : "කාමරයෙන් පිටවිය.");
+        if (btn) { btn.disabled = false; btn.textContent = "↗ LEAVE"; }
       }
     }
 
@@ -1874,6 +2334,7 @@
         if (!SUITS.includes(action.suit)) return;
 
         gameState.trumpSuit = action.suit;
+        gameState.trumpRevealed = true;
         gameState.trumpCallerTeam = teamOfSeat(seat);
         logGameEvent(`${gameState.seats[seat].name} තුරුම්පුව ${SUIT_SYMBOL[action.suit]} ලෙස තෝරාගත්තා.`);
         gameState.phase = "WAIT_DEAL_2";
@@ -1898,19 +2359,9 @@
         gameState.trickCards.push({ seat, card });
         logGameEvent(`${gameState.seats[seat].name} ${card.rank}${SUIT_SYMBOL[card.suit]} කාඩ්පත ක්‍රීඩා කළා.`);
 
-        if (!gameState.trumpRevealed && gameState.trumpSuit && card.suit === gameState.trumpSuit) {
-          const leadSuit = gameState.trickCards[0].card.suit;
-          if (card.suit !== leadSuit) {
-            gameState.trumpRevealed = true;
-            gameState.statusText = `තුරුම්පුව හෙළි විය: ${SUIT_SYMBOL[gameState.trumpSuit]}!`;
-          }
-        }
-
         if (gameState.trickCards.length < 4) {
-          gameState.currentTurn = (gameState.currentTurn + 1) % 4;
-          if (!gameState.trumpRevealed) {
-            gameState.statusText = `දැන් ${gameState.seats[gameState.currentTurn].name} ගේ වාරයයි...`;
-          }
+          gameState.currentTurn = nextSeatCounterClockwise(gameState.currentTurn);
+          gameState.statusText = `දැන් ${gameState.seats[gameState.currentTurn]?.name || "ඊළඟ ක්‍රීඩකයා"} ගේ වාරයයි...`;
           broadcastState();
           scheduleBotIfNeeded();
         } else {
@@ -1923,7 +2374,7 @@
 
       if (action.type === "NEXT_ROUND") {
         if (gameState.phase === "ROUND_END") {
-          startNewRound((gameState.dealerIndex + 1) % 4, false);
+          startNewRound(nextSeatCounterClockwise(gameState.dealerIndex), false);
         } else if (gameState.phase === "MATCH_END") {
           gameState.tokens = { A: 0, B: 0 };
           hostCarryover = 0;
@@ -1938,18 +2389,19 @@
       hostDecks.set(1, []);
       hostDecks.set(2, []);
       hostDecks.set(3, []);
-      hostRoundPts = { A: 0, B: 0 };
       if (resetCarryover) hostCarryover = 0;
 
       gameState.phase = "WAIT_DEAL_1";
       gameState.dealerIndex = dealerIdx;
-      gameState.trumpCallerIndex = (dealerIdx + 1) % 4;
+      gameState.trumpCallerIndex = nextSeatCounterClockwise(dealerIdx);
       gameState.trumpSuit = null;
       gameState.trumpRevealed = false;
       gameState.trumpCallerTeam = teamOfSeat(gameState.trumpCallerIndex);
       gameState.trickNum = 1;
       gameState.currentTurn = -1;
       gameState.trickCards = [];
+      gameState.tricks = { A: 0, B: 0 };
+      gameState.lastTrickResult = null;
       gameState.lastRoundSummary = null;
       gameState.carryover = hostCarryover;
       gameState.statusText = `කාඩ් බෙදන්න: ${gameState.seats[dealerIdx].name}ගේ වාරයයි.`;
@@ -1961,9 +2413,10 @@
 
     function dealFirst4() {
       for (let round = 0; round < 4; round++) {
-        for (let offset = 1; offset <= 4; offset++) {
-          const seat = (gameState.dealerIndex + offset) % 4;
+        let seat = nextSeatCounterClockwise(gameState.dealerIndex);
+        for (let cardNo = 0; cardNo < 4; cardNo++) {
           hostDecks.get(seat).push(hostMasterDeck.pop());
+          seat = nextSeatCounterClockwise(seat);
         }
       }
       gameState.phase = "SELECT_TRUMP";
@@ -1976,9 +2429,10 @@
 
     function dealNext4() {
       for (let round = 0; round < 4; round++) {
-        for (let offset = 1; offset <= 4; offset++) {
-          const seat = (gameState.dealerIndex + offset) % 4;
+        let seat = nextSeatCounterClockwise(gameState.dealerIndex);
+        for (let cardNo = 0; cardNo < 4; cardNo++) {
           hostDecks.get(seat).push(hostMasterDeck.pop());
+          seat = nextSeatCounterClockwise(seat);
         }
       }
       gameState.phase = "PLAYING";
@@ -1991,57 +2445,80 @@
 
     function resolveCompletedTrick() {
       if (!isHost || !Array.isArray(gameState.trickCards) || gameState.trickCards.length !== 4) return;
-      const winnerSeat = determineTrickWinner(gameState.trickCards, gameState.trumpSuit, gameState.trumpRevealed);
-      const winnerTeam = teamOfSeat(winnerSeat);
-      const pts = gameState.trickCards.reduce((sum, item) => sum + item.card.points, 0);
-      hostRoundPts[winnerTeam] += pts;
-      logGameEvent(`${gameState.seats[winnerSeat].name} වාරය ජයගත්තා. කණ්ඩායම ${winnerTeam}ට ${pts} ලකුණු.`);
-      gameState.trickCards = [];
 
-      if (gameState.trickNum < 8) {
-        gameState.trickNum += 1;
+      const completedCards = gameState.trickCards.map(item => ({ seat: item.seat, card: { ...item.card } }));
+      const winnerSeat = determineTrickWinner(completedCards, gameState.trumpSuit);
+      if (winnerSeat < 0) return;
+      const winnerTeam = teamOfSeat(winnerSeat);
+      const winnerName = gameState.seats[winnerSeat]?.name || `ක්‍රීඩකයා ${winnerSeat + 1}`;
+      gameState.tricks = gameState.tricks || { A: 0, B: 0 };
+      gameState.tricks[winnerTeam] = (Number(gameState.tricks[winnerTeam]) || 0) + 1;
+      const completedTrickNumber = gameState.trickNum;
+
+      // Public animation record lets all four devices draw the played cards toward the winner.
+      gameState.lastTrickResult = {
+        id: `${Date.now()}-${completedTrickNumber}-${winnerSeat}`,
+        at: Date.now(),
+        winnerSeat,
+        winnerTeam,
+        winnerName,
+        cards: completedCards,
+        tricksA: gameState.tricks.A,
+        tricksB: gameState.tricks.B
+      };
+      gameState.trickCards = [];
+      logGameEvent(`${winnerName} වාරය ජයගත්තා. කණ්ඩායම ${winnerTeam} දැන් වාර ${gameState.tricks[winnerTeam]}ක් ජයගෙන ඇත.`);
+
+      if (completedTrickNumber < 8) {
+        gameState.trickNum = completedTrickNumber + 1;
         gameState.currentTurn = winnerSeat;
-        gameState.statusText = `${gameState.seats[winnerSeat].name} මෙම වාරය ජයගත්තා (+${pts} ලකුණු)`;
+        gameState.statusText = `${winnerName} වාරය ජයගත්තා · A ${gameState.tricks.A} : ${gameState.tricks.B} B`;
         broadcastState();
         scheduleBotIfNeeded();
-      } else {
-        const aPts = hostRoundPts.A;
-        const bPts = hostRoundPts.B;
-        const callerTeam = gameState.trumpCallerTeam;
-        const defenderTeam = callerTeam === "A" ? "B" : "A";
-
-        let isKappal = false;
-        let resultText = "";
-
-        if (aPts === bPts) {
-          hostCarryover += 1;
-          resultText = `සම තත්ත්වයක් (${aPts}-${bPts})! අමතර ලකුණක් ඉදිරියට ගෙන යයි.`;
-        } else {
-          const winner = aPts > bPts ? "A" : "B";
-          if (winner === callerTeam) {
-            const gain = 1 + hostCarryover;
-            gameState.tokens[callerTeam] += gain;
-            hostCarryover = 0;
-            resultText = `කණ්ඩායම ${callerTeam} ජයග්‍රහණය කළා! ලකුණු +${gain}`;
-          } else {
-            isKappal = true;
-            const gain = 2 + hostCarryover;
-            gameState.tokens[defenderTeam] += gain;
-            hostCarryover = 0;
-            resultText = `කප්පල්! කණ්ඩායම ${defenderTeam} ජයග්‍රහණය කළා! ලකුණු +${gain}`;
-          }
-        }
-
-        gameState.carryover = hostCarryover;
-        const matchWinner = gameState.tokens.A >= WIN_TOKENS ? "A" : (gameState.tokens.B >= WIN_TOKENS ? "B" : null);
-
-        gameState.lastRoundSummary = { aPts, bPts, isKappal, resultText, matchWinner };
-        logGameEvent(`වටය අවසන්: A ${aPts} - B ${bPts}. ${resultText}`);
-        if (matchWinner) logGameEvent(`තරගය අවසන්. කණ්ඩායම ${matchWinner} ජයග්‍රහණය කළා.`);
-        gameState.phase = matchWinner ? "MATCH_END" : "ROUND_END";
-        gameState.currentTurn = -1;
-        broadcastState();
+        return;
       }
+
+      const aTricks = gameState.tricks.A;
+      const bTricks = gameState.tricks.B;
+      const callerTeam = gameState.trumpCallerTeam;
+      const winner = aTricks > bTricks ? "A" : bTricks > aTricks ? "B" : null;
+      let isKapothi = false;
+      let tokensAwarded = 0;
+      let resultText = "";
+
+      if (!winner) {
+        hostCarryover += 1;
+        resultText = `වාර 4 බැගින් සමයි (${aTricks}–${bTricks}). ඊළඟ ජයග්‍රාහී වටයට අමතර ටෝකනයක් එක්වේ.`;
+        logGameEvent("වාර 4–4 ලෙස සම විය. අමතර ටෝකනයක් ඊළඟ වටයට ගෙන ගියා.");
+      } else {
+        const winnerTricks = winner === "A" ? aTricks : bTricks;
+        const baseTokens = winnerTricks === 8 ? 3 : (winner === callerTeam ? 1 : 2);
+        isKapothi = winnerTricks === 8;
+        tokensAwarded = baseTokens + hostCarryover;
+        gameState.tokens[winner] = (Number(gameState.tokens[winner]) || 0) + tokensAwarded;
+        hostCarryover = 0;
+
+        if (isKapothi) {
+          resultText = `කපෝති! කණ්ඩායම ${winner} වාර 8ම ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+        } else if (winner === callerTeam) {
+          resultText = `තුරුම්පු තෝරාගත් කණ්ඩායම ${winner} වාර ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+        } else {
+          resultText = `තුරුම්පු කණ්ඩායම පරාජය කළ කණ්ඩායම ${winner} වාර ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+        }
+      }
+
+      gameState.carryover = hostCarryover;
+      const matchWinner = gameState.tokens.A >= WIN_TOKENS ? "A" : (gameState.tokens.B >= WIN_TOKENS ? "B" : null);
+      gameState.lastRoundSummary = {
+        aTricks, bTricks, winnerTeam: winner, callerTeam, isKapothi,
+        tokensAwarded, tokensA: gameState.tokens.A, tokensB: gameState.tokens.B,
+        carryover: hostCarryover, resultText, matchWinner
+      };
+      logGameEvent(`වටය අවසන්: A වාර ${aTricks} – B වාර ${bTricks}. ${resultText}`);
+      if (matchWinner) logGameEvent(`තරගය අවසන්. කණ්ඩායම ${matchWinner} ටෝකන ${gameState.tokens[matchWinner]}ක් ලබා ජයග්‍රහණය කළා.`);
+      gameState.phase = matchWinner ? "MATCH_END" : "ROUND_END";
+      gameState.currentTurn = -1;
+      broadcastState();
     }
 
     // ================= SMART BOT AI =================
@@ -2148,13 +2625,13 @@
         el.dataset.seat = seatIdx;
 
         if (!slot) {
-          el.innerHTML = `<div class="seat-name" style="color:var(--muted)">Empty Seat ${seatIdx + 1}</div><div class="seat-sub">සම්බන්ධ වෙමින්...</div>`;
+          el.innerHTML = `<div class="seat-name" style="color:var(--muted)">හිස් ආසනය ${seatIdx + 1}</div><div class="seat-sub">ක්‍රීඩකයෙකු බලාපොරොත්තුවෙන්</div>`;
         } else {
           const isMe = slot.playerId === myId;
           el.innerHTML = `
-            <div class="seat-name">${escapeHtml(slot.name)}${isMe ? " (You)" : ""}</div>
-            <div class="seat-sub">Team ${team} · Seat ${seatIdx + 1}</div>
-            <div class="ready-badge ${slot.ready ? "is-ready" : ""}">${slot.ready ? "✓ OK" : "තහවුරු කර නැත"}</div>
+            <div class="seat-name">${escapeHtml(slot.name)}${isMe ? " (ඔබ)" : ""}</div>
+            <div class="seat-sub">${team} කණ්ඩායම · ආසනය ${seatIdx + 1}</div>
+            <div class="ready-badge ${slot.ready ? "is-ready" : ""}">${slot.ready ? "✓ සූදානම්" : "සූදානම් නැත"}</div>
           `;
         }
       });
@@ -2162,7 +2639,7 @@
       const mySlot = gameState.seats[mySeat];
       const okBtn = document.getElementById("okReadyBtn");
       okBtn.classList.toggle("confirmed", Boolean(mySlot && mySlot.ready));
-      okBtn.textContent = mySlot && mySlot.ready ? "✓ OK" : "OK";
+      okBtn.textContent = mySlot && mySlot.ready ? "✓ සූදානම්" : "සූදානම්";
 
       const readyCount = gameState.seats.filter(s => s && s.ready).length;
       document.getElementById("consensusText").textContent = `${gameState.statusText} (${readyCount}/4 OK)`;
@@ -2238,17 +2715,43 @@
     let prevPhase = "";
     let prevTrumpRevealed = false;
     let prevTrumpSuit = null;
+    let lastCollectionAnimationId = "";
+    let roundModalTimer = null;
+    let lastModalSignature = "";
+    let lastDisplayedTokens = { A: null, B: null };
+    let lastDisplayedTricks = { A: null, B: null };
+
+    function pulseScoreElement(id, className) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove(className);
+      void el.offsetWidth;
+      el.classList.add(className);
+    }
 
     function renderGameTable() {
-      document.getElementById("tokensA").textContent = gameState.tokens.A;
-      document.getElementById("tokensB").textContent = gameState.tokens.B;
-      document.getElementById("carryBadge").textContent = gameState.carryover > 0 ? `+${gameState.carryover} ඉදිරියට` : "";
+      const tokensA = Number(gameState.tokens?.A) || 0;
+      const tokensB = Number(gameState.tokens?.B) || 0;
+      const tricksA = Number(gameState.tricks?.A) || 0;
+      const tricksB = Number(gameState.tricks?.B) || 0;
+      if (lastDisplayedTokens.A !== null && tokensA > lastDisplayedTokens.A) pulseScoreElement("tokensA", "score-bump");
+      if (lastDisplayedTokens.B !== null && tokensB > lastDisplayedTokens.B) pulseScoreElement("tokensB", "score-bump");
+      if (lastDisplayedTricks.A !== null && tricksA > lastDisplayedTricks.A) pulseScoreElement("tricksA", "counter-bump");
+      if (lastDisplayedTricks.B !== null && tricksB > lastDisplayedTricks.B) pulseScoreElement("tricksB", "counter-bump");
+      lastDisplayedTokens = { A: tokensA, B: tokensB };
+      lastDisplayedTricks = { A: tricksA, B: tricksB };
+      document.getElementById("tokensA").textContent = tokensA;
+      document.getElementById("tokensB").textContent = tokensB;
+      document.getElementById("tricksA").textContent = tricksA;
+      document.getElementById("tricksB").textContent = tricksB;
+      document.getElementById("carryBadge").textContent = gameState.carryover > 0 ? `+${gameState.carryover} අමතර` : "";
       document.getElementById("trickNum").textContent = gameState.trickNum;
 
       const trumpHud = document.getElementById("trumpHud");
       if (gameState.trumpSuit) {
-        trumpHud.textContent = `තෝරාගත් තුරුම්පුව: ${SUIT_SYMBOL[gameState.trumpSuit]}`;
-        if (!prevTrumpSuit || prevTrumpSuit !== gameState.trumpSuit) {
+        const suitNames = { SPADES: "පික්", HEARTS: "හර්ට්", CLUBS: "ක්ලබ්", DIAMONDS: "ඩයමන්ඩ්" };
+        trumpHud.textContent = `තුරුම්පුව ${SUIT_SYMBOL[gameState.trumpSuit]} · ${suitNames[gameState.trumpSuit]}`;
+        if (prevTrumpSuit !== gameState.trumpSuit) {
           trumpHud.classList.remove("reveal-pop");
           void trumpHud.offsetWidth;
           trumpHud.classList.add("reveal-pop");
@@ -2257,7 +2760,7 @@
         trumpHud.textContent = "තුරුම්පුව තෝරා නැත";
       }
       prevTrumpSuit = gameState.trumpSuit || null;
-      prevTrumpRevealed = gameState.trumpRevealed;
+      prevTrumpRevealed = Boolean(gameState.trumpRevealed);
 
       document.getElementById("statusToast").textContent = gameState.statusText || "";
       if (mqttClient?.connected) setConnectionStatus("online", "සජීවී සම්බන්ධතාව සක්‍රීයයි");
@@ -2271,31 +2774,57 @@
         "visible",
         gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2"
       );
-
       const isMyDeal = (gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2") && mySeat === gameState.dealerIndex;
       document.getElementById("dealCardsBtn").style.display = isMyDeal ? "block" : "none";
-
       const isMyTrump = gameState.phase === "SELECT_TRUMP" && mySeat === gameState.trumpCallerIndex;
       document.getElementById("trumpPicker").classList.toggle("active", isMyTrump);
 
       renderTrickArea();
       renderHandCards();
+      renderRoundModal();
+      prevPhase = gameState.phase;
+    }
 
+    function renderRoundModal() {
       const modal = document.getElementById("roundModal");
-      if (gameState.phase === "ROUND_END" || gameState.phase === "MATCH_END") {
-        const s = gameState.lastRoundSummary || { aPts: 0, bPts: 0, isKappal: false, resultText: "", matchWinner: null };
-        document.getElementById("kappalTag").style.display = s.isKappal ? "inline-block" : "none";
-        document.getElementById("modalTitle").textContent = s.matchWinner ? `කණ්ඩායම ${s.matchWinner} ජයග්‍රහණය කළා!` : "වටය අවසන්";
-        document.getElementById("ptsA").textContent = s.aPts;
-        document.getElementById("ptsB").textContent = s.bPts;
-        document.getElementById("roundResultText").textContent = s.resultText;
-        document.getElementById("nextRoundBtn").textContent = s.matchWinner ? "නැවත ක්‍රීඩා කරන්න" : "ඊළඟ වටය";
-        modal.classList.add("active");
-      } else {
+      const isFinished = gameState.phase === "ROUND_END" || gameState.phase === "MATCH_END";
+      if (!isFinished) {
         modal.classList.remove("active");
+        lastModalSignature = "";
+        if (roundModalTimer) clearTimeout(roundModalTimer);
+        roundModalTimer = null;
+        return;
       }
 
-      prevPhase = gameState.phase;
+      const summary = gameState.lastRoundSummary || {
+        aTricks: 0, bTricks: 0, isKapothi: false, tokensAwarded: 0,
+        tokensA: gameState.tokens.A, tokensB: gameState.tokens.B,
+        resultText: "", matchWinner: null
+      };
+      document.getElementById("kapothiTag").style.display = summary.isKapothi ? "inline-block" : "none";
+      document.getElementById("modalTitle").textContent = summary.matchWinner
+        ? `කණ්ඩායම ${summary.matchWinner} තරගය ජයග්‍රහණය කළා!`
+        : "වටය අවසන්";
+      document.getElementById("tricksAEnd").textContent = summary.aTricks ?? 0;
+      document.getElementById("tricksBEnd").textContent = summary.bTricks ?? 0;
+      document.getElementById("tokensAwarded").textContent = summary.tokensAwarded ? `+${summary.tokensAwarded}` : "0";
+      document.getElementById("finalTokenTotals").textContent = `A ${summary.tokensA ?? gameState.tokens.A} · B ${summary.tokensB ?? gameState.tokens.B}`;
+      document.getElementById("roundResultText").textContent = summary.resultText || "—";
+      document.getElementById("nextRoundBtn").textContent = summary.matchWinner ? "නැවත තරගයක් ආරම්භ කරන්න" : "ඊළඟ වටය";
+
+      const signature = `${gameState.phase}:${gameState.lastTrickResult?.id || "none"}`;
+      if (signature !== lastModalSignature) {
+        lastModalSignature = signature;
+        if (roundModalTimer) clearTimeout(roundModalTimer);
+        modal.classList.remove("active");
+        const trickAge = Date.now() - Number(gameState.lastTrickResult?.at || 0);
+        const delay = gameState.lastTrickResult && trickAge < 3200 ? Math.max(0, 1350 - trickAge) : 0;
+        roundModalTimer = setTimeout(() => {
+          if (gameState.phase === "ROUND_END" || gameState.phase === "MATCH_END") modal.classList.add("active");
+        }, delay);
+      } else if (!roundModalTimer) {
+        modal.classList.add("active");
+      }
     }
 
     function renderOpponentSeat(container, seatIdx) {
@@ -2334,8 +2863,41 @@
 
     function renderTrickArea() {
       const area = document.getElementById("trickArea");
+      const result = gameState.lastTrickResult;
+      if (result?.id && result.id !== lastCollectionAnimationId && Array.isArray(result.cards) && Date.now() - Number(result.at || 0) < 9000) {
+        lastCollectionAnimationId = result.id;
+        const layer = document.getElementById("collectionLayer");
+        layer.innerHTML = "";
+        const winnerPos = getRelativeViewPos(result.winnerSeat);
+        const vectors = {
+          bottom: [0, 132], top: [0, -132], left: [-168, 0], right: [168, 0]
+        };
+        const [targetX, targetY] = vectors[winnerPos] || [0, 120];
+
+        result.cards.forEach((item, index) => {
+          const position = getRelativeViewPos(item.seat);
+          const wrapper = document.createElement("div");
+          wrapper.className = `trick-slot collection-flight from-${position}`;
+          wrapper.style.setProperty("--collect-x", `${targetX}px`);
+          wrapper.style.setProperty("--collect-y", `${targetY}px`);
+          wrapper.style.setProperty("--collect-rotate", `${(index - 1.5) * 13}deg`);
+          wrapper.appendChild(createCardElement(item.card));
+          layer.appendChild(wrapper);
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            setTimeout(() => wrapper.classList.add("collecting"), 110 + index * 45);
+          }));
+        });
+        const winLabel = document.createElement("div");
+        winLabel.className = "collection-label";
+        winLabel.textContent = `${result.winnerName} · ${result.winnerTeam} කණ්ඩායම වාරය ජයගත්තා`;
+        layer.appendChild(winLabel);
+        setTimeout(() => {
+          if (lastCollectionAnimationId === result.id) layer.innerHTML = "";
+        }, 1320);
+      }
+
       area.innerHTML = "";
-      gameState.trickCards.forEach(item => {
+      (gameState.trickCards || []).forEach(item => {
         const pos = getRelativeViewPos(item.seat);
         const wrapper = document.createElement("div");
         wrapper.className = `trick-slot from-${pos}`;
@@ -2429,6 +2991,8 @@
       sendAction({ type: "NEXT_ROUND" });
     });
 
+    document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
+
     document.getElementById("historyToggle").addEventListener("click", () => {
       const panel = document.getElementById("historyPanel");
       const opening = panel.hidden;
@@ -2451,7 +3015,11 @@
       let hostSnapshot = null;
       try { hostSnapshot = JSON.parse(sessionStorage.getItem("omi_host_session") || "null"); } catch (_) {}
 
-      if (hostSnapshot && hostSnapshot.version === 5 && hostSnapshot.myId === myId && /^\d{5}$/.test(hostSnapshot.roomCode || "") && Array.isArray(hostSnapshot.gameState?.seats) && /^[a-f0-9]{64}$/i.test(hostSnapshot.roomSecretHex || "")) {
+      if (hostSnapshot && hostSnapshot.version === 5) {
+        setLobbyStatus("නව සංස්කරණයේ සැබෑ ඕමි ලකුණු ක්‍රමයට ගැළපීමට නව කාමරයක් ආරම්භ කරන්න. පැරණි වටයේ ලකුණු වෙනස් ක්‍රමයකින් ගණනය කර තිබුණා.");
+      }
+
+      if (hostSnapshot && hostSnapshot.version === 6 && hostSnapshot.myId === myId && /^\d{5}$/.test(hostSnapshot.roomCode || "") && Array.isArray(hostSnapshot.gameState?.seats) && /^[a-f0-9]{64}$/i.test(hostSnapshot.roomSecretHex || "")) {
         try {
           roomCode = hostSnapshot.roomCode;
           roomSecretHex = hostSnapshot.roomSecretHex;
@@ -2460,9 +3028,10 @@
           isHost = true;
           gameState = hostSnapshot.gameState;
           if (!Array.isArray(gameState.history)) gameState.history = [];
+          if (!gameState.tricks) gameState.tricks = { A: 0, B: 0 };
+          if (!("lastTrickResult" in gameState)) gameState.lastTrickResult = null;
           hostDecks = new Map(Array.isArray(hostSnapshot.hostDecks) ? hostSnapshot.hostDecks : []);
           hostMasterDeck = Array.isArray(hostSnapshot.hostMasterDeck) ? hostSnapshot.hostMasterDeck : [];
-          hostRoundPts = hostSnapshot.hostRoundPts || { A: 0, B: 0 };
           hostCarryover = Number(hostSnapshot.hostCarryover) || 0;
           hostPlayerTokens = new Map(Array.isArray(hostSnapshot.hostPlayerTokens) ? hostSnapshot.hostPlayerTokens : []);
           hostPlayerPublicKeys = new Map(Array.isArray(hostSnapshot.hostPlayerPublicKeys) ? hostSnapshot.hostPlayerPublicKeys : []);
@@ -2491,7 +3060,10 @@
 
       let guestSnapshot = null;
       try { guestSnapshot = JSON.parse(sessionStorage.getItem("omi_guest_session") || "null"); } catch (_) {}
-      if (guestSnapshot && guestSnapshot.version === 5 && /^\d{5}$/.test(guestSnapshot.roomCode || "") && parseInviteToken(guestSnapshot.inviteToken)) {
+      if (guestSnapshot && guestSnapshot.version === 5) {
+        setLobbyStatus("නව ක්‍රීඩා නීති සඳහා සම්පූර්ණ නව ආරක්ෂිත ආරාධනා කේතය භාවිත කරන්න.");
+      }
+      if (guestSnapshot && guestSnapshot.version === 6 && /^\d{5}$/.test(guestSnapshot.roomCode || "") && parseInviteToken(guestSnapshot.inviteToken)) {
         try {
           const invite = parseInviteToken(guestSnapshot.inviteToken);
           roomCode = invite.code;
@@ -2503,6 +3075,8 @@
           await configureRoomSecurity(roomSecretHex);
           if (guestSnapshot.lastState?.seats?.length === 4) {
             gameState = guestSnapshot.lastState;
+            if (!gameState.tricks) gameState.tricks = { A: 0, B: 0 };
+            if (!("lastTrickResult" in gameState)) gameState.lastTrickResult = null;
             myHand = Array.isArray(guestSnapshot.lastHand) ? sortHand(guestSnapshot.lastHand) : [];
             mySeat = Number.isInteger(guestSnapshot.mySeat) ? guestSnapshot.mySeat : 0;
             hostPlayerId = guestSnapshot.hostPlayerId || "";
