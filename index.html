@@ -1463,6 +1463,45 @@
       #seatingScreen .consensus-hint { max-width: 82px; padding: 4px; font-size: 8px; line-height: 1.3; }
       #seatingScreen .team-lines { inset: 28px 22px; }
     }
+
+
+    /* Final interaction polish: clear confirmation states and thumb-friendly controls. */
+    .btn, .btn-ok, .btn-bot-start, .leave-room-btn, .copy-mini, .rules-close, .vote-cancel-btn {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .btn, .btn-ok, .btn-bot-start, .leave-room-btn {
+      position: relative;
+      overflow: hidden;
+      transform: translateZ(0);
+    }
+    .btn::after, .btn-ok::after, .btn-bot-start::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 18%, rgba(255,255,255,.18) 48%, transparent 72%);
+      transform: translateX(-130%); transition: transform .55s ease;
+    }
+    .btn:hover::after, .btn-ok:hover::after, .btn-bot-start:hover::after { transform: translateX(130%); }
+    .btn:active, .btn-ok:active, .btn-bot-start:active, .leave-room-btn:active { filter: brightness(.96); }
+    .choice-card { max-height: min(88dvh, 640px); overflow-y: auto; overscroll-behavior: contain; }
+    .choice-card .btn { min-height: 48px; }
+    .vote-waiting { display: grid; gap: 10px; justify-items: center; margin: 12px 0 0; line-height: 1.65; }
+    .vote-waiting p { margin: 0; }
+    .vote-cancel-btn { width: min(100%, 270px); min-height: 43px !important; color: #744234 !important; border-color: rgba(142,75,57,.28) !important; background: linear-gradient(145deg,#fffdf4,#f0e3ca) !important; }
+    .vote-cancel-btn[hidden] { display: none !important; }
+    .btn:focus-visible, .btn-ok:focus-visible, .btn-bot-start:focus-visible, .leave-room-btn:focus-visible { outline: 3px solid rgba(255,229,151,.94); outline-offset: 3px; }
+    @media (max-width: 420px) {
+      .choice-card { width: min(100%, 370px); padding: 20px 15px 17px; }
+      .choice-actions { gap: 8px; }
+      .choice-actions .btn { min-height: 46px; font-size: 13px; }
+      .vote-waiting { font-size: 12px; }
+      .vote-cancel-btn { min-height: 42px !important; }
+      #seatingScreen .center-consensus { max-width: min(44vw, 190px); }
+      #seatingScreen .btn-bot-start { max-width: min(48vw, 190px); line-height: 1.25; white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn::after, .btn-ok::after, .btn-bot-start::after { display: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -1599,7 +1638,7 @@
   </section>
 
   <button id="leaveRoomBtn" class="leave-room-btn" type="button" hidden aria-label="පිටවීමේ විකල්ප">↗ <span>පිටවන්න</span></button>
-  <div id="hostBotNotice" class="host-bot-notice" hidden role="status">ඔබ ක්‍රීඩකයා ලෙස පිටවී ඇත. ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගෙන ඇත. සෙසු ක්‍රීඩාව පවත්වාගෙන යාමට මෙම පිටුව සහ අන්තර්ජාල සම්බන්ධතාව විවෘතව තබන්න. මෙම පිටුව වසා දැමුවහොත් ක්‍රීඩාව නවතී.</div>
+  <div id="hostBotNotice" class="host-bot-notice" hidden role="status">ඔබ ක්‍රීඩකයෙකු ලෙස පිටවී ඇත. ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු පාලනය කරයි. සත්කාරක පාලනය ඔබ සතුවම පවතී; එය වෙනත් ක්‍රීඩකයෙකුට මාරු නොවේ. අනෙක් අයට දිගටම ක්‍රීඩා කිරීමට මෙම පිටුව සහ අන්තර්ජාල සම්බන්ධතාව විවෘතව තබන්න.</div>
   <div id="botReplacementBanner" class="bot-replacement-banner" hidden role="status" aria-live="polite"></div>
 
   <div id="leaveChoiceModal" class="modal-backdrop choice-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="leaveChoiceTitle">
@@ -1622,7 +1661,10 @@
         <button id="voteYesBtn" class="btn btn-gold" type="button">ඔව්, එකඟයි</button>
         <button id="voteNoBtn" class="btn btn-outline" type="button">නැහැ</button>
       </div>
-      <p id="voteWaiting" class="vote-waiting" hidden>අනෙක් ක්‍රීඩකයන්ගේ පිළිතුරු බලාපොරොත්තුවෙන්...</p>
+      <div id="voteWaiting" class="vote-waiting" hidden aria-live="polite">
+        <p id="voteWaitingText">අනෙක් ක්‍රීඩකයන්ගේ පිළිතුරු බලාපොරොත්තුවෙන්...</p>
+        <button id="voteCancelBtn" class="btn btn-outline vote-cancel-btn" type="button" hidden>මගේ ඉල්ලීම අවලංගු කරන්න</button>
+      </div>
     </section>
   </div>
 
@@ -1687,7 +1729,7 @@
           <span class="rules-number">05</span>
           <div><h3>තරගය ජයගැනීම</h3><p>වටයක් අවසන් වන්නේ කට්ටු 8ම ක්‍රීඩා කළ පසුවයි. මුලින් ටෝකන 10ක් හෝ ඊට වැඩියෙන් ලබාගන්නා කණ්ඩායම තරගය ජයගනී. සෑම වටයකින්ම පසුව කාඩ් බෙදීමේ වාරය දකුණු පැත්තට මාරු වේ.</p></div>
         </article>
-        <p class="rules-variation"><strong>සටහන:</strong> ප්‍රදේශ අනුව සහ පවුල් අතර කුඩා නීති වෙනස්කම් තිබිය හැකියි. මෙම ක්‍රීඩාව Pagat හි විස්තර කරන ප්‍රධාන ශ්‍රී ලාංකික නීති අනුව සකස් කර ඇත. සමහර ස්ථානවල කපෝති සඳහා කලින් ප්‍රකාශයක් අවශ්‍ය කරන අමතර නීතියක්ද භාවිත වේ; මෙහි එම විකල්පය ක්‍රියාත්මක කර නැත. අඛණ්ඩ 4–4 සම වටවල අමතර ටෝකන ගොඩගැසීම ගැන මූලාශ්‍රවල පැහැදිලි නියමයක් නැති බැවින්, මෙහි එක් අමතර ටෝකනයක් ඊළඟ ජයග්‍රහණයට රඳවාගනී.</p>
+        <p class="rules-variation"><strong>සටහන:</strong> ප්‍රදේශ අනුව සහ පවුල් අතර කුඩා නීති වෙනස්කම් තිබිය හැකියි. මෙම ක්‍රීඩාව පැගට් නීති මූලාශ්‍රයේ විස්තර කරන ප්‍රධාන ශ්‍රී ලාංකික නීති අනුව සකස් කර ඇත. සමහර ස්ථානවල කපෝති සඳහා කලින් ප්‍රකාශයක් අවශ්‍ය කරන අමතර නීතියක්ද භාවිත වේ; මෙහි එම විකල්පය ක්‍රියාත්මක කර නැත. අඛණ්ඩ 4–4 සම වටවල අමතර ටෝකන ගොඩගැසීම ගැන මූලාශ්‍රවල පැහැදිලි නියමයක් නැති බැවින්, මෙහි එක් අමතර ටෝකනයක් ඊළඟ ජයග්‍රහණයට රඳවාගනී.</p>
       </div>
       <footer class="rules-footer"><span>♠ ♥ ♣ ♦</span><button id="rulesDone" class="btn btn-gold" type="button">හරි, තේරුණා</button></footer>
     </section>
@@ -1757,6 +1799,7 @@
     let guestResumeToken = "";
     let hostPeerKey = null;
     let hostPlayerId = "";
+    let pendingLeaveAck = null;
     let publishQueue = Promise.resolve();
     let incomingQueue = Promise.resolve();
     let lastGuestJoinAt = 0;
@@ -2359,7 +2402,11 @@
           const seat = gameState.seats.findIndex(s => s && s.playerId === pkt.playerId);
           if (seat !== -1) handleActionFromSeat(seat, pkt.action);
         } else if (envelope?.kind === "peer" && pkt.type === "LEAVE" && pkt.playerId === envelope.from) {
-          handleIntentionalPlayerLeave(pkt.playerId);
+          const replaced = handleIntentionalPlayerLeave(pkt.playerId, { preservePeerKey: true });
+          if (replaced && typeof pkt.requestId === "string") {
+            await publishPeerPacket(pkt.playerId, { type: "LEAVE_ACK", requestId: pkt.requestId, seatReplaced: true });
+          }
+          hostPeerKeys.delete(pkt.playerId);
         }
       } else {
         if (envelope?.kind === "room" && pkt.type === "ROOM_CLOSED") {
@@ -2372,6 +2419,9 @@
         } else if (envelope?.kind === "room" && pkt.type === "JOIN_REJECTED" && pkt.targetPlayerId === myId) {
           setLobbyStatus(pkt.reason || "මෙම කාමරයට ඇතුළු විය නොහැක.");
           showScreen("lobbyScreen");
+        } else if (envelope?.kind === "peer" && pkt.type === "LEAVE_ACK" && envelope.from === hostPlayerId && pendingLeaveAck && pkt.requestId === pendingLeaveAck.requestId) {
+          pendingLeaveAck.resolve(Boolean(pkt.seatReplaced));
+          pendingLeaveAck = null;
         } else if (envelope?.kind === "peer" && pkt.type === "STATE_FOR_PLAYER" && pkt.targetPlayerId === myId) {
           if (!pkt.state || !Array.isArray(pkt.state.seats) || pkt.state.seats.length !== 4 || !Array.isArray(pkt.hand)) return;
           hasReceivedRoomState = true;
@@ -2398,13 +2448,13 @@
       }
     }
 
-    function handleIntentionalPlayerLeave(playerId) {
-      if (!isHost || !playerId) return;
+    function handleIntentionalPlayerLeave(playerId, options = {}) {
+      if (!isHost || !playerId) return false;
       const seat = gameState.seats.findIndex(slot => slot && slot.playerId === playerId);
-      if (seat < 0) return;
+      if (seat < 0) return false;
       const slot = gameState.seats[seat];
       hostLastSeen.delete(playerId);
-      hostPeerKeys.delete(playerId);
+      if (!options.preservePeerKey) hostPeerKeys.delete(playerId);
 
       if (!slot.isBot) {
         slot.isBot = true;
@@ -2418,6 +2468,7 @@
       }
       broadcastState();
       scheduleBotIfNeeded();
+      return true;
     }
 
     function resetRoomToLobby(message) {
@@ -2426,6 +2477,10 @@
       if (botTimer) clearTimeout(botTimer);
       if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
       guestHeartbeatTimer = watchdogTimer = botTimer = guestJoinTimeout = null;
+      if (pendingLeaveAck) {
+        try { pendingLeaveAck.resolve(false); } catch (_) {}
+        pendingLeaveAck = null;
+      }
       try {
         sessionStorage.removeItem("omi_host_session");
         sessionStorage.removeItem("omi_guest_session");
@@ -2510,15 +2565,33 @@
     async function leaveOnlyMe() {
       closeLeaveChoice();
       const btn = document.getElementById("leaveRoomBtn");
-      if (btn) { btn.disabled = true; }
+      if (btn) btn.disabled = true;
       try {
         if (isHost) {
+          // The host keeps the room authority; only the host's playing seat becomes a bot.
           sendAction({ type: "LEAVE_SELF" });
           return;
         }
-        if (hostPeerKey) await publishPeerPacket("HOST", { type: "LEAVE", playerId: myId });
-        await new Promise(resolve => setTimeout(resolve, 260));
-        resetRoomToLobby("ඔබ පමණක් කාමරයෙන් පිටවුණා. ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගෙන ඇත.");
+
+        let seatConfirmed = false;
+        if (hostPeerKey && mqttClient?.connected) {
+          const requestId = randomHex(8);
+          let resolveAck;
+          const ackPromise = new Promise(resolve => { resolveAck = resolve; });
+          pendingLeaveAck = { requestId, resolve: resolveAck };
+          const sent = await publishPeerPacket("HOST", { type: "LEAVE", playerId: myId, requestId });
+          if (sent) {
+            seatConfirmed = await Promise.race([
+              ackPromise,
+              new Promise(resolve => setTimeout(() => resolve(false), 2200))
+            ]);
+          }
+          pendingLeaveAck = null;
+        }
+
+        resetRoomToLobby(seatConfirmed
+          ? "ඔබ පිටවුණා. ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගෙන ඇත."
+          : "ඔබ කාමරයෙන් පිටවුණා. සම්බන්ධතාව ප්‍රමාද වුවහොත් සත්කාරකයාගේ පද්ධතිය විසන්ධි වූ ආසනයට ස්වයංක්‍රීය ක්‍රීඩකයෙකු යොදවයි.");
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -2589,6 +2662,18 @@
       watchdogTimer = setInterval(() => {
         if (!isHost) return;
         const now = Date.now();
+
+        const pendingProposal = gameState.botStartProposal || gameState.leaveProposal;
+        if (pendingProposal && Number(pendingProposal.expiresAt) > 0 && now >= Number(pendingProposal.expiresAt)) {
+          const wasLeaveRequest = Boolean(gameState.leaveProposal);
+          gameState.botStartProposal = null;
+          gameState.leaveProposal = null;
+          gameState.statusText = wasLeaveRequest
+            ? "සියලු දෙනා පිටවීමේ ඉල්ලීමට නියමිත වේලාව තුළ පිළිතුරු නොලැබුණු නිසා එය අවලංගු කළා."
+            : "ක්‍රීඩාව ආරම්භ කිරීමේ ඉල්ලීමට නියමිත වේලාව තුළ පිළිතුරු නොලැබුණු නිසා එය අවලංගු කළා.";
+          logGameEvent(gameState.statusText);
+          broadcastState();
+        }
 
         for (let i = 0; i < 4; i++) {
           const slot = gameState.seats[i];
@@ -2682,7 +2767,7 @@
         if (!requester || requester.isBot || !humanIds.length) return;
         gameState.botStartProposal = {
           id: randomHex(8), type: "HUMAN_START", requestedBy: requester.playerId, requesterName: requester.name,
-          requiredPlayerIds: humanIds, approvedPlayerIds: [requester.playerId], createdAt: Date.now()
+          requiredPlayerIds: humanIds, approvedPlayerIds: [requester.playerId], createdAt: Date.now(), expiresAt: Date.now() + 30000
         };
         gameState.statusText = `${requester.name} තරගය ආරම්භ කිරීමට යෝජනා කළා. අනෙක් ක්‍රීඩකයන්ගේ එකඟතාව අවශ්‍යයි.`;
         logGameEvent(gameState.statusText);
@@ -2702,7 +2787,7 @@
         if (!requester || requester.isBot || !humanIds.length || emptyCount < 1) return;
         gameState.botStartProposal = {
           id: randomHex(8), type: "BOT_START", requestedBy: requester.playerId, requesterName: requester.name,
-          requiredPlayerIds: humanIds, approvedPlayerIds: [requester.playerId], createdAt: Date.now()
+          requiredPlayerIds: humanIds, approvedPlayerIds: [requester.playerId], createdAt: Date.now(), expiresAt: Date.now() + 30000
         };
         gameState.statusText = `${requester.name} ස්වයංක්‍රීය ක්‍රීඩකයන් එක්කර ක්‍රීඩාව ආරම්භ කිරීමට යෝජනා කළා. සියලුම සැබෑ ක්‍රීඩකයන්ගේ කැමැත්ත අවශ්‍යයි.`;
         logGameEvent(gameState.statusText);
@@ -2712,6 +2797,21 @@
           gameState.seats.forEach(s => { if (s) s.ready = true; });
           startNewRound(0, true);
         } else broadcastState();
+        return;
+      }
+
+      if (action.type === "CANCEL_PENDING_PROPOSAL") {
+        const proposal = gameState.botStartProposal || gameState.leaveProposal;
+        const voter = gameState.seats[seat];
+        if (!proposal || !voter || voter.playerId !== proposal.requestedBy) return;
+        const wasLeaveRequest = Boolean(gameState.leaveProposal);
+        gameState.botStartProposal = null;
+        gameState.leaveProposal = null;
+        gameState.statusText = wasLeaveRequest
+          ? `${voter.name} සියලු දෙනා පිටවීමේ ඉල්ලීම අවලංගු කළා.`
+          : `${voter.name} ආරම්භ කිරීමේ ඉල්ලීම අවලංගු කළා.`;
+        logGameEvent(gameState.statusText);
+        broadcastState();
         return;
       }
 
@@ -2757,7 +2857,7 @@
         const approvedIds = humanIds.includes(requester.playerId) ? [requester.playerId] : [];
         gameState.leaveProposal = {
           id: randomHex(8), type: "LEAVE_ALL", requestedBy: requester.playerId, requesterName: requester.name,
-          requiredPlayerIds: humanIds, approvedPlayerIds: approvedIds, createdAt: Date.now()
+          requiredPlayerIds: humanIds, approvedPlayerIds: approvedIds, createdAt: Date.now(), expiresAt: Date.now() + 30000
         };
         gameState.statusText = `${requester.name} සියලු දෙනාම කාමරයෙන් පිටවීමට යෝජනා කළා. සියලු දෙනාගේ තහවුරු කිරීම බලාපොරොත්තු වේ.`;
         logGameEvent(gameState.statusText);
@@ -2881,7 +2981,7 @@
         } else {
           gameState.currentTurn = -1;
           broadcastState();
-          setTimeout(() => resolveCompletedTrick(), 1050);
+          setTimeout(() => resolveCompletedTrick(), 900);
         }
         return;
       }
@@ -2898,7 +2998,7 @@
     }
 
     function fillEmptySeatsWithBots() {
-      let botNumber = 1;
+      let botNumber = gameState.seats.filter(s => s && s.isBot).length + 1;
       for (let i = 0; i < 4; i++) {
         if (!gameState.seats[i]) {
           gameState.seats[i] = {
@@ -3063,7 +3163,7 @@
         if (dSlot && dSlot.isBot) {
           botTimer = setTimeout(() => {
             handleActionFromSeat(gameState.dealerIndex, { type: "DEAL_CARDS" });
-          }, 420);
+          }, 370);
         }
         return;
       }
@@ -3074,7 +3174,7 @@
           botTimer = setTimeout(() => {
             const hand = hostDecks.get(gameState.trumpCallerIndex) || [];
             handleActionFromSeat(gameState.trumpCallerIndex, { type: "SELECT_TRUMP", suit: pickBestBotTrump(hand) });
-          }, 460);
+          }, 410);
         }
         return;
       }
@@ -3089,7 +3189,7 @@
             if (card) {
               handleActionFromSeat(seat, { type: "PLAY_CARD", cardId: card.id });
             }
-          }, 420);
+          }, 370);
         }
       }
     }
@@ -3219,29 +3319,47 @@
       const title = document.getElementById("voteTitle");
       const message = document.getElementById("voteMessage");
       const waiting = document.getElementById("voteWaiting");
+      const waitingText = document.getElementById("voteWaitingText");
+      const cancelBtn = document.getElementById("voteCancelBtn");
       const yesBtn = document.getElementById("voteYesBtn");
       const noBtn = document.getElementById("voteNoBtn");
       const proposal = gameState.botStartProposal || gameState.leaveProposal;
       const proposalType = gameState.botStartProposal ? gameState.botStartProposal.type : (gameState.leaveProposal ? "LEAVE_ALL" : "");
-      if (!proposal || !proposal.requiredPlayerIds?.includes(myId) || hostInBotMode) {
+      const isRequester = Boolean(proposal && proposal.requestedBy === myId);
+      if (!proposal || (!proposal.requiredPlayerIds?.includes(myId) && !isRequester) || (hostInBotMode && !isRequester)) {
         modal.classList.remove("active"); modal.hidden = true; return;
       }
-      const alreadyVoted = proposal.approvedPlayerIds?.includes(myId);
+
+      const alreadyVoted = proposal.approvedPlayerIds?.includes(myId) || isRequester;
+      const isLeaveRequest = proposalType === "LEAVE_ALL";
+      title.textContent = proposalType === "BOT_START" ? "ස්වයංක්‍රීය ක්‍රීඩකයන් එක්කරමුද?"
+        : proposalType === "HUMAN_START" ? "තරගය ආරම්භ කරමුද?" : "සියලු දෙනාම පිටවෙමුද?";
+
       if (alreadyVoted) {
         modal.classList.add("active"); modal.hidden = false;
-        title.textContent = proposalType === "BOT_START" ? "ස්වයංක්‍රීය ක්‍රීඩකයන් එක් කිරීම" : proposalType === "HUMAN_START" ? "තරගය ආරම්භ කිරීම" : "සියලු දෙනා පිටවීම";
-        message.textContent = "ඔබ එකඟතාව ලබා දී ඇත. අනෙක් ක්‍රීඩකයන්ගේ පිළිතුරු ලැබෙන තුරු රැඳී සිටින්න.";
         yesBtn.hidden = true; noBtn.hidden = true; waiting.hidden = false;
+        const approvalCount = proposal.approvedPlayerIds?.length || (isRequester ? 1 : 0);
+        const requiredCount = proposal.requiredPlayerIds?.length || 0;
+        message.textContent = proposalType === "LEAVE_ALL"
+          ? "සියලු දෙනාම පිටවීමේ ඉල්ලීම ක්‍රියාත්මක වන්නේ අවශ්‍ය සියලු දෙනා එකඟ වුණොත් පමණයි."
+          : proposalType === "BOT_START"
+            ? "හිස් ආසන ස්වයංක්‍රීය ක්‍රීඩකයන්ගෙන් පුරවා තරගය ආරම්භ කිරීමට යෝජනා කර ඇත."
+            : "සැබෑ ක්‍රීඩකයන් සමඟ තරගය ආරම්භ කිරීමට යෝජනා කර ඇත.";
+        waitingText.textContent = isRequester
+          ? `ඔබගේ ඉල්ලීම සඳහා එකඟ වී ඇත්තේ ${approvalCount}/${requiredCount} දෙනෙකි. අනෙක් ක්‍රීඩකයන්ගේ පිළිතුරු බලා සිටී. තත්පර 30ක් ඇතුළත අවසන් නොවුණොත් එය ස්වයංක්‍රීයව අවලංගු වේ.`
+          : "ඔබ එකඟතාව ලබා දී ඇත. අනෙක් ක්‍රීඩකයන්ගේ පිළිතුරු බලා සිටී. තත්පර 30ක් ඇතුළත අවසන් නොවුණොත් ඉල්ලීම අවලංගු වේ.";
+        cancelBtn.hidden = !isRequester;
         return;
       }
+
       modal.hidden = false; modal.classList.add("active");
-      yesBtn.hidden = false; noBtn.hidden = false; waiting.hidden = true;
-      title.textContent = proposalType === "BOT_START" ? "ස්වයංක්‍රීය ක්‍රීඩකයන් එක්කරමුද?" : proposalType === "HUMAN_START" ? "තරගය ආරම්භ කරමුද?" : "සියලු දෙනාම පිටවෙමුද?";
+      yesBtn.hidden = false; noBtn.hidden = false; waiting.hidden = true; cancelBtn.hidden = true;
       message.textContent = proposalType === "BOT_START"
-        ? `${proposal.requesterName} ස්වයංක්‍රීය ක්‍රීඩකයන් යොදා හිස් ආසන පුරවා තරගය ආරම්භ කිරීමට යෝජනා කළා. එකඟද?`
+        ? `${proposal.requesterName} හිස් ආසන ස්වයංක්‍රීය ක්‍රීඩකයන්ගෙන් පුරවා තරගය ආරම්භ කිරීමට යෝජනා කළා. ඔබ එකඟද? සියලු සැබෑ ක්‍රීඩකයන්ගේ එකඟතාව අවශ්‍යයි.`
         : proposalType === "HUMAN_START"
-          ? `${proposal.requesterName} තරගය ආරම්භ කිරීමට යෝජනා කළා. ඔබත් එකඟ නම් “ඔව්” ඔබන්න. එකඟ නොවන්නේ නම් “නැහැ” ඔබන්න.`
-          : `${proposal.requesterName} සියලු දෙනාම මෙම කාමරයෙන් පිටවීමට යෝජනා කළා. එකඟද?` ;
+          ? `${proposal.requesterName} සැබෑ ක්‍රීඩකයන් සමඟ තරගය ආරම්භ කිරීමට යෝජනා කළා. ඔබත් එකඟද?`
+          : `${proposal.requesterName} සියලු දෙනාම මෙම කාමරයෙන් පිටවීමට යෝජනා කළා. ඔබ එකඟද? සියලු දෙනා එකඟ වුණොත් පමණක් කාමරය වසනු ඇත.`;
+      message.textContent += " පිළිතුරු ලබාදීමට තත්පර 30ක් ඇත.";
       yesBtn.dataset.voteType = proposalType;
       noBtn.dataset.voteType = proposalType;
     }
@@ -3279,17 +3397,17 @@
       const mySlot = gameState.seats[mySeat];
       const okBtn = document.getElementById("okReadyBtn");
       okBtn.classList.toggle("confirmed", Boolean(mySlot && mySlot.ready));
-      okBtn.textContent = "තරගය ආරම්භ කරන්න";
+      okBtn.textContent = "ආරම්භ කරන්න";
       okBtn.disabled = hostInBotMode || !mySlot || mySlot.isBot || emptyCountForReady(gameState) > 0 || Boolean(gameState.botStartProposal || gameState.leaveProposal);
 
       const humanCount = gameState.seats.filter(s => s && !s.isBot).length;
-      const readyCount = gameState.seats.filter(s => s && !s.isBot && s.ready).length;
+      const botCount = gameState.seats.filter(s => s && s.isBot).length;
       const emptyCount = gameState.seats.filter(s => !s).length;
       const botBtn = document.getElementById("botStartBtn");
       botBtn.hidden = (emptyCount === 0 && !hostInBotMode) || (humanCount === 0 && !hostInBotMode);
-      botBtn.textContent = emptyCount ? `🤖 ස්වයංක්‍රීය ක්‍රීඩකයන් ${emptyCount}ක් එක්කරන්න` : "🤖 ස්වයංක්‍රීය ක්‍රීඩකයන් සමඟ ක්‍රීඩා කරන්න";
+      botBtn.textContent = emptyCount ? `🤖 හිස් ආසන ${emptyCount}ට ක්‍රීඩකයන් එක්කරන්න` : "🤖 ස්වයංක්‍රීය ක්‍රීඩකයන් සමඟ ආරම්භ කරන්න";
       botBtn.disabled = Boolean(gameState.botStartProposal || gameState.leaveProposal) || (hostInBotMode && !isHost);
-      document.getElementById("consensusText").textContent = `${gameState.statusText} · සැබෑ ක්‍රීඩකයන් ${humanCount}/4ක්`;
+      document.getElementById("consensusText").textContent = `${gameState.statusText} · සැබෑ ක්‍රීඩකයන් ${humanCount}යි · ස්වයංක්‍රීය ක්‍රීඩකයන් ${botCount}යි · හිස් ආසන ${emptyCount}යි`;
     }
 
     document.getElementById("okReadyBtn").addEventListener("click", () => {
@@ -3676,6 +3794,9 @@
       const type = document.getElementById("voteNoBtn").dataset.voteType;
       sendAction({ type: type === "LEAVE_ALL" ? "VOTE_LEAVE_ALL" : "VOTE_BOT_START", accept: false });
     });
+    document.getElementById("voteCancelBtn").addEventListener("click", () => {
+      sendAction({ type: "CANCEL_PENDING_PROPOSAL" });
+    });
     document.getElementById("joinCodeInput").addEventListener("input", event => {
       const cleaned = event.target.value.replace(/\D/g, "").slice(0, 5);
       if (event.target.value !== cleaned) event.target.value = cleaned;
@@ -3742,6 +3863,7 @@
           if (!Array.isArray(gameState.history)) gameState.history = [];
           if (!("botStartProposal" in gameState)) gameState.botStartProposal = null;
           if (!("leaveProposal" in gameState)) gameState.leaveProposal = null;
+          [gameState.botStartProposal, gameState.leaveProposal].forEach(p => { if (p && !p.expiresAt) p.expiresAt = Number(p.createdAt || Date.now()) + 30000; });
           if (!gameState.tricks) gameState.tricks = { A: 0, B: 0 };
           if (!("lastTrickResult" in gameState)) gameState.lastTrickResult = null;
           hostDecks = new Map(Array.isArray(hostSnapshot.hostDecks) ? hostSnapshot.hostDecks : []);
@@ -3762,7 +3884,7 @@
             broadcastState();
             publishRoomPacket({ type: "ROOM_RECONNECT", hostPlayerId: myId });
             if (gameState.phase === "PLAYING" && gameState.trickCards?.length === 4) {
-              setTimeout(resolveCompletedTrick, 1200);
+              setTimeout(resolveCompletedTrick, 1000);
             } else scheduleBotIfNeeded();
           });
           return;
