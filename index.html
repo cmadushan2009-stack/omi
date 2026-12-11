@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#071b13" />
-  <meta name="description" content="මිතුරන් සමඟ ක්‍රීඩා කළ හැකි සිව්දෙනාගේ ඕමි කාඩ් ක්‍රීඩාව." />
+  <meta name="description" content="ශ්‍රී ලංකාවේ ලේඛනගත සම්ප්‍රදායික නීති අනුව මිතුරන් සිව්දෙනෙකුට ක්‍රීඩා කළ හැකි ඕමි." />
   <title>ඕමි | සිව්දෙනාගේ කාඩ් ක්‍රීඩාව</title>
   <script src="https://unpkg.com/mqtt@5.17.0/dist/mqtt.min.js"></script>
   <style>
@@ -1232,6 +1232,84 @@
       *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; transition-duration:.01ms !important; }
     }
 
+
+    /* ================= TRADITIONAL RULES & RESULT POLISH ================= */
+    .rules-open-lobby { margin: 0 0 10px; min-height: 46px; border-color: rgba(247,214,111,.25); color: #f6e9c2; }
+    .rules-toggle {
+      position: fixed; z-index: 40; min-height: 34px; padding: 0 11px;
+      border-radius: 999px; border: 1px solid rgba(247,214,111,.32);
+      background: linear-gradient(145deg, rgba(3,24,16,.94), rgba(8,50,34,.91));
+      color: #ffe9ae; font: 800 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      box-shadow: 0 8px 22px rgba(0,0,0,.26), inset 0 1px rgba(255,255,255,.08);
+      backdrop-filter: blur(12px); cursor: pointer; transition: transform .18s ease, filter .18s ease;
+    }
+    .rules-toggle:hover { transform: translateY(-2px); filter: brightness(1.12); }
+    .rules-toggle:active { transform: scale(.96); }
+    .rules-game { top: 118px; left: 13px; }
+    .rules-seat { top: 11px; right: 112px; }
+    .rules-backdrop[hidden] { display: none !important; }
+    .rules-backdrop { z-index: 100; padding: 14px; }
+    .rules-card {
+      width: min(100%, 560px); max-height: min(88vh, 820px); overflow: hidden;
+      display: flex; flex-direction: column; border-radius: 26px;
+      border: 1px solid rgba(255,226,153,.34);
+      background: linear-gradient(155deg, rgba(9,49,33,.99), rgba(2,17,12,.99));
+      color: #f5fbf7; box-shadow: 0 30px 90px rgba(0,0,0,.62), inset 0 1px rgba(255,255,255,.09);
+      animation: modalIn .36s cubic-bezier(.16,1,.3,1) both;
+    }
+    .rules-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:20px 22px 15px; border-bottom:1px solid rgba(255,255,255,.10); }
+    .rules-eyebrow { margin:0 0 5px; color:#d7b95d; font-size:9px; font-weight:900; letter-spacing:.18em; }
+    .rules-heading h2 { margin:0; color:#ffe59a; font-size:clamp(22px,5vw,29px); }
+    .rules-subtitle { margin:5px 0 0; color:#a6c0b3; font-size:11px; }
+    .rules-close { width:34px; height:34px; flex:0 0 34px; border:1px solid rgba(255,255,255,.12); border-radius:50%; color:#fff; background:rgba(255,255,255,.08); font-size:24px; line-height:1; cursor:pointer; }
+    .rules-content { overflow:auto; padding:8px 18px 14px; overscroll-behavior:contain; }
+    .rules-section { display:grid; grid-template-columns:32px minmax(0,1fr); gap:11px; padding:13px 4px; border-bottom:1px solid rgba(255,255,255,.075); }
+    .rules-number { width:29px; height:29px; display:grid; place-items:center; border-radius:10px; color:#1b1708; background:linear-gradient(145deg,#ffe69a,#d8a93e); font-size:10px; font-weight:900; }
+    .rules-section h3 { margin:0 0 5px; color:#ffeab1; font-size:14px; }
+    .rules-section p { margin:4px 0 0; color:#d1e2d8; font-size:12px; line-height:1.65; }
+    .rules-rank { color:#e7cf8d !important; font-size:11px !important; font-weight:800; }
+    .rules-score-list { display:grid; gap:6px; margin:9px 0 7px; }
+    .rules-score-list > div { display:flex; justify-content:space-between; gap:12px; padding:8px 10px; border:1px solid rgba(255,255,255,.08); border-radius:11px; background:rgba(255,255,255,.045); font-size:11px; }
+    .rules-score-list strong { color:#f9e9bb; }
+    .rules-score-list span { color:#b8cfc1; text-align:right; }
+    .rules-variation { margin:13px 4px 3px; padding:10px 11px; border-left:3px solid rgba(247,214,111,.62); border-radius:0 10px 10px 0; background:rgba(247,214,111,.06); color:#b9c9bf; font-size:10px; line-height:1.6; }
+    .rules-variation strong { color:#f6d983; }
+    .rules-footer { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:12px 20px max(13px, env(safe-area-inset-bottom)); border-top:1px solid rgba(255,255,255,.10); }
+    .rules-footer span { color:#f6d983; letter-spacing:5px; }
+    .rules-footer .btn { width:auto; min-width:140px; padding:11px 18px; }
+    .winner-team-names { margin:0 0 9px; font-size:13px; font-weight:900; letter-spacing:.01em; }
+    .winner-team-names.winner-a { color:#76d6ff; }
+    .winner-team-names.winner-b { color:#ffb779; }
+    .winner-team-names.winner-draw { color:#f6d983; }
+    .result-time { margin:-3px 0 12px; color:#9eb7a9; font-size:10px; font-variant-numeric:tabular-nums; }
+    @media (max-width:600px) {
+      .rules-game { top:119px; left:8px; min-height:31px; padding:0 9px; font-size:10px; }
+      .rules-seat { top:8px; right:108px; min-height:31px; padding:0 9px; font-size:10px; }
+      .rules-card { max-height:90vh; border-radius:21px; }
+      .rules-heading { padding:16px 16px 12px; }
+      .rules-content { padding:5px 12px 10px; }
+      .rules-section { gap:8px; padding:11px 2px; }
+      .rules-section h3 { font-size:13px; }
+      .rules-section p { font-size:11px; }
+      .rules-score-list > div { font-size:10px; padding:7px 8px; }
+      .rules-footer { padding:10px 14px max(12px, env(safe-area-inset-bottom)); }
+    }
+    @media (max-width:420px) {
+      .rules-seat { right:104px; }
+      .rules-game { top:133px; }
+    }
+    @media (max-width:360px) {
+      .rules-seat { right:92px; }
+      .rules-game { top:147px; }
+    }
+    @media (max-height:650px) {
+      .rules-game { top:100px; }
+      .rules-card { max-height:94vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rules-card { animation:none !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1242,7 +1320,7 @@
       <div class="brand">
         <div class="suits">♠ ♥ ♣ ♦</div>
         <h1>OMI · ඕමි</h1>
-        <p>මිතුරන් හතරදෙනෙකු සමඟ · සජීවී බහු-ක්‍රීඩක ඕමි</p>
+        <p>ශ්‍රී ලංකා සම්ප්‍රදායික නීති · ක්‍රීඩකයන් 4 · කණ්ඩායම් 2</p>
       </div>
 
       <div class="field">
@@ -1250,6 +1328,7 @@
         <input id="playerNameInput" type="text" maxlength="16" placeholder="උදා: කසුන්" autocomplete="nickname" />
       </div>
 
+      <button id="rulesOpenLobby" class="btn btn-outline rules-open-lobby" type="button">📖 ඕමි ක්‍රීඩා නීති බලන්න</button>
       <button id="createRoomBtn" class="btn btn-gold">කාමරයක් සාදන්න <span class="btn-sub">ඉලක්කම් 5ක කේතය</span></button>
 
       <div class="divider">නැත්නම් ආරක්ෂිත ආරාධනා කේතයෙන් ඇතුළු වන්න</div>
@@ -1276,6 +1355,7 @@
         <span class="dot-a">● කණ්ඩායම A</span>
         <span class="dot-b">● කණ්ඩායම B</span>
       </div>
+      <button id="rulesOpenSeat" class="rules-toggle rules-seat" type="button" aria-label="ඕමි නීති බලන්න">ⓘ නීති</button>
     </div>
 
     <div id="seatingTable" class="seating-table">
@@ -1301,7 +1381,7 @@
     <div class="felt-ring"></div>
 
     <div class="hud-top">
-      <div class="hud-box score-hud" aria-label="තරග ටෝකන සහ වටයේ වාර">
+      <div class="hud-box score-hud" aria-label="තරග ටෝකන සහ වටයේ කට්ටු">
         <div class="score-side">
           <span class="dot-a">A</span>
           <strong id="tokensA" class="score-val">0</strong><small>/10</small>
@@ -1312,20 +1392,21 @@
           <strong id="tokensB" class="score-val">0</strong><small>/10</small>
         </div>
         <span class="score-divider">|</span>
-        <div class="round-tricks">වාර <b id="tricksA">0</b> : <b id="tricksB">0</b></div>
+        <div class="round-tricks">කට්ටු <b id="tricksA">0</b> : <b id="tricksB">0</b></div>
         <span id="carryBadge" class="carry-badge"></span>
       </div>
 
       <div id="trumpHud" class="trump-pill">තුරුම්පුව තෝරා නැත</div>
 
       <div class="hud-box turn-hud">
-        <span>වාරය</span><strong id="trickNum">1</strong><span>/8</span>
+        <span>කට්ටුව</span><strong id="trickNum">1</strong><span>/8</span>
       </div>
     </div>
 
     <div id="connectionStatus" class="connection-status"><span class="connection-dot"></span><span id="connectionLabel">සම්බන්ධ වෙමින්...</span></div>
     <div id="statusToast" class="toast">සම්බන්ධ වෙමින්...</div>
     <button id="historyToggle" class="history-toggle" type="button" aria-expanded="false">📜 සිදුවීම්</button>
+    <button id="rulesOpenGame" class="rules-toggle rules-game" type="button" aria-label="ඕමි නීති බලන්න">ⓘ නීති</button>
     <section id="historyPanel" class="history-panel" aria-label="ක්‍රීඩා සිදුවීම්" hidden>
       <div class="history-head"><strong>📜 ක්‍රීඩා ඉතිහාසය</strong><button id="historyClose" type="button" aria-label="වසන්න">×</button></div>
       <div id="historyList" class="history-list"><p>තවම සිදුවීම් නැත.</p></div>
@@ -1366,15 +1447,15 @@
   <!-- 4. ROUND / MATCH RESULT -->
   <div id="roundModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
-      <div id="kapothiTag" class="kapothi-badge" style="display:none;">කපෝති · වාර 8ම ජයග්‍රහණය</div>
+      <div id="kapothiTag" class="kapothi-badge" style="display:none;">කපෝති · කට්ටු 8ම ජයග්‍රහණය</div>
       <div class="result-emblem" aria-hidden="true">♠ ♥ ♣ ♦</div>
       <h2 id="modalTitle" style="margin:0 0 14px;">වටය අවසන්</h2>
       <div class="summary-row">
-        <span class="dot-a">A කණ්ඩායමේ වාර ජය</span>
+        <span class="dot-a">A කණ්ඩායමේ කට්ටු ජය</span>
         <strong id="tricksAEnd">0</strong>
       </div>
       <div class="summary-row">
-        <span class="dot-b">B කණ්ඩායමේ වාර ජය</span>
+        <span class="dot-b">B කණ්ඩායමේ කට්ටු ජය</span>
         <strong id="tricksBEnd">0</strong>
       </div>
       <div class="summary-row">
@@ -1385,10 +1466,51 @@
         <span>මුළු තරග ටෝකන</span>
         <strong id="finalTokenTotals">A 0 · B 0</strong>
       </div>
+      <div id="winnerTeamNames" class="winner-team-names"></div>
       <div class="result-message" id="roundResultText" aria-live="polite">—</div>
+      <div id="resultTime" class="result-time"></div>
       <button id="nextRoundBtn" class="btn btn-gold">ඊළඟ වටය</button>
     </div>
   </div>
+
+  <!-- Traditional Omi rules guide -->
+  <div id="rulesModal" class="modal-backdrop rules-backdrop" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+    <section class="rules-card">
+      <header class="rules-heading">
+        <div>
+          <p class="rules-eyebrow">SRI LANKAN OMI · RULE GUIDE</p>
+          <h2 id="rulesTitle">ඕමි ක්‍රීඩා නීති</h2>
+          <p class="rules-subtitle">ශ්‍රී ලංකාවේ ලේඛනගත සම්ප්‍රදායික ක්‍රමය</p>
+        </div>
+        <button id="rulesClose" class="rules-close" type="button" aria-label="නීති කවුළුව වසන්න">×</button>
+      </header>
+      <div class="rules-content">
+        <article class="rules-section">
+          <span class="rules-number">01</span>
+          <div><h3>ක්‍රීඩකයන් සහ කාඩ්</h3><p>ක්‍රීඩකයන් 4 දෙනෙක් කණ්ඩායම් 2කට බෙදේ. එකිනෙකාට විරුද්ධ පැත්තේ සිටින දෙදෙනා එකම කණ්ඩායමයි. ක්‍රීඩා කිරීමට භාවිත වන්නේ ♠ ♥ ♣ ♦ වර්ග හතරේ 7 සිට A දක්වා කාඩ් 32යි.</p><p class="rules-rank">කාඩ් ශක්තිය: A → K → Q → J → 10 → 9 → 8 → 7</p></div>
+        </article>
+        <article class="rules-section">
+          <span class="rules-number">02</span>
+          <div><h3>කාඩ් බෙදීම සහ තුරුම්පුව</h3><p>සෑම ක්‍රීඩකයෙකුටම මුලින් කාඩ් 4 බැගින් ලැබේ. බෙදන්නාගේ දකුණු පැත්තේ ක්‍රීඩකයා තම කාඩ් 4 පමණක් බලා තුරුම්පු වර්ගය තෝරයි. ඉන්පසු සියලු දෙනාට තවත් කාඩ් 4 බැගින් ලැබී අතේ කාඩ් 8ක් වේ.</p></div>
+        </article>
+        <article class="rules-section">
+          <span class="rules-number">03</span>
+          <div><h3>කට්ටුවක් ක්‍රීඩා කිරීම</h3><p>තුරුම්පු තෝරාගත් ක්‍රීඩකයා පළමු කාඩ්පත දමයි. හැකි සෑම විටම මුලින් දැමූ වර්ගයෙන්ම කාඩ්පතක් දැමිය යුතුයි. එම වර්ගය අතේ නැත්නම් ඕනෑම කාඩ්පතක් දැමිය හැකියි. තුරුම්පුවක් දැමුවොත් ඉහළම තුරුම්පුව දිනයි; නැත්නම් මුලින් දැමූ වර්ගයේ ඉහළම කාඩ්පත දිනයි. කට්ටුව දිනූ ක්‍රීඩකයා ඊළඟ කට්ටුව ආරම්භ කරයි.</p></div>
+        </article>
+        <article class="rules-section">
+          <span class="rules-number">04</span>
+          <div><h3>ටෝකන් ලකුණු</h3><div class="rules-score-list"><div><strong>තුරුම්පු කණ්ඩායම</strong><span>කට්ටු 5–7 → ටෝකන් 1</span></div><div><strong>අනෙක් කණ්ඩායම</strong><span>කට්ටු 5–7 → ටෝකන 2</span></div><div><strong>කපෝති</strong><span>කට්ටු 8ම → ටෝකන 3</span></div><div><strong>4–4 සම වීම</strong><span>ටෝකන නැහැ · ඊළඟ ජයග්‍රහණයට +1</span></div></div><p class="rules-rank">කාඩ්වල මුද්‍රිත අගයන් එකතු කරන්නේ නැහැ. කණ්ඩායම දිනාගත් කට්ටු ගණන අනුවයි ලකුණු ලැබෙන්නේ.</p></div>
+        </article>
+        <article class="rules-section">
+          <span class="rules-number">05</span>
+          <div><h3>තරගය ජයගැනීම</h3><p>වටයක් අවසන් වන්නේ කට්ටු 8ම ක්‍රීඩා කළ පසුවයි. මුලින් ටෝකන 10ක් හෝ ඊට වැඩියෙන් ලබාගන්නා කණ්ඩායම තරගය ජයගනී. සෑම වටයකින්ම පසුව කාඩ් බෙදීමේ වාරය දකුණු පැත්තට මාරු වේ.</p></div>
+        </article>
+        <p class="rules-variation"><strong>සටහන:</strong> ප්‍රදේශ අනුව සහ පවුල් අතර කුඩා නීති වෙනස්කම් තිබිය හැකියි. මෙම ක්‍රීඩාව Pagat හි විස්තර කරන ප්‍රධාන ශ්‍රී ලාංකික නීති අනුව සකස් කර ඇත. සමහර ස්ථානවල කපෝති සඳහා කලින් ප්‍රකාශයක් අවශ්‍ය කරන අමතර නීතියක්ද භාවිත වේ; මෙහි එම විකල්පය ක්‍රියාත්මක කර නැත. අඛණ්ඩ 4–4 සම වටවල අමතර ටෝකන ගොඩගැසීම ගැන මූලාශ්‍රවල පැහැදිලි නියමයක් නැති බැවින්, මෙහි එක් අමතර ටෝකනයක් ඊළඟ ජයග්‍රහණයට රඳවාගනී.</p>
+      </div>
+      <footer class="rules-footer"><span>♠ ♥ ♣ ♦</span><button id="rulesDone" class="btn btn-gold" type="button">හරි, තේරුණා</button></footer>
+    </section>
+  </div>
+
   <script>
     // ================= OMI RULES & CONSTANTS =================
     const SUITS = ["SPADES", "HEARTS", "CLUBS", "DIAMONDS"];
@@ -1399,6 +1521,31 @@
     // Omi scoring counts tricks won, not point values printed on individual cards.
     const RANK_STRENGTH = { "7": 1, "8": 2, "9": 3, "10": 4, "J": 5, "Q": 6, "K": 7, "A": 8 };
     const WIN_TOKENS = 10;
+
+    // Traditional Sri Lankan Omi scoring: count tricks, never add card face values.
+    // Caller team: 5-7 tricks = 1 token; defenders: 5-7 = 2; all 8 = 3.
+    // A 4-4 draw awards no token and carries one bonus token to the next win.
+    function calculateTraditionalRoundScore(aTricks, bTricks, callerTeam, carryover) {
+      const a = Number(aTricks);
+      const b = Number(bTricks);
+      const bonus = Math.max(0, Math.floor(Number(carryover) || 0));
+      if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a + b !== 8) {
+        throw new Error("Invalid Omi trick count; a completed round must contain exactly 8 tricks.");
+      }
+      if (callerTeam !== "A" && callerTeam !== "B") {
+        throw new Error("Invalid Omi trump-caller team.");
+      }
+      const winnerTeam = a > b ? "A" : (b > a ? "B" : null);
+      if (!winnerTeam) {
+        // A 4-4 draw keeps one pending bonus token for the next winning hand.
+        // Published descriptions do not clearly specify stacking on repeated draws.
+        return { winnerTeam: null, winnerTricks: 4, isKapothi: false, tokensAwarded: 0, carryover: Math.max(1, bonus) };
+      }
+      const winnerTricks = winnerTeam === "A" ? a : b;
+      const isKapothi = winnerTricks === 8;
+      const baseTokens = isKapothi ? 3 : (winnerTeam === callerTeam ? 1 : 2);
+      return { winnerTeam, winnerTricks, isKapothi, tokensAwarded: baseTokens + bonus, carryover: 0 };
+    }
 
     const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
 
@@ -2467,12 +2614,12 @@
         tricksB: gameState.tricks.B
       };
       gameState.trickCards = [];
-      logGameEvent(`${winnerName} වාරය ජයගත්තා. කණ්ඩායම ${winnerTeam} දැන් වාර ${gameState.tricks[winnerTeam]}ක් ජයගෙන ඇත.`);
+      logGameEvent(`${winnerName} කට්ටුව ජයගත්තා. කණ්ඩායම ${winnerTeam} දැන් කට්ටු ${gameState.tricks[winnerTeam]}ක් ජයගෙන ඇත.`);
 
       if (completedTrickNumber < 8) {
         gameState.trickNum = completedTrickNumber + 1;
         gameState.currentTurn = winnerSeat;
-        gameState.statusText = `${winnerName} වාරය ජයගත්තා · A ${gameState.tricks.A} : ${gameState.tricks.B} B`;
+        gameState.statusText = `${winnerName} කට්ටුව ජයගත්තා · A ${gameState.tricks.A} : ${gameState.tricks.B} B`;
         broadcastState();
         scheduleBotIfNeeded();
         return;
@@ -2481,29 +2628,26 @@
       const aTricks = gameState.tricks.A;
       const bTricks = gameState.tricks.B;
       const callerTeam = gameState.trumpCallerTeam;
-      const winner = aTricks > bTricks ? "A" : bTricks > aTricks ? "B" : null;
-      let isKapothi = false;
-      let tokensAwarded = 0;
+      const score = calculateTraditionalRoundScore(aTricks, bTricks, callerTeam, hostCarryover);
+      const winner = score.winnerTeam;
+      const isKapothi = score.isKapothi;
+      const tokensAwarded = score.tokensAwarded;
       let resultText = "";
+      hostCarryover = score.carryover;
 
       if (!winner) {
-        hostCarryover += 1;
-        resultText = `වාර 4 බැගින් සමයි (${aTricks}–${bTricks}). ඊළඟ ජයග්‍රාහී වටයට අමතර ටෝකනයක් එක්වේ.`;
-        logGameEvent("වාර 4–4 ලෙස සම විය. අමතර ටෝකනයක් ඊළඟ වටයට ගෙන ගියා.");
+        resultText = `කට්ටු 4 බැගින් සමයි (${aTricks}–${bTricks}). ඊළඟ ජයග්‍රාහී වටයට අමතර ටෝකන ${hostCarryover}ක් එකතු වේ.`;
+        logGameEvent("කට්ටු 4–4 ලෙස සම විය. අමතර ටෝකනයක් ඊළඟ වටයට ගෙන ගියා.");
       } else {
-        const winnerTricks = winner === "A" ? aTricks : bTricks;
-        const baseTokens = winnerTricks === 8 ? 3 : (winner === callerTeam ? 1 : 2);
-        isKapothi = winnerTricks === 8;
-        tokensAwarded = baseTokens + hostCarryover;
+        const winnerTricks = score.winnerTricks;
         gameState.tokens[winner] = (Number(gameState.tokens[winner]) || 0) + tokensAwarded;
-        hostCarryover = 0;
 
         if (isKapothi) {
-          resultText = `කපෝති! කණ්ඩායම ${winner} වාර 8ම ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+          resultText = `කපෝති! කණ්ඩායම ${winner} කට්ටු 8ම ජයගත්තා · ටෝකන +${tokensAwarded}.`;
         } else if (winner === callerTeam) {
-          resultText = `තුරුම්පු තෝරාගත් කණ්ඩායම ${winner} වාර ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+          resultText = `තුරුම්පු තෝරාගත් කණ්ඩායම ${winner} කට්ටු ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
         } else {
-          resultText = `තුරුම්පු කණ්ඩායම පරාජය කළ කණ්ඩායම ${winner} වාර ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+          resultText = `තුරුම්පු කණ්ඩායම පරාජය කළ කණ්ඩායම ${winner} කට්ටු ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
         }
       }
 
@@ -2512,9 +2656,9 @@
       gameState.lastRoundSummary = {
         aTricks, bTricks, winnerTeam: winner, callerTeam, isKapothi,
         tokensAwarded, tokensA: gameState.tokens.A, tokensB: gameState.tokens.B,
-        carryover: hostCarryover, resultText, matchWinner
+        carryover: hostCarryover, resultText, matchWinner, endedAt: Date.now()
       };
-      logGameEvent(`වටය අවසන්: A වාර ${aTricks} – B වාර ${bTricks}. ${resultText}`);
+      logGameEvent(`වටය අවසන්: A කට්ටු ${aTricks} – B කට්ටු ${bTricks}. ${resultText}`);
       if (matchWinner) logGameEvent(`තරගය අවසන්. කණ්ඩායම ${matchWinner} ටෝකන ${gameState.tokens[matchWinner]}ක් ලබා ජයග්‍රහණය කළා.`);
       gameState.phase = matchWinner ? "MATCH_END" : "ROUND_END";
       gameState.currentTurn = -1;
@@ -2810,6 +2954,15 @@
       document.getElementById("tokensAwarded").textContent = summary.tokensAwarded ? `+${summary.tokensAwarded}` : "0";
       document.getElementById("finalTokenTotals").textContent = `A ${summary.tokensA ?? gameState.tokens.A} · B ${summary.tokensB ?? gameState.tokens.B}`;
       document.getElementById("roundResultText").textContent = summary.resultText || "—";
+      const winnerTeam = summary.matchWinner || summary.winnerTeam || null;
+      const winnerNames = winnerTeam
+        ? gameState.seats.filter((slot, index) => slot && teamOfSeat(index) === winnerTeam).map(slot => slot.name).join(" සහ ")
+        : "මෙම වටය කට්ටු 4–4 ලෙස සමයි";
+      const winnerNamesEl = document.getElementById("winnerTeamNames");
+      winnerNamesEl.textContent = winnerTeam ? `ජයග්‍රාහී කණ්ඩායම ${winnerTeam} · ${winnerNames}` : winnerNames;
+      winnerNamesEl.className = `winner-team-names ${winnerTeam === "A" ? "winner-a" : winnerTeam === "B" ? "winner-b" : "winner-draw"}`;
+      const endedAt = Number(summary.endedAt) || Number(gameState.lastTrickResult?.at) || Date.now();
+      document.getElementById("resultTime").textContent = `අවසන් වූ වේලාව · ${new Date(endedAt).toLocaleString("si-LK", { dateStyle: "medium", timeStyle: "short" })}`;
       document.getElementById("nextRoundBtn").textContent = summary.matchWinner ? "නැවත තරගයක් ආරම්භ කරන්න" : "ඊළඟ වටය";
 
       const signature = `${gameState.phase}:${gameState.lastTrickResult?.id || "none"}`;
@@ -2889,7 +3042,7 @@
         });
         const winLabel = document.createElement("div");
         winLabel.className = "collection-label";
-        winLabel.textContent = `${result.winnerName} · ${result.winnerTeam} කණ්ඩායම වාරය ජයගත්තා`;
+        winLabel.textContent = `${result.winnerName} · ${result.winnerTeam} කණ්ඩායම කට්ටුව ජයගත්තා`;
         layer.appendChild(winLabel);
         setTimeout(() => {
           if (lastCollectionAnimationId === result.id) layer.innerHTML = "";
@@ -2960,7 +3113,7 @@
       const startX = window.innerWidth * 0.5 - 27;
       const startY = window.innerHeight * 0.46 - 38;
 
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < 16; i++) {
         setTimeout(() => {
           const flyer = document.createElement("div");
           flyer.className = "flying-card";
@@ -2974,7 +3127,7 @@
             flyer.style.transform = `rotate(${(i % 2 === 0 ? 1 : -1) * 18}deg) scale(0.75)`;
           });
           setTimeout(() => flyer.remove(), 720);
-        }, i * 115);
+        }, i * 58);
       }
     }
 
@@ -3003,6 +3156,29 @@
     document.getElementById("historyClose").addEventListener("click", () => {
       document.getElementById("historyPanel").hidden = true;
       document.getElementById("historyToggle").setAttribute("aria-expanded", "false");
+    });
+
+    const rulesModal = document.getElementById("rulesModal");
+    function openRules() {
+      rulesModal.hidden = false;
+      requestAnimationFrame(() => rulesModal.classList.add("active"));
+      document.getElementById("rulesClose").focus();
+    }
+    function closeRules() {
+      rulesModal.classList.remove("active");
+      rulesModal.hidden = true;
+    }
+    ["rulesOpenLobby", "rulesOpenSeat", "rulesOpenGame"].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.addEventListener("click", openRules);
+    });
+    document.getElementById("rulesClose").addEventListener("click", closeRules);
+    document.getElementById("rulesDone").addEventListener("click", closeRules);
+    rulesModal.addEventListener("click", event => {
+      if (event.target === rulesModal) closeRules();
+    });
+    window.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !rulesModal.hidden) closeRules();
     });
 
     function escapeHtml(str) {
