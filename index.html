@@ -1502,6 +1502,94 @@
       .btn::after, .btn-ok::after, .btn-bot-start::after { display: none; }
     }
 
+
+
+    /* ================= MOBILE TABLE REBUILD (FINAL) ================= */
+    #gameScreen { min-height: 100svh; height: 100dvh; overflow: hidden; }
+    .leave-room-btn { z-index: 90; min-width: 84px; min-height: 42px; font-size: 12px; }
+    .hud-top { z-index: 35; }
+    .g-seat, .center-stage, .hand-dock, .action-banner, .history-toggle { will-change: transform; }
+    .g-avatar { flex: 0 0 auto; }
+    .g-name { max-width: min(26vw, 128px); }
+    button { touch-action: manipulation; }
+    @media (max-width: 600px) {
+      #gameScreen { padding: 0; height: 100dvh; min-height: 100svh; }
+      #gameScreen .hud-top {
+        position: fixed; top: max(7px, env(safe-area-inset-top)); left: 8px; right: 100px;
+        display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: auto auto;
+        align-items: center; justify-content: stretch; gap: 6px 5px;
+      }
+      #gameScreen .score-hud { grid-column: 1; grid-row: 1; min-width: 0; width: 100%; justify-content: space-around; gap: 4px; padding: 7px 6px; }
+      #gameScreen .score-side { gap: 3px; }
+      #gameScreen .score-side > span:first-child { font-size: 9px; }
+      #gameScreen .score-val { font-size: clamp(13px, 3.6vw, 16px); }
+      #gameScreen .score-side small { font-size: 8px; }
+      #gameScreen .score-divider { font-size: 10px; }
+      #gameScreen .round-tricks { font-size: 8px; }
+      #gameScreen .round-tricks b { font-size: 11px; }
+      #gameScreen .carry-badge { font-size: 8px; }
+      #gameScreen .turn-hud { grid-column: 2; grid-row: 1; padding: 7px 8px; min-height: 36px; }
+      #gameScreen .turn-hud strong { font-size: 14px; }
+      #gameScreen #trumpHud { grid-column: 1 / -1; grid-row: 2; justify-self: center; min-width: 0; max-width: 88%; padding: 7px 12px; font-size: 10px; }
+      #gameScreen .connection-status { top: 82px; max-width: calc(100vw - 24px); font-size: 9px; }
+      #gameScreen .toast { top: 106px; width: calc(100vw - 24px); max-width: 440px; padding: 7px 10px; font-size: 10px; }
+      #gameScreen .history-toggle { top: 145px; right: 8px; padding: 6px 9px; font-size: 9px; }
+      #gameScreen .history-panel { top: 182px; right: 8px; }
+      #gameScreen .rules-game { top: 145px; left: 8px; min-height: 31px; padding: 5px 9px; font-size: 10px; }
+      #gameScreen .felt-ring { inset: 145px 6px max(108px, calc(env(safe-area-inset-bottom) + 96px)); border-width: 5px; border-radius: 26px; }
+      #gameScreen .g-top { top: clamp(190px, 23svh, 210px); }
+      #gameScreen .g-left, #gameScreen .g-right { top: 51%; }
+      #gameScreen .g-left { left: 8px; }
+      #gameScreen .g-right { right: 8px; }
+      #gameScreen .g-bottom-meta { bottom: max(102px, calc(env(safe-area-inset-bottom) + 88px)); left: 10px; }
+      #gameScreen .g-avatar { width: clamp(36px, 10vw, 44px); height: clamp(36px, 10vw, 44px); font-size: 11px; }
+      #gameScreen .g-name { max-width: clamp(75px, 24vw, 110px); font-size: 9px; padding: 3px 6px; }
+      #gameScreen .g-back-cards { gap: 1px; }
+      #gameScreen .mini-back { width: 8px; height: 13px; }
+      #gameScreen .center-stage { top: 53%; width: min(54vw, 220px); height: 142px; }
+      #gameScreen .dealer-deck { width: 56px; height: 82px; }
+      #gameScreen .trick-slot .card { width: 44px; height: 64px; padding: 4px; }
+      #gameScreen .trick-slot .card-center { font-size: 17px; }
+      #gameScreen .trick-slot .card-corner { font-size: 9px; }
+      #gameScreen .hand-dock { height: max(98px, calc(env(safe-area-inset-bottom) + 90px)); bottom: 0; padding: 0 6px max(8px, env(safe-area-inset-bottom)); }
+      #gameScreen .hand-fan { width: 100%; justify-content: center; gap: 0; }
+      #gameScreen .hand-fan .card { width: clamp(38px, 12.8vw, 54px); height: clamp(58px, 18vw, 76px); margin-left: clamp(-14px, -3.5vw, -8px); padding: 4px; }
+      #gameScreen .hand-fan .card:first-child { margin-left: 0; }
+      #gameScreen .hand-fan .card-corner { font-size: 8px; }
+      #gameScreen .hand-fan .card-center { font-size: 16px; }
+      #gameScreen .action-banner { bottom: max(102px, calc(env(safe-area-inset-bottom) + 90px)); right: 8px; left: 8px; max-width: none; display: flex; justify-content: center; }
+      #gameScreen .deal-btn { min-height: 42px; padding: 9px 15px; font-size: 12px; }
+      #gameScreen .trump-picker { width: min(100%, 300px); padding: 8px; }
+      #gameScreen .trump-picker-title { font-size: 9px; line-height: 1.4; }
+      #gameScreen .suit-btn { width: 40px; height: 40px; }
+      .host-bot-notice { top: max(8px, env(safe-area-inset-top)); width: calc(100vw - 110px); font-size: 9px; }
+      .bot-replacement-banner { top: 134px; width: calc(100vw - 20px); font-size: 10px; }
+    }
+    @media (max-width: 390px) {
+      #gameScreen .hud-top { right: 94px; left: 6px; }
+      #gameScreen .score-hud { padding: 6px 4px; gap: 2px; }
+      #gameScreen .score-side > span:first-child { font-size: 8px; }
+      #gameScreen .score-val { font-size: 12px; }
+      #gameScreen .round-tricks { font-size: 7px; }
+      #gameScreen .turn-hud { padding: 6px; font-size: 9px; }
+      #gameScreen .turn-hud strong { font-size: 12px; }
+      #gameScreen .g-top { top: clamp(190px, 23svh, 210px); }
+      #gameScreen .g-left, #gameScreen .g-right { top: 50%; }
+      #gameScreen .center-stage { top: 52%; }
+      #gameScreen .g-name { max-width: 78px; font-size: 8px; }
+    }
+    @media (max-height: 720px) and (max-width: 600px) {
+      #gameScreen .felt-ring { inset: 132px 6px 100px; }
+      #gameScreen .g-top { top: 190px; }
+      #gameScreen .g-left, #gameScreen .g-right { top: 49%; }
+      #gameScreen .center-stage { top: 52%; }
+      #gameScreen .g-bottom-meta { bottom: 94px; }
+      #gameScreen .hand-dock { height: 92px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #gameScreen *, .bot-replacement-banner { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -1638,7 +1726,7 @@
   </section>
 
   <button id="leaveRoomBtn" class="leave-room-btn" type="button" hidden aria-label="පිටවීමේ විකල්ප">↗ <span>පිටවන්න</span></button>
-  <div id="hostBotNotice" class="host-bot-notice" hidden role="status">ඔබ ක්‍රීඩකයෙකු ලෙස පිටවී ඇත. ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු පාලනය කරයි. සත්කාරක පාලනය ඔබ සතුවම පවතී; එය වෙනත් ක්‍රීඩකයෙකුට මාරු නොවේ. අනෙක් අයට දිගටම ක්‍රීඩා කිරීමට මෙම පිටුව සහ අන්තර්ජාල සම්බන්ධතාව විවෘතව තබන්න.</div>
+  <div id="hostBotNotice" class="host-bot-notice" hidden role="status">සත්කාරකයාගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගෙන ඇත. සත්කාරක බලය ඊළඟ සැබෑ ක්‍රීඩකයාට මාරු කර ඇත.</div>
   <div id="botReplacementBanner" class="bot-replacement-banner" hidden role="status" aria-live="polite"></div>
 
   <div id="leaveChoiceModal" class="modal-backdrop choice-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="leaveChoiceTitle">
@@ -1800,6 +1888,13 @@
     let hostPeerKey = null;
     let hostPlayerId = "";
     let pendingLeaveAck = null;
+    let pendingHostTransfer = null;
+    let hostEpoch = 1;
+    let hostBackupSnapshot = null;
+    let hostMonitorTimer = null;
+    let lastHostHeartbeatAt = 0;
+    let lastHostBackupAt = 0;
+    let hostTransferInProgress = false;
     let publishQueue = Promise.resolve();
     let incomingQueue = Promise.resolve();
     let lastGuestJoinAt = 0;
@@ -1994,7 +2089,7 @@
     function persistGuestSession() {
       try {
         if (!isHost && roomCode) sessionStorage.setItem("omi_guest_session", JSON.stringify({
-          version: 7, roomCode, myName, inviteToken: roomInviteToken, mySeat, lastState: gameState, lastHand: myHand, hostPlayerId, guestResumeToken
+          version: 7, roomCode, myName, inviteToken: roomInviteToken, mySeat, lastState: gameState, lastHand: myHand, hostPlayerId, guestResumeToken, hostEpoch
         }));
       } catch (_) {}
     }
@@ -2003,7 +2098,7 @@
       if (!isHost || !roomCode) return;
       try {
         const snapshot = {
-          version: 7, roomCode, myName, myId, roomSecretHex, inviteToken: roomCode, hostInBotMode,
+          version: 7, roomCode, myName, myId, roomSecretHex, inviteToken: roomCode, hostInBotMode, hostEpoch,
           gameState, hostDecks: Array.from(hostDecks.entries()), hostMasterDeck,
           hostCarryover, hostPlayerTokens: Array.from(hostPlayerTokens.entries()), hostPlayerPublicKeys: Array.from(hostPlayerPublicKeys.entries())
         };
@@ -2256,7 +2351,7 @@
         myName = myName.slice(0, 16);
         requireSecureCrypto();
         await getIdentityKeys();
-        try { sessionStorage.removeItem("omi_host_session"); sessionStorage.removeItem("omi_guest_session"); } catch (_) {}
+        try { sessionStorage.removeItem("omi_host_session"); sessionStorage.removeItem("omi_guest_session"); sessionStorage.removeItem("omi_host_backup"); } catch (_) {}
         roomCode = generate5DigitCode();
         await makeInviteToken();
         guestResumeToken = "";
@@ -2264,12 +2359,16 @@
         hostPlayerPublicKeys = new Map();
         isHost = true;
         hostInBotMode = false;
+        hostEpoch = 1;
+        hostBackupSnapshot = null;
+        lastHostHeartbeatAt = Date.now();
         mySeat = 0;
         await configureRoomSecurity(roomSecretHex);
         setLobbyStatus("ක්‍රීඩා කාමරය සකස් කරමින්: " + roomCode);
         connectMqttAndSubscribe(roomTopic, () => {
           gameState = {
             phase: "SEATING",
+            hostEpoch,
             seats: [
               { playerId: myId, name: myName, ready: false, isBot: false, handCount: 0 },
               null, null, null
@@ -2331,8 +2430,189 @@
     let guestJoinTimeout = null;
     let hasReceivedRoomState = false;
 
+    function cloneOmiData(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function getNextHumanHostId(currentHostId, seats = gameState.seats) {
+      if (!Array.isArray(seats) || seats.length !== 4) return null;
+      const hostSeat = seats.findIndex(slot => slot && slot.playerId === currentHostId);
+      if (hostSeat < 0) return null;
+      for (let step = 1; step <= 4; step++) {
+        const idx = (hostSeat + step) % 4;
+        const slot = seats[idx];
+        if (slot && !slot.isBot && slot.playerId && slot.playerId !== currentHostId) return slot.playerId;
+      }
+      return null;
+    }
+
+    function makeHostBackupSnapshot(targetPlayerId) {
+      return {
+        version: 1,
+        targetPlayerId,
+        previousHostId: myId,
+        epoch: hostEpoch,
+        createdAt: Date.now(),
+        gameState: cloneOmiData(gameState),
+        hostDecks: Array.from(hostDecks.entries()),
+        hostMasterDeck: cloneOmiData(hostMasterDeck),
+        hostCarryover,
+        hostPlayerTokens: Array.from(hostPlayerTokens.entries()),
+        hostPlayerPublicKeys: Array.from(hostPlayerPublicKeys.entries())
+      };
+    }
+
+    function sendHostBackupSnapshot(force = false) {
+      if (!isHost || !roomCode || hostTransferInProgress) return;
+      const now = Date.now();
+      if (!force && now - lastHostBackupAt < 2200) return;
+      const successorId = getNextHumanHostId(myId, gameState.seats);
+      if (!successorId || !hostPeerKeys.has(successorId)) return;
+      lastHostBackupAt = now;
+      const snapshot = makeHostBackupSnapshot(successorId);
+      publishPeerPacket(successorId, { type: "HOST_BACKUP", targetPlayerId: successorId, snapshot });
+    }
+
+    async function activateMigratedHost(snapshot, sourceHostId, reason = "transfer") {
+      if (isHost || !snapshot || snapshot.version !== 1 || snapshot.targetPlayerId !== myId ||
+          snapshot.previousHostId !== sourceHostId || !Array.isArray(snapshot.gameState?.seats) ||
+          snapshot.gameState.seats.length !== 4 || !Array.isArray(snapshot.hostDecks)) return false;
+
+      const age = Date.now() - Number(snapshot.createdAt || 0);
+      if (!Number.isFinite(age) || age < 0 || age > 18000) return false;
+      const nextState = cloneOmiData(snapshot.gameState);
+      const formerHostSeat = nextState.seats.findIndex(slot => slot && slot.playerId === sourceHostId);
+      if (formerHostSeat >= 0) {
+        const former = nextState.seats[formerHostSeat];
+        former.playerId = `bot_${randomHex(8)}`;
+        former.isBot = true;
+        former.ready = true;
+        former.name = `ස්වයංක්‍රීය · ${String(former.name || "සත්කාරක").slice(0, 16)}`;
+      }
+
+      hostEpoch = Math.max(Number(snapshot.epoch) || 1, hostEpoch) + 1;
+      nextState.hostEpoch = hostEpoch;
+      const noticeText = reason === "recovery"
+        ? "පැරණි සත්කාරකයාගේ සම්බන්ධතාව නැති වූ නිසා සත්කාරක බලය ඊළඟ ක්‍රීඩකයාට ස්වයංක්‍රීයව භාරදුන්නා."
+        : "පැරණි සත්කාරකයා පිටවූ නිසා සත්කාරක බලය ඊළඟ ක්‍රීඩකයාට භාරදුන්නා.";
+      nextState.statusText = noticeText;
+      nextState.lastNotice = { id: randomHex(8), text: noticeText, at: Date.now() };
+      if (!Array.isArray(nextState.history)) nextState.history = [];
+      nextState.history.push({ at: Date.now(), text: noticeText });
+      if (nextState.history.length > 80) nextState.history.splice(0, nextState.history.length - 80);
+
+      gameState = nextState;
+      hostDecks = new Map(snapshot.hostDecks);
+      hostMasterDeck = Array.isArray(snapshot.hostMasterDeck) ? snapshot.hostMasterDeck : [];
+      hostCarryover = Number(snapshot.hostCarryover) || 0;
+      hostPlayerTokens = new Map(Array.isArray(snapshot.hostPlayerTokens) ? snapshot.hostPlayerTokens : []);
+      hostPlayerPublicKeys = new Map(Array.isArray(snapshot.hostPlayerPublicKeys) ? snapshot.hostPlayerPublicKeys : []);
+      hostPlayerTokens.delete(sourceHostId);
+      hostPlayerPublicKeys.delete(sourceHostId);
+      hostPlayerTokens.delete(myId);
+      hostPlayerPublicKeys.delete(myId);
+      hostPeerKeys = new Map();
+      hostLastSeen = new Map();
+
+      if (guestHeartbeatTimer) clearInterval(guestHeartbeatTimer);
+      if (hostMonitorTimer) clearInterval(hostMonitorTimer);
+      if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
+      guestHeartbeatTimer = hostMonitorTimer = guestJoinTimeout = null;
+      isHost = true;
+      hostInBotMode = false;
+      hostPlayerId = "";
+      hostPeerKey = null;
+      mySeat = gameState.seats.findIndex(slot => slot && slot.playerId === myId);
+      if (mySeat < 0) { isHost = false; return false; }
+      myHand = sortHand(hostDecks.get(mySeat) || []);
+
+      try {
+        for (const slot of gameState.seats) {
+          if (!slot || slot.isBot || slot.playerId === myId) continue;
+          const publicKey = hostPlayerPublicKeys.get(slot.playerId);
+          if (!publicKey) continue;
+          hostPeerKeys.set(slot.playerId, await derivePeerKey(publicKey));
+          hostLastSeen.set(slot.playerId, Date.now());
+        }
+      } catch (err) {
+        console.warn("Host migration peer-key recovery failed:", err);
+        isHost = false;
+        return false;
+      }
+
+      hostBackupSnapshot = null;
+      try { sessionStorage.removeItem("omi_host_backup"); sessionStorage.removeItem("omi_guest_session"); } catch (_) {}
+      lastHostHeartbeatAt = Date.now();
+      startHostWatchdog();
+      persistHostSession();
+      setConnectionStatus("online", "නව සත්කාරකයා ලෙස ක්‍රීඩාව පවත්වාගෙන යයි");
+      await publishRoomPacket({ type: "HOST_MIGRATED", hostPlayerId: myId, hostName: myName, hostEpoch, previousHostId: sourceHostId });
+      broadcastState();
+      scheduleBotIfNeeded();
+      return true;
+    }
+
+    async function transferHostAndLeave() {
+      if (!isHost || hostTransferInProgress) return;
+      const successorId = getNextHumanHostId(myId, gameState.seats);
+      if (!successorId) {
+        await publishRoomPacket({ type: "ROOM_CLOSED", reason: "අවසන් සැබෑ ක්‍රීඩකයාද පිටවූ නිසා කාමරය වසා දැමුවා." });
+        resetRoomToLobby("ඔබ අවසන් සැබෑ ක්‍රීඩකයා නිසා කාමරය වසා දැමුවා.");
+        return;
+      }
+      if (!mqttClient?.connected || !hostPeerKeys.has(successorId)) {
+        setConnectionStatus("offline", "නව සත්කාරකයාට ආරක්ෂිත සම්බන්ධතාවක් සකස් කළ නොහැක. නැවත උත්සාහ කරන්න.");
+        return;
+      }
+      hostTransferInProgress = true;
+      const btn = document.getElementById("leaveRoomBtn");
+      if (btn) { btn.disabled = true; btn.querySelector("span")?.replaceChildren(document.createTextNode("මාරු වෙමින්...")); }
+      const snapshot = makeHostBackupSnapshot(successorId);
+      let resolveTransferAck;
+      const ackPromise = new Promise(resolve => { resolveTransferAck = resolve; });
+      pendingHostTransfer = { epoch: hostEpoch + 1, resolve: resolveTransferAck };
+      const requestSent = await publishPeerPacket(successorId, { type: "HOST_TRANSFER", targetPlayerId: successorId, snapshot });
+      if (!requestSent) {
+        pendingHostTransfer = null;
+        hostTransferInProgress = false;
+        if (btn) btn.disabled = false;
+        setConnectionStatus("offline", "සත්කාරක බලය මාරු කළ නොහැක. සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න.");
+        return;
+      }
+      const ack = await Promise.race([ackPromise, new Promise(resolve => setTimeout(() => {
+        if (pendingHostTransfer) { pendingHostTransfer = null; resolve(false); }
+      }, 6500))]);
+      if (!ack) {
+        hostTransferInProgress = false;
+        if (btn) btn.disabled = false;
+        setConnectionStatus("offline", "නව සත්කාරකයාගෙන් තහවුරු කිරීමක් ලැබුණේ නැහැ. ඔබ තවම සත්කාරකයායි.");
+        return;
+      }
+      resetRoomToLobby("සත්කාරක බලය ඊළඟ ක්‍රීඩකයාට භාරදුන්නා. ඔබ කාමරයෙන් පිටවුණා.");
+    }
+
+    function startGuestHostMonitor() {
+      if (hostMonitorTimer) clearInterval(hostMonitorTimer);
+      lastHostHeartbeatAt = Date.now();
+      hostMonitorTimer = setInterval(async () => {
+        if (isHost || !roomCode || !hostPlayerId || !gameState?.seats?.length) return;
+        if (Date.now() - lastHostHeartbeatAt < 10500) return;
+        const expectedSuccessor = getNextHumanHostId(hostPlayerId, gameState.seats);
+        if (expectedSuccessor === myId && hostBackupSnapshot && hostBackupSnapshot.targetPlayerId === myId &&
+            hostBackupSnapshot.previousHostId === hostPlayerId && Date.now() - Number(hostBackupSnapshot.createdAt || 0) <= 18000) {
+          const oldHostId = hostPlayerId;
+          setConnectionStatus("connecting", "සත්කාරකයා විසන්ධි වී ඇත. ඔබට සත්කාරක බලය ලබාගනිමින්...");
+          const recovered = await activateMigratedHost(hostBackupSnapshot, oldHostId, "recovery");
+          if (!recovered) setConnectionStatus("offline", "සත්කාරකයා නැති අතර සුරක්ෂිත උපස්ථය ලබාගත නොහැක.");
+        } else {
+          setConnectionStatus("offline", "සත්කාරකයාගේ සම්බන්ධතාව නැති වී ඇත. නැවත සම්බන්ධ වීමට උත්සාහ කරයි...");
+        }
+      }, 2200);
+    }
+
     function startGuestHeartbeat() {
       if (guestHeartbeatTimer) clearInterval(guestHeartbeatTimer);
+      startGuestHostMonitor();
       guestHeartbeatTimer = setInterval(() => {
         if (isHost || !roomCode || !mqttClient?.connected) return;
         if (!hostPeerKey) sendGuestJoin();
@@ -2366,7 +2646,15 @@
       if (!pkt || !pkt.type) return;
 
       if (isHost) {
-        if (envelope?.kind === "room" && pkt.type === "GUEST_JOIN" && pkt.playerId && pkt.playerId !== myId) {
+        if (envelope?.kind === "room" && (pkt.type === "HOST_MIGRATED" || pkt.type === "HOST_HEARTBEAT") && pkt.hostPlayerId && pkt.hostPlayerId !== myId && Number(pkt.hostEpoch) > hostEpoch) {
+          if (pendingHostTransfer && Number(pkt.hostEpoch) >= pendingHostTransfer.epoch) {
+            try { pendingHostTransfer.resolve(true); } catch (_) {}
+            pendingHostTransfer = null;
+            return;
+          }
+          resetRoomToLobby("සත්කාරක බලය වෙනත් ක්‍රීඩකයෙකුට මාරු වී ඇත.");
+          return;
+        } else if (envelope?.kind === "room" && pkt.type === "GUEST_JOIN" && pkt.playerId && pkt.playerId !== myId) {
           try {
             const existingSeat = gameState.seats.findIndex(slot => slot && slot.playerId === pkt.playerId);
             if (existingSeat !== -1) {
@@ -2409,9 +2697,34 @@
           hostPeerKeys.delete(pkt.playerId);
         }
       } else {
-        if (envelope?.kind === "room" && pkt.type === "ROOM_CLOSED") {
+        if (envelope?.kind === "room" && pkt.type === "HOST_HEARTBEAT") {
+          if (!hostPlayerId || pkt.hostPlayerId === hostPlayerId || Number(pkt.hostEpoch) > hostEpoch) {
+            if (Number(pkt.hostEpoch) >= hostEpoch) {
+              hostPlayerId = pkt.hostPlayerId || hostPlayerId;
+              hostEpoch = Number(pkt.hostEpoch) || hostEpoch;
+              lastHostHeartbeatAt = Date.now();
+            }
+          }
+        } else if (envelope?.kind === "room" && pkt.type === "HOST_MIGRATED" && pkt.hostPlayerId && Number(pkt.hostEpoch) > hostEpoch) {
+          hostPlayerId = pkt.hostPlayerId;
+          hostEpoch = Number(pkt.hostEpoch);
+          hostPeerKey = null;
+          hostBackupSnapshot = null;
+          lastHostHeartbeatAt = Date.now();
+          setConnectionStatus("connecting", `${pkt.hostName || "නව ක්‍රීඩකයෙක්"} සත්කාරක බලය ලබාගත්තා. නැවත සම්බන්ධ වෙමින්...`);
+          sendGuestJoin();
+        } else if (envelope?.kind === "peer" && pkt.type === "HOST_BACKUP" && pkt.targetPlayerId === myId && pkt.snapshot?.targetPlayerId === myId) {
+          hostBackupSnapshot = pkt.snapshot;
+          try { sessionStorage.setItem("omi_host_backup", JSON.stringify(hostBackupSnapshot)); } catch (_) {}
+          lastHostHeartbeatAt = Date.now();
+        } else if (envelope?.kind === "peer" && pkt.type === "HOST_TRANSFER" && pkt.targetPlayerId === myId && pkt.snapshot?.targetPlayerId === myId) {
+          const previousHostId = envelope.from;
+          const transferred = await activateMigratedHost(pkt.snapshot, previousHostId, "transfer");
+          if (!transferred) setConnectionStatus("offline", "සත්කාරක බලය ලබාගැනීමට නොහැකි විය. පරණ සත්කාරකයාට නැවත දැනුම් දෙන්න.");
+        } else if (envelope?.kind === "room" && pkt.type === "ROOM_CLOSED") {
           resetRoomToLobby(pkt.reason || "සත්කාරකයා කාමරය වසා දැමුවා.");
         } else if (envelope?.kind === "room" && pkt.type === "ROOM_RECONNECT") {
+          lastHostHeartbeatAt = Date.now();
           hostPeerKey = null;
           hostPlayerId = "";
           sendGuestJoin();
@@ -2425,6 +2738,8 @@
         } else if (envelope?.kind === "peer" && pkt.type === "STATE_FOR_PLAYER" && pkt.targetPlayerId === myId) {
           if (!pkt.state || !Array.isArray(pkt.state.seats) || pkt.state.seats.length !== 4 || !Array.isArray(pkt.hand)) return;
           hasReceivedRoomState = true;
+          lastHostHeartbeatAt = Date.now();
+          hostEpoch = Math.max(hostEpoch, Number(pkt.state.hostEpoch) || 1);
           lastGuestJoinAt = Date.now();
           if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
           const isReturningPlayer = Boolean(guestResumeToken);
@@ -2476,7 +2791,11 @@
       if (watchdogTimer) clearInterval(watchdogTimer);
       if (botTimer) clearTimeout(botTimer);
       if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
-      guestHeartbeatTimer = watchdogTimer = botTimer = guestJoinTimeout = null;
+      if (hostMonitorTimer) clearInterval(hostMonitorTimer);
+      guestHeartbeatTimer = watchdogTimer = botTimer = guestJoinTimeout = hostMonitorTimer = null;
+      if (pendingHostTransfer) { try { pendingHostTransfer.resolve(false); } catch (_) {} pendingHostTransfer = null; }
+      hostBackupSnapshot = null;
+      hostTransferInProgress = false;
       if (pendingLeaveAck) {
         try { pendingLeaveAck.resolve(false); } catch (_) {}
         pendingLeaveAck = null;
@@ -2484,6 +2803,7 @@
       try {
         sessionStorage.removeItem("omi_host_session");
         sessionStorage.removeItem("omi_guest_session");
+        sessionStorage.removeItem("omi_host_backup");
       } catch (_) {}
       if (mqttClient) {
         try { mqttClient.end(true); } catch (_) {}
@@ -2568,8 +2888,7 @@
       if (btn) btn.disabled = true;
       try {
         if (isHost) {
-          // The host keeps the room authority; only the host's playing seat becomes a bot.
-          sendAction({ type: "LEAVE_SELF" });
+          await transferHostAndLeave();
           return;
         }
 
@@ -2662,6 +2981,9 @@
       watchdogTimer = setInterval(() => {
         if (!isHost) return;
         const now = Date.now();
+        if (gameState) gameState.hostEpoch = hostEpoch;
+        publishRoomPacket({ type: "HOST_HEARTBEAT", hostPlayerId: myId, hostEpoch, at: now });
+        sendHostBackupSnapshot();
 
         const pendingProposal = gameState.botStartProposal || gameState.leaveProposal;
         if (pendingProposal && Number(pendingProposal.expiresAt) > 0 && now >= Number(pendingProposal.expiresAt)) {
@@ -2709,6 +3031,7 @@
     }
 
     function broadcastState() {
+      if (isHost && gameState) gameState.hostEpoch = hostEpoch;
       const resolvedHostSeat = gameState.seats.findIndex(s => s && s.playerId === myId);
       if (isHost && resolvedHostSeat !== -1) mySeat = resolvedHostSeat;
       for (let i = 0; i < 4; i++) {
@@ -2734,6 +3057,7 @@
           });
         }
       }
+      sendHostBackupSnapshot(true);
     }
 
     // ================= HOST GAME LOGIC =================
@@ -3859,7 +4183,9 @@
           myName = hostSnapshot.myName || "සත්කාරක";
           isHost = true;
           hostInBotMode = Boolean(hostSnapshot.hostInBotMode);
+          hostEpoch = Math.max(1, Number(hostSnapshot.hostEpoch || hostSnapshot.gameState?.hostEpoch) || 1);
           gameState = hostSnapshot.gameState;
+          gameState.hostEpoch = hostEpoch;
           if (!Array.isArray(gameState.history)) gameState.history = [];
           if (!("botStartProposal" in gameState)) gameState.botStartProposal = null;
           if (!("leaveProposal" in gameState)) gameState.leaveProposal = null;
@@ -3906,6 +4232,8 @@
           roomInviteToken = roomCode;
           guestResumeToken = guestSnapshot.guestResumeToken || "";
           myName = guestSnapshot.myName || "ක්‍රීඩකයා";
+          hostEpoch = Math.max(1, Number(guestSnapshot.hostEpoch) || 1);
+          try { hostBackupSnapshot = JSON.parse(sessionStorage.getItem("omi_host_backup") || "null"); } catch (_) { hostBackupSnapshot = null; }
           isHost = false;
           await configureRoomSecurity(roomSecretHex);
           if (guestSnapshot.lastState?.seats?.length === 4) {
@@ -3917,6 +4245,7 @@
             myHand = Array.isArray(guestSnapshot.lastHand) ? sortHand(guestSnapshot.lastHand) : [];
             mySeat = Number.isInteger(guestSnapshot.mySeat) ? guestSnapshot.mySeat : 0;
             hostPlayerId = guestSnapshot.hostPlayerId || "";
+            lastHostHeartbeatAt = Date.now();
             renderFromState();
             renderHistory();
           }
