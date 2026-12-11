@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Omi (ඕමි) — MQTT 4-Player Multiplayer</title>
+  <meta name="theme-color" content="#071b13" />
+  <meta name="description" content="මිතුරන් සමඟ ක්‍රීඩා කළ හැකි සිව්දෙනාගේ ඕමි කාඩ් ක්‍රීඩාව." />
+  <title>ඕමි | සිව්දෙනාගේ කාඩ් ක්‍රීඩාව</title>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
   <style>
     :root {
@@ -647,6 +649,232 @@
       font-size: 14px;
     }
     .summary-row:last-of-type { border-bottom: none; margin-bottom: 14px; }
+
+
+    /* ================= PREMIUM VISUAL LAYER ================= */
+    :root {
+      --felt-dark: #04170f;
+      --felt-mid: #0a3825;
+      --felt-light: #176c49;
+      --gold: #f7d36d;
+      --gold-dim: rgba(247, 211, 109, .32);
+      --glass: rgba(5, 19, 14, .84);
+      --border: rgba(231, 255, 242, .15);
+      --text: #f5fbf7;
+      --muted: #a6c0b3;
+      --ok: #4adea3;
+    }
+    html { background: #04170f; }
+    body {
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(49, 153, 103, .22), transparent 48%),
+        radial-gradient(circle at 8% 88%, rgba(245, 200, 76, .07), transparent 26%),
+        #04170f;
+      letter-spacing: .01em;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      opacity: .16;
+      background-image: radial-gradient(rgba(255,255,255,.13) .65px, transparent .65px);
+      background-size: 19px 19px;
+      mask-image: linear-gradient(to bottom, black, transparent 88%);
+    }
+    .screen { padding: clamp(12px, 3vw, 24px); overflow: auto; isolation: isolate; }
+    #lobbyScreen { background: radial-gradient(ellipse at 50% 15%, #176443 0%, #082719 48%, #04130d 100%); }
+    #lobbyScreen::before, #seatingScreen::before, #gameScreen::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(0,0,0,.24) 100%);
+    }
+    .lobby-card {
+      position: relative; overflow: hidden; max-width: 460px;
+      padding: clamp(23px, 5vw, 34px) clamp(18px, 5vw, 30px);
+      border-radius: 30px; border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(145deg, rgba(10,40,28,.91), rgba(3,17,12,.91));
+      box-shadow: 0 30px 90px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.08), 0 0 42px rgba(41,166,107,.10);
+      animation: lobbyRise .75s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .lobby-card::before {
+      content: ""; position: absolute; width: 230px; height: 230px; right: -115px; top: -130px;
+      border-radius: 50%; border: 1px solid rgba(247,211,109,.18);
+      box-shadow: 0 0 0 18px rgba(247,211,109,.025), 0 0 0 38px rgba(247,211,109,.02);
+      pointer-events: none;
+    }
+    .brand { position: relative; margin-bottom: 26px; }
+    .brand .suits { font-size: 26px; letter-spacing: 11px; text-shadow: 0 0 22px rgba(247,211,109,.28); }
+    .brand h1 { font-size: clamp(32px, 8vw, 42px); letter-spacing: .025em; text-shadow: 0 8px 30px rgba(0,0,0,.36); }
+    .brand p { font-size: 13px; line-height: 1.6; }
+    .field { margin-bottom: 17px; }
+    .field label { font-size: 13px; color: #c1d5ca; margin-bottom: 8px; }
+    .field input, .join-row input {
+      min-width: 0; padding: 14px 15px; border-radius: 14px;
+      border: 1px solid rgba(213,245,227,.17); background: rgba(255,255,255,.065);
+      box-shadow: inset 0 1px rgba(255,255,255,.035); transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .field input:focus, .join-row input:focus { border-color: var(--gold); background: rgba(255,255,255,.09); box-shadow: 0 0 0 4px rgba(247,211,109,.12); }
+    .field input::placeholder, .join-row input::placeholder { color: #789487; }
+    .btn { min-height: 48px; border-radius: 15px; transition: transform .18s, filter .18s, box-shadow .18s; }
+    .btn:hover:not(:disabled), .deal-btn:hover, .btn-ok:hover { filter: brightness(1.08); transform: translateY(-2px); }
+    .btn:active:not(:disabled), .deal-btn:active, .btn-ok:active { transform: translateY(1px) scale(.985); }
+    .btn-gold, .btn-ok, .deal-btn {
+      background: linear-gradient(135deg, #ffe79a 0%, #f4c64f 48%, #d99a23 100%);
+      box-shadow: 0 10px 28px rgba(222,168,48,.24), inset 0 1px rgba(255,255,255,.42);
+    }
+    .btn-sub { display: block; font-size: 10px; font-weight: 800; opacity: .72; margin-top: 2px; }
+    .btn-outline { background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.035)); }
+    .divider { margin: 20px 0; font-weight: 700; letter-spacing: .07em; }
+    .join-row { align-items: stretch; }
+    .join-row input { flex: 0 0 42%; width: 42%; font-size: 18px; }
+    .join-row .btn { min-width: 0; }
+    .status-msg { min-height: 22px; line-height: 1.5; }
+    .privacy-note { margin: 14px 2px 0; color: #8ea99a; font-size: 10px; line-height: 1.55; text-align: center; }
+    #seatingScreen { background: radial-gradient(ellipse at 50% 45%, #176747 0%, #0a3a28 50%, #04170f 100%); }
+    .top-bar { top: max(10px, env(safe-area-inset-top)); left: 12px; right: 12px; }
+    .room-pill, .team-legend, .hud-box, .trump-pill {
+      background: rgba(3,18,12,.82); border-color: rgba(255,255,255,.14);
+      box-shadow: 0 8px 24px rgba(0,0,0,.18), inset 0 1px rgba(255,255,255,.055);
+    }
+    .room-pill { padding: 8px 13px; }
+    .copy-mini { padding: 5px 10px; transition: background .2s, transform .2s; }
+    .copy-mini:hover { background: rgba(247,211,109,.3); }
+    .team-legend { gap: 11px; font-weight: 700; }
+    .seating-table {
+      height: min(76vh, 580px); min-height: 390px; max-width: 590px;
+      margin-top: 38px; gap: clamp(6px, 2vw, 14px);
+    }
+    .team-lines { inset: 52px; opacity: .9; filter: drop-shadow(0 0 7px rgba(255,255,255,.07)); }
+    .seat-slot {
+      width: clamp(100px, 28vw, 146px); min-height: 88px; padding: 10px 8px;
+      border-radius: 19px; background: linear-gradient(145deg, rgba(6,27,19,.94), rgba(4,18,13,.84));
+      box-shadow: 0 12px 28px rgba(0,0,0,.25), inset 0 1px rgba(255,255,255,.075);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .seat-slot:active { cursor: grabbing; }
+    .seat-slot.team-a { border-color: rgba(56,189,248,.72); box-shadow: 0 10px 28px rgba(0,0,0,.22), inset 0 0 18px rgba(56,189,248,.045); }
+    .seat-slot.team-b { border-color: rgba(251,146,60,.72); box-shadow: 0 10px 28px rgba(0,0,0,.22), inset 0 0 18px rgba(251,146,60,.045); }
+    .seat-slot.drop-target { transform: scale(1.07); border-color: var(--gold); box-shadow: 0 0 30px rgba(247,211,109,.36); }
+    .seat-name { max-width: 100%; font-size: 13px; }
+    .ready-badge { padding: 4px 10px; }
+    .center-consensus { gap: 11px; }
+    .btn-ok { width: 118px; height: 58px; border-radius: 19px; font-size: 19px; }
+    .consensus-hint { max-width: 180px; line-height: 1.55; background: rgba(0,0,0,.2); border-radius: 12px; padding: 7px 9px; }
+    #gameScreen { background: radial-gradient(ellipse at 50% 48%, #19704c 0%, #0c442f 44%, #04170f 100%); }
+    .felt-ring { inset: 62px 13px 128px; border-radius: 42px; border: 1px solid rgba(247,211,109,.30); box-shadow: inset 0 0 70px rgba(0,0,0,.46), 0 0 38px rgba(0,0,0,.12); }
+    .hud-top { top: max(8px, env(safe-area-inset-top)); left: 12px; right: 12px; gap: 8px; }
+    .hud-box { padding: 8px 11px; border-radius: 15px; font-size: 12px; }
+    .score-val { font-size: 16px; }
+    .trump-pill { padding: 8px 12px; font-size: 11px; }
+    .connection-status {
+      position: fixed; z-index: 28; top: 53px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px;
+      border: 1px solid rgba(255,255,255,.11); border-radius: 999px;
+      background: rgba(3,18,12,.65); color: #c9ded2; font-size: 10px; font-weight: 700;
+      backdrop-filter: blur(10px); white-space: nowrap;
+    }
+    .connection-dot { width: 7px; height: 7px; border-radius: 50%; background: #fbbf24; box-shadow: 0 0 10px currentColor; }
+    .connection-status.is-online .connection-dot { background: #34d399; }
+    .connection-status.is-offline .connection-dot { background: #fb7185; }
+    .toast { top: 78px; max-width: calc(100vw - 26px); overflow: hidden; text-overflow: ellipsis; background: rgba(3,18,12,.80); border-color: rgba(247,211,109,.15); padding: 7px 13px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+    .g-seat { filter: drop-shadow(0 7px 15px rgba(0,0,0,.24)); }
+    .g-avatar { background: linear-gradient(145deg, #164c36, #061a12); border-width: 2px; box-shadow: 0 7px 20px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.16); }
+    .g-seat.active-turn .g-avatar { animation: turnPulse 1.7s ease-in-out infinite; }
+    .g-name { max-width: min(112px, 28vw); padding: 4px 9px; border: 1px solid rgba(255,255,255,.09); background: rgba(1,12,8,.78); }
+    .g-back-cards { filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+    .mini-back { width: 13px; height: 19px; border-radius: 4px; background: repeating-linear-gradient(45deg, #254f9b, #254f9b 4px, #172c5c 4px, #172c5c 8px); }
+    .center-stage { width: min(260px, 62vw); height: 178px; }
+    .card { border-radius: 10px; box-shadow: 0 9px 20px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.65); }
+    .hand-dock { bottom: max(5px, env(safe-area-inset-bottom)); height: 112px; padding: 0 8px; }
+    .hand-fan { max-width: 100%; filter: drop-shadow(0 10px 18px rgba(0,0,0,.18)); }
+    .hand-fan .card { width: clamp(48px, 14vw, 66px); height: clamp(70px, 20vw, 94px); margin-left: clamp(-18px, -4vw, -11px); transform-origin: center bottom; }
+    .hand-fan .card:first-child { margin-left: 0; }
+    .hand-fan .card.playable { border: 1px solid rgba(247,211,109,.95); cursor: pointer; }
+    .hand-fan .card.playable:hover { transform: translateY(-13px) rotate(0deg); }
+    .hand-fan .card.disabled { opacity: .55; }
+    .card-corner { font-size: 11px; }
+    .card-center { font-size: 21px; }
+    .action-banner { bottom: 126px; right: 13px; }
+    .deal-btn { border-radius: 15px; min-height: 44px; padding: 10px 15px; }
+    .trump-picker { border-radius: 20px; box-shadow: 0 18px 45px rgba(0,0,0,.32); }
+    .suit-btn { transition: transform .16s, background .16s, box-shadow .16s; }
+    .suit-btn:hover { transform: translateY(-3px); background: rgba(247,211,109,.17); box-shadow: 0 7px 16px rgba(0,0,0,.2); }
+    .modal-backdrop { background: rgba(0,8,5,.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .modal-card {
+      max-width: 410px; padding: 26px 24px 22px; border-radius: 27px;
+      background: linear-gradient(145deg, rgba(11,48,33,.98), rgba(3,17,12,.98));
+      box-shadow: 0 28px 90px rgba(0,0,0,.58), 0 0 48px rgba(247,211,109,.08), inset 0 1px rgba(255,255,255,.10);
+      animation: modalIn .48s cubic-bezier(.16,1,.3,1) both;
+    }
+    .modal-card h2 { font-size: clamp(23px, 6vw, 30px); color: #ffe59a; text-shadow: 0 5px 24px rgba(247,211,109,.16); }
+    .summary-row { padding: 11px 0; font-size: 14px; border-bottom-color: rgba(255,255,255,.10); }
+    .summary-row strong { font-variant-numeric: tabular-nums; }
+    #nextRoundBtn { margin-top: 6px; }
+    .kappal-badge { background: rgba(248,113,113,.15); }
+    .flying-card { border-radius: 10px; background: repeating-linear-gradient(45deg, #315ba8, #315ba8 5px, #1c2d61 5px, #1c2d61 10px); }
+    button:focus-visible, input:focus-visible { outline: 2px solid #ffe28b; outline-offset: 3px; }
+    @keyframes lobbyRise { from { opacity: 0; transform: translateY(22px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes turnPulse { 0%,100% { box-shadow: 0 0 0 3px rgba(247,211,109,.17), 0 0 18px rgba(247,211,109,.42); } 50% { box-shadow: 0 0 0 6px rgba(247,211,109,.08), 0 0 27px rgba(247,211,109,.68); } }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(24px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @media (max-width: 600px) {
+      .screen { padding: 12px; }
+      .top-bar { top: 8px; left: 8px; right: 8px; }
+      .team-legend { gap: 7px; padding: 6px 9px; font-size: 10px; }
+      .room-pill { gap: 6px; padding: 6px 9px; font-size: 10px; }
+      .room-code-badge { font-size: 13px; }
+      .copy-mini { font-size: 10px; padding: 4px 7px; }
+      .seating-table { width: 100%; height: min(72vh, 530px); min-height: 370px; margin-top: 42px; }
+      .seat-slot { width: clamp(94px, 28vw, 124px); min-height: 76px; padding: 7px 5px; border-radius: 15px; }
+      .seat-name { font-size: 11px; }
+      .seat-sub, .ready-badge { font-size: 9px; }
+      .team-lines { inset: 35px; }
+      .hud-top { left: 7px; right: 7px; top: 7px; gap: 4px; }
+      .hud-box { padding: 7px 7px; gap: 4px; font-size: 10px; }
+      .score-val { font-size: 13px; }
+      .trump-pill { padding: 7px 8px; font-size: 9px; }
+      .hud-top .hud-box:last-child { white-space: nowrap; }
+      .connection-status { top: 47px; }
+      .toast { top: 70px; font-size: 10px; max-width: calc(100vw - 18px); }
+      .felt-ring { inset: 59px 6px 113px; border-radius: 28px; }
+      .g-avatar { width: 40px; height: 40px; font-size: 12px; }
+      .g-top { top: 65px; }
+      .g-left { left: 5px; top: 42%; }
+      .g-right { right: 5px; top: 42%; }
+      .g-bottom-meta { bottom: 99px; left: 8px; }
+      .g-name { font-size: 9px; padding: 3px 6px; max-width: 88px; }
+      .mini-back { width: 10px; height: 15px; }
+      .center-stage { top: 46%; height: 148px; }
+      .trick-slot .card { width: 48px; height: 69px; padding: 4px; }
+      .trick-slot .card-center { font-size: 18px; }
+      .trick-slot .card-corner { font-size: 10px; }
+      .hand-dock { height: 91px; bottom: max(3px, env(safe-area-inset-bottom)); padding: 0 3px; }
+      .hand-fan .card { width: clamp(39px, 13.5vw, 56px); height: clamp(58px, 19vw, 79px); margin-left: clamp(-16px, -4vw, -10px); padding: 4px; }
+      .hand-fan .card-corner { font-size: 9px; }
+      .hand-fan .card-center { font-size: 17px; }
+      .action-banner { right: 8px; bottom: 104px; }
+      .deal-btn { font-size: 11px; padding: 9px 12px; }
+      .trump-picker { padding: 8px; }
+      .trump-picker-title { font-size: 10px; }
+      .suit-btn { width: 42px; height: 42px; border-radius: 12px; }
+      .modal-card { padding: 22px 18px 18px; }
+    }
+    @media (max-width: 360px) {
+      .team-legend { font-size: 9px; }
+      .room-pill { gap: 4px; }
+      .hud-top { flex-wrap: wrap; justify-content: center; }
+      .connection-status { top: 74px; }
+      .toast { top: 97px; }
+      .g-left, .g-right { top: 40%; }
+      .g-avatar { width: 35px; height: 35px; }
+      .hand-fan .card { margin-left: -13px; }
+    }
+    @media (max-height: 650px) and (min-width: 601px) {
+      .seating-table { height: 68vh; min-height: 350px; }
+      .g-top { top: 54px; }
+      .hand-dock { height: 92px; }
+      .hand-fan .card { height: 78px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+
   </style>
 </head>
 <body>
@@ -657,24 +885,25 @@
       <div class="brand">
         <div class="suits">♠ ♥ ♣ ♦</div>
         <h1>OMI · ඕමි</h1>
-        <p>MQTT 4-Player Multiplayer · 5-Digit Room Code</p>
+        <p>මිතුරන් හතරදෙනෙකු සමඟ · සජීවී බහු-ක්‍රීඩක ඕමි</p>
       </div>
 
       <div class="field">
-        <label for="playerNameInput">ඔබේ නම (Name)</label>
-        <input id="playerNameInput" type="text" maxlength="16" placeholder="උදා: කසුන්" />
+        <label for="playerNameInput">ඔබේ නම</label>
+        <input id="playerNameInput" type="text" maxlength="16" placeholder="උදා: කසුන්" autocomplete="nickname" />
       </div>
 
-      <button id="createRoomBtn" class="btn btn-gold">Create Room (5-Digit Code)</button>
+      <button id="createRoomBtn" class="btn btn-gold">කාමරයක් සාදන්න <span class="btn-sub">ඉලක්කම් 5ක කේතය</span></button>
 
-      <div class="divider">OR JOIN WITH 5-DIGIT CODE</div>
+      <div class="divider">නැත්නම් කේතයෙන් ඇතුළු වන්න</div>
 
       <div class="join-row">
-        <input id="joinCodeInput" type="text" maxlength="5" placeholder="12345" inputmode="numeric" />
-        <button id="joinRoomBtn" class="btn btn-outline">Join Room</button>
+        <input id="joinCodeInput" type="text" maxlength="5" placeholder="12345" inputmode="numeric" aria-label="කාමර කේතය" />
+        <button id="joinRoomBtn" class="btn btn-outline">ඇතුළු වන්න</button>
       </div>
 
-      <div id="lobbyStatus" class="status-msg"></div>
+      <div id="lobbyStatus" class="status-msg" aria-live="polite"></div>
+      <p class="privacy-note">සජීවී ක්‍රීඩාව සඳහා අන්තර්ජාලය අවශ්‍යයි. මෙම සංස්කරණය පොදු MQTT සේවාදායකයක් භාවිතා කරන බැවින් රහස්‍ය තොරතුරු ඇතුළත් නොකරන්න.</p>
     </div>
   </section>
 
@@ -682,13 +911,13 @@
   <section id="seatingScreen" class="screen">
     <div class="top-bar">
       <div class="room-pill">
-        <span>Room:</span>
+        <span>කාමරය</span>
         <span id="seatingRoomCode" class="room-code-badge">-----</span>
-        <button id="copyCodeBtn" class="copy-mini">Copy</button>
+        <button id="copyCodeBtn" class="copy-mini">පිටපත් කරන්න</button>
       </div>
       <div class="team-legend">
-        <span class="dot-a">● Team A (Top/Bot)</span>
-        <span class="dot-b">● Team B (L/R)</span>
+        <span class="dot-a">● කණ්ඩායම A</span>
+        <span class="dot-b">● කණ්ඩායම B</span>
       </div>
     </div>
 
@@ -705,7 +934,7 @@
 
       <div class="center-consensus">
         <button id="okReadyBtn" class="btn-ok">OK</button>
-        <div id="consensusText" class="consensus-hint">Drag seats to swap teams. All 4 must tap OK.</div>
+        <div id="consensusText" class="consensus-hint">ආසන මාරු කිරීමට ඇදගෙන යන්න. ක්‍රීඩකයන් හතරදෙනාම OK තහවුරු කළ යුතුයි.</div>
       </div>
     </div>
   </section>
@@ -715,23 +944,24 @@
     <div class="felt-ring"></div>
 
     <div class="hud-top">
-      <div class="hud-box">
-        <span class="dot-a">Team A:</span>
+      <div class="hud-box score-hud">
+        <span class="dot-a">A කණ්ඩායම:</span>
         <span id="tokensA" class="score-val">0</span>
         <span style="color:var(--muted)">|</span>
-        <span class="dot-b">Team B:</span>
+        <span class="dot-b">B කණ්ඩායම:</span>
         <span id="tokensB" class="score-val">0</span>
         <span id="carryBadge" style="color:var(--gold); font-size:11px;"></span>
       </div>
 
-      <div id="trumpHud" class="trump-pill">Trump: Hidden</div>
+      <div id="trumpHud" class="trump-pill">තුරුම්පු: සඟවා ඇත</div>
 
       <div class="hud-box">
-        <span>Trick <strong id="trickNum">1</strong>/8</span>
+        <span>වාරය <strong id="trickNum">1</strong>/8</span>
       </div>
     </div>
 
-    <div id="statusToast" class="toast">Waiting...</div>
+    <div id="connectionStatus" class="connection-status"><span class="connection-dot"></span><span id="connectionLabel">සම්බන්ධ වෙමින්...</span></div>
+    <div id="statusToast" class="toast">සම්බන්ධ වෙමින්...</div>
 
     <div id="gSeatTop" class="g-seat g-top"></div>
     <div id="gSeatLeft" class="g-seat g-left"></div>
@@ -744,10 +974,10 @@
     </div>
 
     <div class="action-banner">
-      <button id="dealCardsBtn" class="deal-btn" style="display:none;">Deal Cards (කාඩ් බෙදන්න)</button>
+      <button id="dealCardsBtn" class="deal-btn" style="display:none;">කාඩ් බෙදන්න</button>
 
       <div id="trumpPicker" class="trump-picker">
-        <div class="trump-picker-title">Select Trump (තුරුම්පු තෝරන්න)</div>
+        <div class="trump-picker-title">තුරුම්පු වර්ගය තෝරන්න</div>
         <div class="trump-btns">
           <button class="suit-btn black" data-suit="SPADES">♠</button>
           <button class="suit-btn red" data-suit="HEARTS">♥</button>
@@ -765,21 +995,21 @@
   <!-- 4. ROUND / MATCH MODAL -->
   <div id="roundModal" class="modal-backdrop">
     <div class="modal-card">
-      <div id="kappalTag" class="kappal-badge" style="display:none;">KAPPAL · කප්පල්</div>
-      <h2 id="modalTitle" style="margin:0 0 12px;">Round Complete</h2>
+      <div id="kappalTag" class="kappal-badge" style="display:none;">කප්පල් · විශේෂ ජය</div>
+      <h2 id="modalTitle" style="margin:0 0 12px;">වටය අවසන්</h2>
       <div class="summary-row">
-        <span class="dot-a">Team A Card Points</span>
+        <span class="dot-a">A කණ්ඩායමේ ලකුණු</span>
         <strong id="ptsA">0</strong>
       </div>
       <div class="summary-row">
-        <span class="dot-b">Team B Card Points</span>
+        <span class="dot-b">B කණ්ඩායමේ ලකුණු</span>
         <strong id="ptsB">0</strong>
       </div>
       <div class="summary-row">
-        <span>Result</span>
+        <span>ප්‍රතිඵලය</span>
         <strong id="roundResultText" style="color:var(--gold);">—</strong>
       </div>
-      <button id="nextRoundBtn" class="btn btn-gold">Next Round</button>
+      <button id="nextRoundBtn" class="btn btn-gold">ඊළඟ වටය</button>
     </div>
   </div>
 
@@ -796,12 +1026,45 @@
     const MQTT_BROKER = "wss://broker.emqx.io:8084/mqtt";
 
     function getPlayerId() {
-      let id = sessionStorage.getItem("omi_mqtt_pid");
-      if (!id) {
-        id = "omi_" + Math.random().toString(36).slice(2, 12);
-        sessionStorage.setItem("omi_mqtt_pid", id);
+      try {
+        let id = sessionStorage.getItem("omi_mqtt_pid");
+        if (!id) {
+          id = "omi_" + (window.crypto?.randomUUID?.()?.replace(/-/g, "").slice(0, 16) || Math.random().toString(36).slice(2, 18));
+          sessionStorage.setItem("omi_mqtt_pid", id);
+        }
+        return id;
+      } catch (_) {
+        return "omi_" + Math.random().toString(36).slice(2, 12);
       }
-      return id;
+    }
+
+    function setConnectionStatus(state, message) {
+      const el = document.getElementById("connectionStatus");
+      const label = document.getElementById("connectionLabel");
+      if (!el || !label) return;
+      el.classList.toggle("is-online", state === "online");
+      el.classList.toggle("is-offline", state === "offline");
+      label.textContent = message || (state === "online" ? "සම්බන්ධයි" : state === "offline" ? "සම්බන්ධතාව නැත" : "සම්බන්ධ වෙමින්...");
+    }
+
+    function persistGuestSession() {
+      try {
+        if (!isHost && roomCode) sessionStorage.setItem("omi_guest_session", JSON.stringify({ roomCode, myName }));
+      } catch (_) {}
+    }
+
+    function persistHostSession() {
+      if (!isHost || !roomCode) return;
+      try {
+        const snapshot = {
+          version: 2, roomCode, myName, myId,
+          gameState, hostDecks: Array.from(hostDecks.entries()), hostMasterDeck,
+          hostRoundPts, hostCarryover
+        };
+        sessionStorage.setItem("omi_host_session", JSON.stringify(snapshot));
+      } catch (err) {
+        console.warn("Could not persist Omi session:", err);
+      }
     }
 
     function generate5DigitCode() {
@@ -906,7 +1169,7 @@
       currentTurn: 1,
       trickCards: [],
       lastRoundSummary: null,
-      statusText: "Arrange seats & tap OK"
+      statusText: "ආසන සකස් කර OK තහවුරු කරන්න."
     };
 
     function showScreen(id) {
@@ -921,16 +1184,20 @@
     // ================= MQTT CONNECTION (FROM REFERENCE PATTERN) =================
     function connectMqttAndSubscribe(topic, onReady) {
       if (mqttClient && mqttClient.connected) {
+        setConnectionStatus("online", "සේවාදායකයට සම්බන්ධයි");
         mqttClient.subscribe(topic, { qos: 0 }, (err) => {
-          if (!err && onReady) onReady();
+          if (err) { setLobbyStatus("කාමරයට සම්බන්ධ වීමට නොහැකි විය."); return; }
+          if (onReady) onReady();
         });
         return;
       }
 
       if (!window.mqtt || typeof mqtt.connect !== "function") {
-        setLobbyStatus("MQTT library failed to load.");
+        setConnectionStatus("offline", "MQTT පුස්තකාලය පූරණය නොවීය");
+        setLobbyStatus("සම්බන්ධතා පුස්තකාලය පූරණය නොවීය. අන්තර්ජාලය පරීක්ෂා කර පිටුව නැවත පූරණය කරන්න.");
         return;
       }
+      setConnectionStatus("connecting", "සේවාදායකයට සම්බන්ධ වෙමින්...");
 
       const clientId = "omi_" + Math.random().toString(16).substring(2, 12);
       mqttClient = mqtt.connect(MQTT_BROKER, {
@@ -945,24 +1212,32 @@
       let initialSubscribed = false;
 
       mqttClient.on("connect", () => {
+        setConnectionStatus("online", "සජීවී සම්බන්ධතාව සක්‍රීයයි");
         mqttClient.subscribe(topic, { qos: 0 }, (err) => {
           if (err) {
-            setLobbyStatus("Subscription error.");
+            setLobbyStatus("කාමරයට සම්බන්ධ වීම අසාර්ථකයි. නැවත උත්සාහ කරන්න.");
+            setConnectionStatus("offline", "කාමර සම්බන්ධතාව අසාර්ථකයි");
             return;
           }
           if (!initialSubscribed) {
             initialSubscribed = true;
             if (onReady) onReady();
           } else if (!isHost && roomCode) {
-            // Re-announce on MQTT reconnect
+            // Re-announce after a guest reconnects.
             publishPacket({ type: "GUEST_JOIN", playerId: myId, name: myName });
+          } else if (isHost && roomCode) {
+            broadcastState();
           }
         });
       });
 
+      mqttClient.on("reconnect", () => setConnectionStatus("connecting", "නැවත සම්බන්ධ වෙමින්..."));
+      mqttClient.on("offline", () => setConnectionStatus("offline", "අන්තර්ජාල සම්බන්ධතාව පරීක්ෂා කරන්න"));
+      mqttClient.on("close", () => setConnectionStatus("offline", "සේවාදායක සම්බන්ධතාව විසන්ධි විය"));
       mqttClient.on("error", (err) => {
         console.warn("MQTT error:", err);
-        setLobbyStatus("Reconnecting to MQTT broker...");
+        setConnectionStatus("offline", "සම්බන්ධතාවයේ දෝෂයක් — නැවත උත්සාහ කරයි");
+        setLobbyStatus("සේවාදායකය සමඟ සම්බන්ධතාව යළි සකස් කරමින් පවතී...");
       });
 
       mqttClient.on("message", (incomingTopic, payload) => {
@@ -981,13 +1256,15 @@
 
     // Create 5-digit room
     document.getElementById("createRoomBtn").addEventListener("click", () => {
-      myName = document.getElementById("playerNameInput").value.trim() || "Host";
+      myName = document.getElementById("playerNameInput").value.trim() || "සත්කාරක";
+      if (myName.length > 16) myName = myName.slice(0, 16);
+      try { sessionStorage.removeItem("omi_host_session"); sessionStorage.removeItem("omi_guest_session"); } catch (_) {}
       roomCode = generate5DigitCode();
       roomTopic = `omi-p2p/room/${roomCode}`;
       isHost = true;
       mySeat = 0;
 
-      setLobbyStatus("Connecting to room " + roomCode + "...");
+      setLobbyStatus("කාමරය සකස් කරමින්: " + roomCode);
       connectMqttAndSubscribe(roomTopic, () => {
         gameState = {
           phase: "SEATING",
@@ -1008,7 +1285,7 @@
           currentTurn: 1,
           trickCards: [],
           lastRoundSummary: null,
-          statusText: "Room ready! Share 5-digit code."
+          statusText: "කාමරය සූදානම්. ඉලක්කම් 5ක කේතය මිතුරන්ට යවන්න."
         };
 
         hostLastSeen.set(myId, Date.now());
@@ -1022,10 +1299,11 @@
 
     // Join 5-digit room
     document.getElementById("joinRoomBtn").addEventListener("click", () => {
-      myName = document.getElementById("playerNameInput").value.trim() || "Player";
+      myName = document.getElementById("playerNameInput").value.trim() || "ක්‍රීඩකයා";
+      if (myName.length > 16) myName = myName.slice(0, 16);
       const code = document.getElementById("joinCodeInput").value.trim();
       if (!/^\d{5}$/.test(code)) {
-        setLobbyStatus("Please enter a 5-digit Room Code.");
+        setLobbyStatus("කරුණාකර ඉලක්කම් 5ක නිවැරදි කාමර කේතයක් ඇතුළත් කරන්න.");
         return;
       }
 
@@ -1033,23 +1311,45 @@
       roomTopic = `omi-p2p/room/${roomCode}`;
       isHost = false;
 
-      setLobbyStatus("Joining room " + code + "...");
+      setLobbyStatus("කාමරයට ඇතුළු වෙමින්: " + code);
+      persistGuestSession();
+      startGuestHeartbeat();
       connectMqttAndSubscribe(roomTopic, () => {
         publishPacket({ type: "GUEST_JOIN", playerId: myId, name: myName });
-        setInterval(() => {
-          if (!isHost && roomCode) {
-            publishPacket({ type: "PING", playerId: myId });
-          }
-        }, 2500);
+        startJoinTimeout();
       });
     });
 
+    let guestHeartbeatTimer = null;
+    let guestJoinTimeout = null;
+    let hasReceivedRoomState = false;
+
+    function startGuestHeartbeat() {
+      if (guestHeartbeatTimer) clearInterval(guestHeartbeatTimer);
+      guestHeartbeatTimer = setInterval(() => {
+        if (!isHost && roomCode && mqttClient?.connected) publishPacket({ type: "PING", playerId: myId });
+      }, 2500);
+    }
+
+    function startJoinTimeout() {
+      if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
+      hasReceivedRoomState = false;
+      guestJoinTimeout = setTimeout(() => {
+        if (!hasReceivedRoomState) setLobbyStatus("කාමරයෙන් පිළිතුරක් ලැබුණේ නැහැ. කේතය නිවැරදිද සහ සත්කාරකයා සබැඳිද පරීක්ෂා කරන්න.");
+      }, 9000);
+    }
+
     document.getElementById("copyCodeBtn").addEventListener("click", () => {
-      navigator.clipboard?.writeText(roomCode);
-      document.getElementById("copyCodeBtn").textContent = "Copied!";
-      setTimeout(() => {
-        document.getElementById("copyCodeBtn").textContent = "Copy";
-      }, 1400);
+      const btn = document.getElementById("copyCodeBtn");
+      const done = () => {
+        btn.textContent = "පිටපත් කළා!";
+        setTimeout(() => { btn.textContent = "පිටපත් කරන්න"; }, 1400);
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(roomCode).then(done).catch(() => setLobbyStatus("කාමර කේතය: " + roomCode));
+      } else {
+        setLobbyStatus("කාමර කේතය: " + roomCode);
+      }
     });
 
     // ================= PACKET ROUTING =================
@@ -1066,7 +1366,7 @@
           if (idx !== -1 && gameState.seats[idx].isBot) {
             // Reconnected while Bot was covering!
             gameState.seats[idx].isBot = false;
-            gameState.statusText = `${gameState.seats[idx].name} reconnected!`;
+            gameState.statusText = `${gameState.seats[idx].name} නැවත සම්බන්ධ විය!`;
             broadcastState();
           }
         } else if (pkt.type === "ACTION" && pkt.playerId) {
@@ -1078,19 +1378,26 @@
         }
       } else {
         if (pkt.type === "STATE_FOR_PLAYER" && pkt.targetPlayerId === myId) {
-          mySeat = pkt.seat;
+          if (!pkt.state || !Array.isArray(pkt.state.seats) || pkt.state.seats.length !== 4 || !Array.isArray(pkt.hand)) return;
+          hasReceivedRoomState = true;
+          if (guestJoinTimeout) clearTimeout(guestJoinTimeout);
+          mySeat = Number.isInteger(pkt.seat) && pkt.seat >= 0 && pkt.seat < 4 ? pkt.seat : 0;
           myHand = sortHand(pkt.hand || []);
           gameState = pkt.state;
+          persistGuestSession();
           document.getElementById("seatingRoomCode").textContent = roomCode;
           renderFromState();
         } else if (pkt.type === "JOIN_REJECTED" && pkt.targetPlayerId === myId) {
-          setLobbyStatus(pkt.reason || "Cannot join room.");
+          setLobbyStatus(pkt.reason || "මෙම කාමරයට ඇතුළු විය නොහැක.");
+          showScreen("lobbyScreen");
         }
       }
     }
 
     function sendAction(action) {
       if (isHost) {
+        const hostSeat = gameState.seats.findIndex(s => s && s.playerId === myId);
+        mySeat = hostSeat >= 0 ? hostSeat : mySeat;
         handleActionFromSeat(mySeat, action);
       } else {
         publishPacket({ type: "ACTION", playerId: myId, action });
@@ -1103,7 +1410,7 @@
       if (existingSeat !== -1) {
         gameState.seats[existingSeat].name = name || gameState.seats[existingSeat].name;
         gameState.seats[existingSeat].isBot = false;
-        gameState.statusText = `${gameState.seats[existingSeat].name} rejoined!`;
+        gameState.statusText = `${gameState.seats[existingSeat].name} නැවත පැමිණියා!`;
         broadcastState();
         scheduleBotIfNeeded();
         return;
@@ -1129,7 +1436,7 @@
       };
 
       const count = gameState.seats.filter(Boolean).length;
-      gameState.statusText = `${count}/4 players in room. Drag seats & tap OK.`;
+      gameState.statusText = `ක්‍රීඩකයන් ${count}/4. ආසන සකස් කර OK තහවුරු කරන්න.`;
       broadcastState();
     }
 
@@ -1148,12 +1455,12 @@
             if (gameState.phase === "SEATING") {
               gameState.seats[i] = null;
               gameState.seats.forEach(s => { if (s) s.ready = false; });
-              gameState.statusText = `${slot.name} disconnected from lobby.`;
+              gameState.statusText = `${slot.name} කාමරයෙන් විසන්ධි විය.`;
               broadcastState();
             } else if (!slot.isBot) {
               slot.isBot = true;
               if (!hostDecks.has(i)) hostDecks.set(i, []);
-              gameState.statusText = `${slot.name} disconnected — Smart Bot active`;
+              gameState.statusText = `${slot.name} විසන්ධි විය — ස්වයංක්‍රීය ක්‍රීඩකයා ක්‍රියාත්මකයි`;
               broadcastState();
               scheduleBotIfNeeded();
             }
@@ -1163,21 +1470,29 @@
     }
 
     function broadcastState() {
+      // The host may move seats during team arrangement; always resolve by player ID.
+      const resolvedHostSeat = gameState.seats.findIndex(s => s && s.playerId === myId);
+      if (isHost && resolvedHostSeat !== -1) mySeat = resolvedHostSeat;
       for (let i = 0; i < 4; i++) {
         if (gameState.seats[i]) {
           gameState.seats[i].handCount = (hostDecks.get(i) || []).length;
         }
       }
 
-      // Update host local UI
-      mySeat = 0;
-      myHand = sortHand(hostDecks.get(0) || []);
+      // Update host local UI using the host's current seat, not a hard-coded seat 0.
+      if (isHost) {
+        mySeat = gameState.seats.findIndex(s => s && s.playerId === myId);
+        if (mySeat < 0) mySeat = 0;
+        myHand = sortHand(hostDecks.get(mySeat) || []);
+      }
       renderFromState();
+      persistHostSession();
 
-      // Send each seat their private hand + public state
-      for (let i = 1; i < 4; i++) {
+      // Send each non-host seat its own hand plus the public state.
+      // The host can occupy any seat after the seating swap phase.
+      for (let i = 0; i < 4; i++) {
         const slot = gameState.seats[i];
-        if (slot && !slot.isBot) {
+        if (slot && slot.playerId !== myId && !slot.isBot) {
           publishPacket({
             type: "STATE_FOR_PLAYER",
             targetPlayerId: slot.playerId,
@@ -1191,20 +1506,21 @@
 
     // ================= HOST GAME LOGIC =================
     function handleActionFromSeat(seat, action) {
-      if (!isHost || !action) return;
+      if (!isHost || !action || typeof action.type !== "string") return;
+      if (!Number.isInteger(seat) || seat < 0 || seat > 3) return;
 
       if (action.type === "SWAP_SEATS") {
         if (gameState.phase !== "SEATING") return;
         const a = action.fromSeat;
         const b = action.toSeat;
-        if (a === b || a < 0 || a > 3 || b < 0 || b > 3) return;
+        if (!Number.isInteger(a) || !Number.isInteger(b) || a === b || a < 0 || a > 3 || b < 0 || b > 3) return;
 
         const temp = gameState.seats[a];
         gameState.seats[a] = gameState.seats[b];
         gameState.seats[b] = temp;
 
         gameState.seats.forEach(s => { if (s) s.ready = false; });
-        gameState.statusText = "Seats swapped! All 4 must tap OK.";
+        gameState.statusText = "ආසන මාරු කළා. හතරදෙනාම OK තහවුරු කරන්න.";
         broadcastState();
         return;
       }
@@ -1220,7 +1536,7 @@
           startNewRound(0, true);
         } else {
           const readyCount = gameState.seats.filter(s => s && s.ready).length;
-          gameState.statusText = `${readyCount}/4 confirmed OK.`;
+          gameState.statusText = `OK තහවුරු කළ ක්‍රීඩකයන් ${readyCount}/4.`;
           broadcastState();
         }
         return;
@@ -1242,7 +1558,7 @@
         gameState.trumpSuit = action.suit;
         gameState.trumpCallerTeam = teamOfSeat(seat);
         gameState.phase = "WAIT_DEAL_2";
-        gameState.statusText = `Trump chosen! ${gameState.seats[gameState.dealerIndex].name} to deal next 4.`;
+        gameState.statusText = `තුරුම්පු තෝරාගෙන ඇත! ඉතිරි කාඩ් බෙදීම ${gameState.seats[gameState.dealerIndex].name} විසින් කළ යුතුයි.`;
         broadcastState();
         scheduleBotIfNeeded();
         return;
@@ -1252,7 +1568,7 @@
         if (gameState.phase !== "PLAYING" || seat !== gameState.currentTurn) return;
         const hand = hostDecks.get(seat) || [];
         const cardIdx = hand.findIndex(c => c.id === action.cardId);
-        if (cardIdx === -1) return;
+        if (cardIdx === -1 || !hand[cardIdx]) return;
 
         const validCards = getValidCards(hand, gameState.trickCards);
         const card = hand[cardIdx];
@@ -1266,14 +1582,14 @@
           const leadSuit = gameState.trickCards[0].card.suit;
           if (card.suit !== leadSuit) {
             gameState.trumpRevealed = true;
-            gameState.statusText = `Trump revealed: ${SUIT_SYMBOL[gameState.trumpSuit]}!`;
+            gameState.statusText = `තුරුම්පුව හෙළි විය: ${SUIT_SYMBOL[gameState.trumpSuit]}!`;
           }
         }
 
         if (gameState.trickCards.length < 4) {
           gameState.currentTurn = (gameState.currentTurn + 1) % 4;
           if (!gameState.trumpRevealed) {
-            gameState.statusText = `${gameState.seats[gameState.currentTurn].name}'s turn...`;
+            gameState.statusText = `දැන් ${gameState.seats[gameState.currentTurn].name} ගේ වාරයයි...`;
           }
           broadcastState();
           scheduleBotIfNeeded();
@@ -1316,7 +1632,7 @@
       gameState.trickCards = [];
       gameState.lastRoundSummary = null;
       gameState.carryover = hostCarryover;
-      gameState.statusText = `Dealer: ${gameState.seats[dealerIdx].name} — Tap Deal Cards`;
+      gameState.statusText = `කාඩ් බෙදන්න: ${gameState.seats[dealerIdx].name}ගේ වාරයයි.`;
 
       broadcastState();
       scheduleBotIfNeeded();
@@ -1331,7 +1647,7 @@
       }
       gameState.phase = "SELECT_TRUMP";
       gameState.currentTurn = gameState.trumpCallerIndex;
-      gameState.statusText = `${gameState.seats[gameState.trumpCallerIndex].name} selecting Trump...`;
+      gameState.statusText = `${gameState.seats[gameState.trumpCallerIndex].name} තුරුම්පු තෝරමින්...`;
       broadcastState();
       scheduleBotIfNeeded();
     }
@@ -1345,13 +1661,13 @@
       }
       gameState.phase = "PLAYING";
       gameState.currentTurn = gameState.trumpCallerIndex;
-      gameState.statusText = `${gameState.seats[gameState.currentTurn].name} leads Trick 1`;
+      gameState.statusText = `${gameState.seats[gameState.currentTurn].name} පළමු වාරය ආරම්භ කරයි.`;
       broadcastState();
       scheduleBotIfNeeded();
     }
 
     function resolveCompletedTrick() {
-      if (!isHost || gameState.trickCards.length !== 4) return;
+      if (!isHost || !Array.isArray(gameState.trickCards) || gameState.trickCards.length !== 4) return;
       const winnerSeat = determineTrickWinner(gameState.trickCards, gameState.trumpSuit, gameState.trumpRevealed);
       const winnerTeam = teamOfSeat(winnerSeat);
       const pts = gameState.trickCards.reduce((sum, item) => sum + item.card.points, 0);
@@ -1361,7 +1677,7 @@
       if (gameState.trickNum < 8) {
         gameState.trickNum += 1;
         gameState.currentTurn = winnerSeat;
-        gameState.statusText = `${gameState.seats[winnerSeat].name} won trick (+${pts} pts)`;
+        gameState.statusText = `${gameState.seats[winnerSeat].name} මෙම වාරය ජයගත්තා (+${pts} ලකුණු)`;
         broadcastState();
         scheduleBotIfNeeded();
       } else {
@@ -1375,20 +1691,20 @@
 
         if (aPts === bPts) {
           hostCarryover += 1;
-          resultText = `Tie (${aPts}-${bPts})! +1 token carries over.`;
+          resultText = `සම තත්ත්වයක් (${aPts}-${bPts})! අමතර ලකුණක් ඉදිරියට ගෙන යයි.`;
         } else {
           const winner = aPts > bPts ? "A" : "B";
           if (winner === callerTeam) {
             const gain = 1 + hostCarryover;
             gameState.tokens[callerTeam] += gain;
             hostCarryover = 0;
-            resultText = `Team ${callerTeam} wins +${gain} token(s)!`;
+            resultText = `කණ්ඩායම ${callerTeam} ජයග්‍රහණය කළා! ලකුණු +${gain}`;
           } else {
             isKappal = true;
             const gain = 2 + hostCarryover;
             gameState.tokens[defenderTeam] += gain;
             hostCarryover = 0;
-            resultText = `KAPPAL! Team ${defenderTeam} wins +${gain} tokens!`;
+            resultText = `කප්පල්! කණ්ඩායම ${defenderTeam} ජයග්‍රහණය කළා! ලකුණු +${gain}`;
           }
         }
 
@@ -1506,13 +1822,13 @@
         el.dataset.seat = seatIdx;
 
         if (!slot) {
-          el.innerHTML = `<div class="seat-name" style="color:var(--muted)">Empty Seat ${seatIdx + 1}</div><div class="seat-sub">Waiting...</div>`;
+          el.innerHTML = `<div class="seat-name" style="color:var(--muted)">Empty Seat ${seatIdx + 1}</div><div class="seat-sub">සම්බන්ධ වෙමින්...</div>`;
         } else {
           const isMe = slot.playerId === myId;
           el.innerHTML = `
             <div class="seat-name">${escapeHtml(slot.name)}${isMe ? " (You)" : ""}</div>
             <div class="seat-sub">Team ${team} · Seat ${seatIdx + 1}</div>
-            <div class="ready-badge ${slot.ready ? "is-ready" : ""}">${slot.ready ? "✓ OK" : "Pending"}</div>
+            <div class="ready-badge ${slot.ready ? "is-ready" : ""}">${slot.ready ? "✓ OK" : "තහවුරු කර නැත"}</div>
           `;
         }
       });
@@ -1581,25 +1897,26 @@
     function renderGameTable() {
       document.getElementById("tokensA").textContent = gameState.tokens.A;
       document.getElementById("tokensB").textContent = gameState.tokens.B;
-      document.getElementById("carryBadge").textContent = gameState.carryover > 0 ? `+${gameState.carryover} carry` : "";
+      document.getElementById("carryBadge").textContent = gameState.carryover > 0 ? `+${gameState.carryover} ඉදිරියට` : "";
       document.getElementById("trickNum").textContent = gameState.trickNum;
 
       const trumpHud = document.getElementById("trumpHud");
       if (gameState.trumpRevealed && gameState.trumpSuit) {
-        trumpHud.textContent = `Trump: ${SUIT_SYMBOL[gameState.trumpSuit]} ${gameState.trumpSuit}`;
+        trumpHud.textContent = `තුරුම්පු: ${SUIT_SYMBOL[gameState.trumpSuit]}`;
         if (!prevTrumpRevealed) {
           trumpHud.classList.remove("reveal-pop");
           void trumpHud.offsetWidth;
           trumpHud.classList.add("reveal-pop");
         }
       } else if (gameState.trumpSuit) {
-        trumpHud.textContent = "Trump: Hidden";
+        trumpHud.textContent = "තුරුම්පු: සඟවා ඇත";
       } else {
-        trumpHud.textContent = "Trump: Pending";
+        trumpHud.textContent = "තුරුම්පු: තෝරා නැත";
       }
       prevTrumpRevealed = gameState.trumpRevealed;
 
       document.getElementById("statusToast").textContent = gameState.statusText || "";
+      if (mqttClient?.connected) setConnectionStatus("online", "සජීවී සම්බන්ධතාව සක්‍රීයයි");
 
       renderOpponentSeat(document.getElementById("gSeatTop"), seatAtViewPos("top"));
       renderOpponentSeat(document.getElementById("gSeatLeft"), seatAtViewPos("left"));
@@ -1624,11 +1941,11 @@
       if (gameState.phase === "ROUND_END" || gameState.phase === "MATCH_END") {
         const s = gameState.lastRoundSummary || { aPts: 0, bPts: 0, isKappal: false, resultText: "", matchWinner: null };
         document.getElementById("kappalTag").style.display = s.isKappal ? "inline-block" : "none";
-        document.getElementById("modalTitle").textContent = s.matchWinner ? `Team ${s.matchWinner} Wins!` : "Round Complete";
+        document.getElementById("modalTitle").textContent = s.matchWinner ? `කණ්ඩායම ${s.matchWinner} ජයග්‍රහණය කළා!` : "වටය අවසන්";
         document.getElementById("ptsA").textContent = s.aPts;
         document.getElementById("ptsB").textContent = s.bPts;
         document.getElementById("roundResultText").textContent = s.resultText;
-        document.getElementById("nextRoundBtn").textContent = s.matchWinner ? "Play Again" : "Next Round";
+        document.getElementById("nextRoundBtn").textContent = s.matchWinner ? "නැවත ක්‍රීඩා කරන්න" : "ඊළඟ වටය";
         modal.classList.add("active");
       } else {
         modal.classList.remove("active");
@@ -1663,7 +1980,7 @@
       if (!slot) return;
       const team = teamOfSeat(seatIdx);
       const isTurn = gameState.currentTurn === seatIdx;
-      const role = gameState.dealerIndex === seatIdx ? "DEALER" : (gameState.trumpCallerIndex === seatIdx ? "TRUMP CALLER" : `TEAM ${team}`);
+      const role = gameState.dealerIndex === seatIdx ? "කාඩ් බෙදන්නා" : (gameState.trumpCallerIndex === seatIdx ? "තුරුම්පු තෝරන්නා" : `කණ්ඩායම ${team}`);
       container.className = `g-seat g-bottom-meta team-${team === "A" ? "a" : "b"} ${isTurn ? "active-turn" : ""}`;
       container.innerHTML = `
         <div class="g-avatar" style="width:38px;height:38px;font-size:12px;">YOU</div>
@@ -1771,6 +2088,83 @@
     function escapeHtml(str) {
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
+
+
+    // ================= SESSION RECOVERY =================
+    function restoreSessionAfterReload() {
+      let hostSnapshot = null;
+      try { hostSnapshot = JSON.parse(sessionStorage.getItem("omi_host_session") || "null"); } catch (_) {}
+
+      if (hostSnapshot && hostSnapshot.version === 2 && hostSnapshot.myId === myId && /^\d{5}$/.test(hostSnapshot.roomCode || "") && Array.isArray(hostSnapshot.gameState?.seats)) {
+        try {
+          roomCode = hostSnapshot.roomCode;
+          roomTopic = `omi-p2p/room/${roomCode}`;
+          myName = hostSnapshot.myName || "සත්කාරක";
+          isHost = true;
+          gameState = hostSnapshot.gameState;
+          hostDecks = new Map(Array.isArray(hostSnapshot.hostDecks) ? hostSnapshot.hostDecks : []);
+          hostMasterDeck = Array.isArray(hostSnapshot.hostMasterDeck) ? hostSnapshot.hostMasterDeck : [];
+          hostRoundPts = hostSnapshot.hostRoundPts || { A: 0, B: 0 };
+          hostCarryover = Number(hostSnapshot.hostCarryover) || 0;
+          mySeat = gameState.seats.findIndex(slot => slot && slot.playerId === myId);
+          if (mySeat < 0) throw new Error("Host seat missing");
+          hostLastSeen = new Map();
+          gameState.seats.forEach(slot => { if (slot && slot.playerId !== myId && !slot.isBot) hostLastSeen.set(slot.playerId, Date.now()); });
+          document.getElementById("seatingRoomCode").textContent = roomCode;
+          setLobbyStatus("Өබේ පෙර ක්‍රීඩාව නැවත සම්බන්ධ කරමින්...");
+          connectMqttAndSubscribe(roomTopic, () => {
+            startHostWatchdog();
+            broadcastState();
+            if (gameState.phase === "PLAYING" && gameState.trickCards?.length === 4) {
+              setTimeout(resolveCompletedTrick, 800);
+            } else {
+              scheduleBotIfNeeded();
+            }
+          });
+          return;
+        } catch (err) {
+          console.warn("Saved host session could not be restored:", err);
+          try { sessionStorage.removeItem("omi_host_session"); } catch (_) {}
+        }
+      }
+
+      let guestSnapshot = null;
+      try { guestSnapshot = JSON.parse(sessionStorage.getItem("omi_guest_session") || "null"); } catch (_) {}
+      if (guestSnapshot && /^\d{5}$/.test(guestSnapshot.roomCode || "")) {
+        roomCode = guestSnapshot.roomCode;
+        roomTopic = `omi-p2p/room/${roomCode}`;
+        myName = guestSnapshot.myName || "ක්‍රීඩකයා";
+        isHost = false;
+        setLobbyStatus("පෙර කාමරයට නැවත සම්බන්ධ වෙමින්...");
+        startGuestHeartbeat();
+        connectMqttAndSubscribe(roomTopic, () => {
+          publishPacket({ type: "GUEST_JOIN", playerId: myId, name: myName });
+          startJoinTimeout();
+        });
+      }
+    }
+
+    // Load the MQTT client from a secondary CDN if the primary one is unavailable.
+    function loadMqttFallback() {
+      if (window.mqtt?.connect) return;
+      const fallback = document.createElement("script");
+      fallback.src = "https://cdn.jsdelivr.net/npm/mqtt/dist/mqtt.min.js";
+      fallback.onload = () => {
+        if (window.mqtt?.connect) setConnectionStatus("connecting", "පුස්තකාලය සූදානම්. නැවත උත්සාහ කරන්න.");
+        else setConnectionStatus("offline", "MQTT පුස්තකාලය ලබාගත නොහැක");
+      };
+      fallback.onerror = () => setConnectionStatus("offline", "MQTT පුස්තකාලය ලබාගත නොහැක");
+      document.head.appendChild(fallback);
+    }
+
+    if (!window.mqtt?.connect) loadMqttFallback();
+    restoreSessionAfterReload();
+
+    window.addEventListener("beforeunload", () => {
+      if (isHost) persistHostSession();
+      else persistGuestSession();
+    });
+
   </script>
 </body>
 </html>
