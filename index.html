@@ -883,7 +883,7 @@
       72% { opacity: 1; transform: translateY(5px) scale(1.025) rotate(1deg); }
       100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
     }
-    .flying-card { transition: left .66s cubic-bezier(.2,.78,.2,1), top .66s cubic-bezier(.2,.78,.2,1), transform .66s cubic-bezier(.2,.78,.2,1); }
+    .flying-card { transition: left .42s cubic-bezier(.2,.8,.2,1), top .42s cubic-bezier(.2,.8,.2,1), transform .42s cubic-bezier(.2,.8,.2,1); }
     .trump-pill.reveal-pop { animation: popReveal .82s cubic-bezier(.2,.78,.2,1); }
     .g-seat { transition: transform .42s cubic-bezier(.2,.78,.2,1), opacity .3s ease; }
     .seat-slot { transition: transform .38s cubic-bezier(.2,.78,.2,1), border-color .32s ease, box-shadow .32s ease; touch-action: none; }
@@ -1025,7 +1025,7 @@
     .collection-layer .trick-slot.collecting {
       transform:translate(var(--collect-x),var(--collect-y)) scale(.16) rotate(var(--collect-rotate));
       opacity:0; filter:drop-shadow(0 0 13px rgba(255,224,142,.72));
-      transition:transform .88s cubic-bezier(.16,1,.3,1),opacity .76s .12s ease;
+      transition:transform .48s cubic-bezier(.2,.8,.2,1),opacity .42s .06s ease;
     }
     .collection-layer .trick-slot.collecting .card { box-shadow:0 0 20px rgba(255,228,156,.54); }
     .collection-label {
@@ -1310,6 +1310,159 @@
       .rules-card { animation:none !important; }
     }
 
+  
+
+    /* ================= TROPICAL WOOD & FELT REDESIGN ================= */
+    :root {
+      --wood-dark:#2b180f; --wood-mid:#694027; --wood-light:#a8784b;
+      --felt-dark:#063b29; --felt-mid:#0b5639; --felt-light:#1b8053;
+      --gold:#f5d47a; --cream:#fff1d1; --ink:#173c2b;
+    }
+    body { background:#24140d; font-family: system-ui, "Noto Sans Sinhala", "Segoe UI", sans-serif; }
+    #lobbyScreen {
+      background:
+        radial-gradient(ellipse at 8% 10%,rgba(51,144,91,.30),transparent 34%),
+        radial-gradient(ellipse at 92% 90%,rgba(234,190,109,.16),transparent 30%),
+        repeating-linear-gradient(7deg,rgba(255,255,255,.018) 0 2px,transparent 2px 11px),
+        linear-gradient(140deg,#183c2b 0%,#09291d 48%,#29170f 100%);
+    }
+    #lobbyScreen::before { content:"❧"; left:-28px; top:5%; color:rgba(201,235,173,.10); font-size:clamp(170px,34vw,340px); transform:rotate(-28deg); }
+    #lobbyScreen::after { content:"❧"; right:-20px; bottom:-70px; color:rgba(201,235,173,.09); font-size:clamp(190px,38vw,380px); transform:rotate(24deg); }
+    .lobby-card {
+      border:1px solid rgba(244,211,144,.54); border-radius:27px;
+      color:#21412f; background:linear-gradient(150deg,rgba(255,249,230,.98),rgba(244,226,190,.97));
+      box-shadow:0 28px 85px rgba(0,0,0,.46),inset 0 2px rgba(255,255,255,.85),inset 0 -7px 22px rgba(111,70,34,.10);
+    }
+    .brand .suits { color:#35744b; border-color:rgba(42,101,62,.22); background:rgba(50,125,74,.08); text-shadow:none; }
+    .brand h1 { background:linear-gradient(180deg,#356e42,#173c2b 72%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; text-shadow:none; }
+    .brand p,.field label { color:#52715b; }
+    .field input,.join-row input { color:#1d3d2b; border-color:rgba(50,94,58,.25); background:rgba(255,255,255,.70); box-shadow:inset 0 1px 4px rgba(67,54,29,.08); }
+    .field input::placeholder,.join-row input::placeholder { color:#82917b; }
+    .field input:focus,.join-row input:focus { border-color:#55965f; box-shadow:0 0 0 4px rgba(66,143,83,.12); }
+    .btn-gold,.btn-ok,.deal-btn { color:#2c210e; background:linear-gradient(135deg,#fff0bb,#eac56c 52%,#bd8739); border:1px solid rgba(139,94,38,.34); box-shadow:0 9px 24px rgba(108,75,34,.20),inset 0 1px rgba(255,255,255,.76); }
+    .btn-outline { color:#255038; background:linear-gradient(145deg,#fffdf4,#e9ecd9); border:1px solid rgba(53,103,63,.25); }
+    .divider { color:#73836b; }
+    .status-msg { color:#6c5728; }
+    .privacy-note { color:#6d7e68; }
+    #seatingScreen { background:radial-gradient(ellipse at 50% 36%,#41875c 0%,#174c34 48%,#1f170f 100%); }
+    .seating-table { border-color:rgba(255,232,176,.31); background:linear-gradient(145deg,rgba(255,240,199,.07),rgba(0,0,0,.12)); box-shadow:inset 0 0 55px rgba(0,0,0,.14),0 22px 65px rgba(0,0,0,.15); }
+    .seat-slot { background:linear-gradient(150deg,rgba(255,247,222,.97),rgba(229,220,184,.95)); color:#1f3f2b; border:1px solid rgba(248,225,169,.52); box-shadow:0 12px 27px rgba(0,0,0,.25),inset 0 1px #fff; }
+    .seat-name { color:#21452f; } .seat-sub { color:#607760; }
+    .ready-badge { color:#6d7c68; background:rgba(40,94,51,.07); border-color:rgba(40,94,51,.12); }
+    .ready-badge.is-ready { color:#146b42; background:rgba(54,166,103,.14); border-color:rgba(30,139,81,.35); }
+    .center-consensus { background:radial-gradient(circle,rgba(5,42,27,.66),rgba(5,42,27,.04) 76%); }
+    .consensus-hint { color:#eff6e9; text-shadow:0 1px 3px rgba(0,0,0,.42); }
+    .seat-action-row { display:flex; flex-direction:column; align-items:center; gap:7px; }
+    .btn-bot-start { min-height:42px; padding:9px 13px; border-radius:14px; border:1px solid rgba(224,244,206,.44); color:#f6f5df; font-weight:850; font-size:11px; background:linear-gradient(145deg,#256b47,#10452e); box-shadow:0 8px 22px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.16); transition:transform .2s,filter .2s; }
+    .btn-bot-start:hover { transform:translateY(-2px); filter:brightness(1.1); }
+    .btn-bot-start:disabled { opacity:.55; }
+    .btn-bot-start[hidden] { display:none !important; }
+    #gameScreen {
+      background:
+        repeating-linear-gradient(4deg,rgba(255,255,255,.028) 0 2px,transparent 2px 13px),
+        repeating-linear-gradient(93deg,rgba(0,0,0,.12) 0 3px,transparent 3px 60px),
+        linear-gradient(145deg,#785034,#3c2417 55%,#1e130d);
+    }
+    .felt-ring {
+      inset:55px 15px 119px; border:11px solid transparent; border-radius:42px;
+      background:radial-gradient(ellipse at 50% 42%,#238258 0%,#0f5a3b 48%,#073a28 100%) padding-box,
+        linear-gradient(145deg,#e5c18a,#87562f 26%,#3f2818 54%,#c38e56 78%,#53321e) border-box;
+      box-shadow:inset 0 0 70px rgba(0,0,0,.35),0 14px 38px rgba(0,0,0,.36),0 0 0 1px rgba(255,236,185,.28);
+    }
+    .felt-ring::after { content:""; position:absolute; inset:9px; border:1px solid rgba(255,232,171,.18); border-radius:29px; pointer-events:none; }
+    .hud-box,.trump-pill,.history-toggle { background:linear-gradient(145deg,rgba(28,55,37,.96),rgba(5,32,21,.96)); border-color:rgba(255,224,157,.30); }
+    .leave-room-btn { color:#fff0d4; background:linear-gradient(145deg,#8d4030,#5a241e); border-color:rgba(255,208,183,.36); }
+    .card { border:1px solid rgba(70,52,30,.28); box-shadow:0 9px 18px rgba(0,0,0,.38),inset 0 1px #fff; }
+    .hand-dock { background:linear-gradient(0deg,rgba(29,18,11,.86),rgba(29,18,11,.30) 68%,transparent); }
+    .modal-card,.choice-card { background:linear-gradient(150deg,#fff7df,#e7d5aa); color:#22422d; border:1px solid rgba(180,133,64,.66); box-shadow:0 26px 80px rgba(0,0,0,.58),inset 0 2px #fff; }
+    .modal-card h2,.choice-card h2 { color:#245238; text-shadow:none; }
+    .summary-row { border-bottom-color:rgba(58,88,53,.16); }
+    .summary-row strong { color:#23472f; }
+    .result-message { color:#38543b; background:rgba(48,103,58,.07); border-color:rgba(72,116,64,.18); }
+    .choice-backdrop,.vote-backdrop { z-index:110; }
+    .choice-card { width:min(100%,390px); border-radius:26px; padding:25px 22px 20px; text-align:center; animation:modalIn .36s cubic-bezier(.2,.8,.2,1) both; }
+    .choice-emblem { margin:0 0 8px; color:#47764b; letter-spacing:7px; font-size:21px; }
+    .choice-card p { color:#536e56; font-size:13px; line-height:1.65; margin:7px 0 16px; }
+    .choice-card .btn { margin-top:8px; }
+    .btn-danger { color:#fff4e9; background:linear-gradient(140deg,#a54836,#762c24); border:1px solid rgba(119,42,33,.45); box-shadow:0 8px 20px rgba(104,46,33,.18); }
+    .choice-actions { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+    .choice-actions .btn { margin-top:0; }
+    .vote-waiting { font-size:11px !important; color:#7b6534 !important; }
+    .host-bot-notice {
+      position:fixed; z-index:90; top:58px; left:50%; transform:translateX(-50%);
+      width:min(calc(100vw - 26px),600px); padding:9px 13px; border-radius:13px;
+      color:#fff3d4; border:1px solid rgba(255,220,151,.36); background:rgba(21,59,39,.96);
+      box-shadow:0 8px 28px rgba(0,0,0,.26); font-size:11px; line-height:1.5; text-align:center;
+    }
+    .host-bot-notice[hidden] { display:none !important; }
+    .bot-replacement-banner {
+      position:fixed; z-index:95; top:108px; left:50%; transform:translateX(-50%);
+      width:min(calc(100vw - 24px),560px); padding:10px 15px; border-radius:15px;
+      color:#fff2d0; border:1px solid rgba(255,224,157,.52);
+      background:linear-gradient(135deg,rgba(37,88,54,.97),rgba(8,43,28,.97));
+      box-shadow:0 12px 34px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.16);
+      font-size:12px; font-weight:800; line-height:1.5; text-align:center;
+      animation:modalIn .32s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .bot-replacement-banner[hidden] { display:none !important; }
+    @media (max-width:600px) { .bot-replacement-banner { top:102px; font-size:10px; padding:8px 10px; } }
+    @media (max-width:600px) {
+      .seat-action-row { gap:6px; } .btn-bot-start { max-width:170px; padding:8px 9px; font-size:10px; }
+      .felt-ring { inset:65px 5px 112px; border-width:7px; border-radius:28px; }
+      .host-bot-notice { top:50px; font-size:10px; padding:7px 9px; }
+      .choice-card { padding:21px 16px 17px; border-radius:22px; }
+      .choice-card h2 { font-size:21px; }
+      .choice-card p { font-size:12px; }
+      .seat-slot { width:clamp(98px,29vw,124px); min-height:76px; }
+      .seating-table { width:100%; max-width:540px; }
+    }
+    @media (max-width:370px) {
+      .seat-slot { width:96px; min-height:71px; }
+      .team-legend { display:none; }
+      .top-bar { right:92px; }
+      .seat-action-row .btn-ok { width:94px; height:46px; font-size:13px; }
+      .btn-bot-start { max-width:145px; font-size:9px; }
+    }
+    @media (max-height:650px) {
+      .seating-table { height:68vh; min-height:340px; }
+      .host-bot-notice { top:46px; }
+    }
+
+    /* Keep the upper player clear of the connection and game-status messages. */
+    #gameScreen .g-top { top:120px; }
+    @media (max-width:600px) { #gameScreen .g-top { top:118px; } }
+    @media (max-width:420px) { #gameScreen .g-top { top:124px; } }
+    @media (max-width:360px) { #gameScreen .g-top { top:138px; } }
+    @media (max-height:650px) { #gameScreen .g-top { top:124px; } }
+    @media (max-width:360px) and (max-height:650px) { #gameScreen .g-top { top:138px; } }
+
+  
+    /* Compact-phone seating layout: keep all four seats inside narrow displays. */
+    @media (max-width: 360px) {
+      #seatingScreen .seating-table {
+        width: 100%;
+        padding: 0 5px;
+        gap: 2px;
+        grid-template-columns: minmax(0, 1fr) 86px minmax(0, 1fr);
+      }
+      #seatingScreen .seat-slot {
+        width: 82px;
+        min-height: 69px;
+        padding: 5px 3px;
+        border-radius: 13px;
+      }
+      #seatingScreen .seat-name { font-size: 10px; max-width: 100%; }
+      #seatingScreen .seat-sub, #seatingScreen .ready-badge { font-size: 8px; }
+      #seatingScreen .center-consensus { max-width: 86px; padding: 2px; gap: 5px; }
+      #seatingScreen .seat-action-row { gap: 4px; flex-direction: column; }
+      #seatingScreen .seat-action-row .btn-ok,
+      #seatingScreen .seat-action-row .btn-bot-start {
+        width: 80px; max-width: 80px; min-width: 0; min-height: 40px;
+        padding: 5px 3px; font-size: 9px; line-height: 1.2; white-space: normal;
+      }
+      #seatingScreen .consensus-hint { max-width: 82px; padding: 4px; font-size: 8px; line-height: 1.3; }
+      #seatingScreen .team-lines { inset: 28px 22px; }
+    }
   </style>
 </head>
 <body>
@@ -1319,7 +1472,7 @@
     <div class="lobby-card">
       <div class="brand">
         <div class="suits">♠ ♥ ♣ ♦</div>
-        <h1>OMI · ඕමි</h1>
+        <h1>ඕමි</h1>
         <p>ශ්‍රී ලංකා සම්ප්‍රදායික නීති · ක්‍රීඩකයන් 4 · කණ්ඩායම් 2</p>
       </div>
 
@@ -1331,15 +1484,15 @@
       <button id="rulesOpenLobby" class="btn btn-outline rules-open-lobby" type="button">📖 ඕමි ක්‍රීඩා නීති බලන්න</button>
       <button id="createRoomBtn" class="btn btn-gold">කාමරයක් සාදන්න <span class="btn-sub">ඉලක්කම් 5ක කේතය</span></button>
 
-      <div class="divider">නැත්නම් ආරක්ෂිත ආරාධනා කේතයෙන් ඇතුළු වන්න</div>
+      <div class="divider">නැත්නම් කාමර කේතයෙන් ඇතුළු වන්න</div>
 
       <div class="join-row">
-        <input id="joinCodeInput" type="text" maxlength="80" placeholder="12345-ආරක්ෂිත ආරාධනා කේතය" inputmode="text" autocomplete="off" aria-label="සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය" />
+        <input id="joinCodeInput" type="text" maxlength="5" pattern="[0-9]{5}" placeholder="ඉලක්කම් 5ක කේතය" inputmode="numeric" autocomplete="one-time-code" aria-label="ඉලක්කම් පහේ කාමර කේතය" />
         <button id="joinRoomBtn" class="btn btn-outline">ඇතුළු වන්න</button>
       </div>
 
       <div id="lobbyStatus" class="status-msg" aria-live="polite"></div>
-      <p class="privacy-note">කාමරයට ඇතුළු වීමට ඉලක්කම් 5ක අංකය පමණක් නොව, පිටපත් කළ සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය අවශ්‍යයි. ක්‍රීඩා දත්ත AES-GCM මඟින් සංකේතනය කර යවයි. අන්තර්ජාලය අවශ්‍යයි.</p>
+      <p class="privacy-note">පුද්ගලික කාඩ්පත් ක්‍රීඩකයන් අතර වෙනම සංකේතනය කර යවයි. ඉලක්කම් පහේ කේතය අනුමාන කළ හැකි බැවින් විශ්වාසදායක මිතුරන්ට පමණක් ලබාදෙන්න. අන්තර්ජාලය අවශ්‍යයි.</p>
     </div>
   </section>
 
@@ -1349,11 +1502,11 @@
       <div class="room-pill">
         <span>කාමරය</span>
         <span id="seatingRoomCode" class="room-code-badge">-----</span>
-        <button id="copyCodeBtn" class="copy-mini" title="සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය පිටපත් කරන්න">පිටපත්</button>
+        <button id="copyCodeBtn" class="copy-mini" title="කාමරයේ ඉලක්කම් පහේ කේතය පිටපත් කරන්න">පිටපත්</button>
       </div>
       <div class="team-legend">
-        <span class="dot-a">● කණ්ඩායම A</span>
-        <span class="dot-b">● කණ්ඩායම B</span>
+        <span class="dot-a">● අ කණ්ඩායම</span>
+        <span class="dot-b">● ආ කණ්ඩායම</span>
       </div>
       <button id="rulesOpenSeat" class="rules-toggle rules-seat" type="button" aria-label="ඕමි නීති බලන්න">ⓘ නීති</button>
     </div>
@@ -1370,8 +1523,11 @@
       <div id="seatSlotBottom" class="seat-slot seat-bottom" data-seat="0"></div>
 
       <div class="center-consensus">
-        <button id="okReadyBtn" class="btn-ok">OK</button>
-        <div id="consensusText" class="consensus-hint">ආසන මාරු කිරීමට ඇදගෙන යන්න. ක්‍රීඩකයන් හතරදෙනාම OK තහවුරු කළ යුතුයි.</div>
+        <div class="seat-action-row">
+          <button id="okReadyBtn" class="btn-ok" type="button">තරගය ආරම්භ කරන්න</button>
+          <button id="botStartBtn" class="btn-bot-start" type="button">🤖 ස්වයංක්‍රීය ක්‍රීඩකයන් සමඟ ක්‍රීඩා කරන්න</button>
+        </div>
+        <div id="consensusText" class="consensus-hint">ක්‍රීඩකයන් හතරදෙනාම සිටී නම් තරගය ආරම්භ කරන්න. අඩු නම් ස්වයංක්‍රීය ක්‍රීඩකයන් එක්කරගන්න.</div>
       </div>
     </div>
   </section>
@@ -1383,12 +1539,12 @@
     <div class="hud-top">
       <div class="hud-box score-hud" aria-label="තරග ටෝකන සහ වටයේ කට්ටු">
         <div class="score-side">
-          <span class="dot-a">A</span>
+          <span class="dot-a">අ</span>
           <strong id="tokensA" class="score-val">0</strong><small>/10</small>
         </div>
         <span class="score-divider">·</span>
         <div class="score-side">
-          <span class="dot-b">B</span>
+          <span class="dot-b">ආ</span>
           <strong id="tokensB" class="score-val">0</strong><small>/10</small>
         </div>
         <span class="score-divider">|</span>
@@ -1442,7 +1598,33 @@
     </div>
   </section>
 
-  <button id="leaveRoomBtn" class="leave-room-btn" type="button" hidden aria-label="කාමරයෙන් පිටවන්න">↗ <span>LEAVE</span></button>
+  <button id="leaveRoomBtn" class="leave-room-btn" type="button" hidden aria-label="පිටවීමේ විකල්ප">↗ <span>පිටවන්න</span></button>
+  <div id="hostBotNotice" class="host-bot-notice" hidden role="status">ඔබ ක්‍රීඩකයා ලෙස පිටවී ඇත. ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගෙන ඇත. සෙසු ක්‍රීඩාව පවත්වාගෙන යාමට මෙම පිටුව සහ අන්තර්ජාල සම්බන්ධතාව විවෘතව තබන්න. මෙම පිටුව වසා දැමුවහොත් ක්‍රීඩාව නවතී.</div>
+  <div id="botReplacementBanner" class="bot-replacement-banner" hidden role="status" aria-live="polite"></div>
+
+  <div id="leaveChoiceModal" class="modal-backdrop choice-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="leaveChoiceTitle">
+    <section class="choice-card">
+      <div class="choice-emblem">♠ ♥ ♣ ♦</div>
+      <h2 id="leaveChoiceTitle">පිටවීමේ විකල්ප</h2>
+      <p>ඔබට අවශ්‍ය ක්‍රියාව තෝරන්න.</p>
+      <button id="leaveAllBtn" class="btn btn-danger" type="button">සියලු දෙනාම පිටවීම</button>
+      <button id="leaveOnlyMeBtn" class="btn btn-gold" type="button">මම පමණක් පිටවීම</button>
+      <button id="leaveChoiceCancelBtn" class="btn btn-outline" type="button">අවලංගු කරන්න</button>
+    </section>
+  </div>
+
+  <div id="voteModal" class="modal-backdrop vote-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="voteTitle">
+    <section class="choice-card">
+      <div class="choice-emblem">♠ ♥ ♣ ♦</div>
+      <h2 id="voteTitle">තහවුරු කිරීමක් අවශ්‍යයි</h2>
+      <p id="voteMessage">මෙම ඉල්ලීමට එකඟද?</p>
+      <div class="choice-actions">
+        <button id="voteYesBtn" class="btn btn-gold" type="button">ඔව්, එකඟයි</button>
+        <button id="voteNoBtn" class="btn btn-outline" type="button">නැහැ</button>
+      </div>
+      <p id="voteWaiting" class="vote-waiting" hidden>අනෙක් ක්‍රීඩකයන්ගේ පිළිතුරු බලාපොරොත්තුවෙන්...</p>
+    </section>
+  </div>
 
   <!-- 4. ROUND / MATCH RESULT -->
   <div id="roundModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -1451,11 +1633,11 @@
       <div class="result-emblem" aria-hidden="true">♠ ♥ ♣ ♦</div>
       <h2 id="modalTitle" style="margin:0 0 14px;">වටය අවසන්</h2>
       <div class="summary-row">
-        <span class="dot-a">A කණ්ඩායමේ කට්ටු ජය</span>
+        <span class="dot-a">අ කණ්ඩායමේ කට්ටු ජය</span>
         <strong id="tricksAEnd">0</strong>
       </div>
       <div class="summary-row">
-        <span class="dot-b">B කණ්ඩායමේ කට්ටු ජය</span>
+        <span class="dot-b">ආ කණ්ඩායමේ කට්ටු ජය</span>
         <strong id="tricksBEnd">0</strong>
       </div>
       <div class="summary-row">
@@ -1464,7 +1646,7 @@
       </div>
       <div class="summary-row">
         <span>මුළු තරග ටෝකන</span>
-        <strong id="finalTokenTotals">A 0 · B 0</strong>
+        <strong id="finalTokenTotals">අ 0 · ආ 0</strong>
       </div>
       <div id="winnerTeamNames" class="winner-team-names"></div>
       <div class="result-message" id="roundResultText" aria-live="polite">—</div>
@@ -1478,7 +1660,7 @@
     <section class="rules-card">
       <header class="rules-heading">
         <div>
-          <p class="rules-eyebrow">SRI LANKAN OMI · RULE GUIDE</p>
+          <p class="rules-eyebrow">ශ්‍රී ලාංකික ඕමි · ක්‍රීඩා මඟපෙන්වීම</p>
           <h2 id="rulesTitle">ඕමි ක්‍රීඩා නීති</h2>
           <p class="rules-subtitle">ශ්‍රී ලංකාවේ ලේඛනගත සම්ප්‍රදායික ක්‍රමය</p>
         </div>
@@ -1631,7 +1813,7 @@
 
     async function configureRoomSecurity(secretHex) {
       requireSecureCrypto();
-      if (!/^[a-f0-9]{64}$/i.test(secretHex || "")) throw new Error("සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය ඇතුළත් කරන්න.");
+      if (!/^[a-f0-9]{64}$/i.test(secretHex || "")) throw new Error("කාමරය සඳහා අභ්‍යන්තර සංකේතන යතුර සකස් කළ නොහැක.");
       roomSecretHex = secretHex.toLowerCase();
       const keyBytes = hexToBytes(roomSecretHex);
       roomCryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
@@ -1747,8 +1929,14 @@
     }
 
     function parseInviteToken(token) {
-      const match = String(token || "").trim().match(/^(\d{5})[-.]([a-f0-9]{64})$/i);
-      return match ? { code: match[1], secret: match[2].toLowerCase() } : null;
+      const code = String(token || "").trim();
+      return /^\d{5}$/.test(code) ? { code, secret: null } : null;
+    }
+
+    async function deriveRoomSecretHex(code) {
+      if (!/^\d{5}$/.test(String(code || ""))) throw new Error("කාමර කේතය ඉලක්කම් පහකින් යුක්ත විය යුතුයි.");
+      const digest = await crypto.subtle.digest("SHA-256", encoder.encode(`OMI-ROOM-CODE-V1:${code}`));
+      return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
     }
 
     function setConnectionStatus(state, message) {
@@ -1763,7 +1951,7 @@
     function persistGuestSession() {
       try {
         if (!isHost && roomCode) sessionStorage.setItem("omi_guest_session", JSON.stringify({
-          version: 6, roomCode, myName, inviteToken: roomInviteToken, mySeat, lastState: gameState, lastHand: myHand, hostPlayerId, guestResumeToken
+          version: 7, roomCode, myName, inviteToken: roomInviteToken, mySeat, lastState: gameState, lastHand: myHand, hostPlayerId, guestResumeToken
         }));
       } catch (_) {}
     }
@@ -1772,7 +1960,7 @@
       if (!isHost || !roomCode) return;
       try {
         const snapshot = {
-          version: 6, roomCode, myName, myId, roomSecretHex, inviteToken: roomInviteToken,
+          version: 7, roomCode, myName, myId, roomSecretHex, inviteToken: roomCode, hostInBotMode,
           gameState, hostDecks: Array.from(hostDecks.entries()), hostMasterDeck,
           hostCarryover, hostPlayerTokens: Array.from(hostPlayerTokens.entries()), hostPlayerPublicKeys: Array.from(hostPlayerPublicKeys.entries())
         };
@@ -1787,9 +1975,9 @@
       return String(10000 + (bytes[0] % 90000));
     }
 
-    function makeInviteToken() {
-      roomSecretHex = randomHex(32);
-      roomInviteToken = `${roomCode}-${roomSecretHex}`;
+    async function makeInviteToken() {
+      roomSecretHex = await deriveRoomSecretHex(roomCode);
+      roomInviteToken = roomCode;
       return roomInviteToken;
     }
 
@@ -1819,6 +2007,10 @@
 
     function teamOfSeat(seatIndex) {
       return seatIndex % 2 === 0 ? "A" : "B"; // opposite seats are partners
+    }
+
+    function teamName(team) {
+      return team === "A" ? "අ" : "ආ";
     }
 
     // Seats are rendered bottom → left → top → right; moving toward the right-hand
@@ -1905,6 +2097,7 @@
     let roomCode = "";
     let roomTopic = "";
     let isHost = false;
+    let hostInBotMode = false;
     let myName = "";
     let mySeat = 0;
     let myHand = [];
@@ -1935,8 +2128,10 @@
       tricks: { A: 0, B: 0 },
       lastTrickResult: null,
       lastRoundSummary: null,
+      botStartProposal: null,
+      leaveProposal: null,
       history: [],
-      statusText: "ආසන සකස් කර OK තහවුරු කරන්න."
+      statusText: "ආසන සකස් කර සූදානම් බව තහවුරු කරන්න."
     };
 
     function showScreen(id) {
@@ -2011,7 +2206,7 @@
       });
     }
 
-    // Create a secure room. The five-digit number is only a display ID; the 256-bit secret is mandatory.
+    // Create a room with a five-digit entry code; private player channels use ECDH-derived AES-GCM keys.
     document.getElementById("createRoomBtn").addEventListener("click", async () => {
       try {
         myName = document.getElementById("playerNameInput").value.trim() || "සත්කාරක";
@@ -2020,14 +2215,15 @@
         await getIdentityKeys();
         try { sessionStorage.removeItem("omi_host_session"); sessionStorage.removeItem("omi_guest_session"); } catch (_) {}
         roomCode = generate5DigitCode();
-        makeInviteToken();
+        await makeInviteToken();
         guestResumeToken = "";
         hostPlayerTokens = new Map();
         hostPlayerPublicKeys = new Map();
         isHost = true;
+        hostInBotMode = false;
         mySeat = 0;
         await configureRoomSecurity(roomSecretHex);
-        setLobbyStatus("ආරක්ෂිත කාමරය සකස් කරමින්: " + roomCode);
+        setLobbyStatus("ක්‍රීඩා කාමරය සකස් කරමින්: " + roomCode);
         connectMqttAndSubscribe(roomTopic, () => {
           gameState = {
             phase: "SEATING",
@@ -2039,17 +2235,17 @@
             trumpCallerIndex: 3, trumpSuit: null, trumpRevealed: false,
             trumpCallerTeam: "B", trickNum: 1, currentTurn: 3, trickCards: [],
             tricks: { A: 0, B: 0 }, lastTrickResult: null,
-            lastRoundSummary: null, history: [],
-            statusText: "ආරක්ෂිත කාමරය සූදානම්. සම්පූර්ණ ආරාධනා කේතය මිතුරන්ට යවන්න."
+            lastRoundSummary: null, botStartProposal: null, leaveProposal: null, history: [],
+            statusText: "කාමරය සූදානම්. ඉලක්කම් පහේ කේතය මිතුරන්ට යවන්න."
           };
           hostLastSeen.set(myId, Date.now());
           startHostWatchdog();
           document.getElementById("seatingRoomCode").textContent = roomCode;
           showScreen("seatingScreen");
           renderSeating();
-          logGameEvent("ආරක්ෂිත කාමරය නිර්මාණය කළා.");
+          logGameEvent("නව ක්‍රීඩා කාමරයක් සෑදුවා.");
           broadcastState();
-          setLobbyStatus("කාමරය සූදානම්. පිටපත් බොත්තමෙන් සම්පූර්ණ ආරාධනාව යවන්න.");
+          setLobbyStatus("කාමරය සූදානම්. පිටපත් කළ කේතය මිතුරන්ට යවන්න.");
         });
       } catch (err) {
         console.error(err);
@@ -2057,7 +2253,7 @@
       }
     });
 
-    // Join with the full 256-bit invitation secret.
+    // Join with the five-digit room code.
     document.getElementById("joinRoomBtn").addEventListener("click", async () => {
       try {
         myName = (document.getElementById("playerNameInput").value.trim() || "ක්‍රීඩකයා").slice(0, 16);
@@ -2065,17 +2261,17 @@
         await getIdentityKeys();
         const parsed = parseInviteToken(document.getElementById("joinCodeInput").value);
         if (!parsed) {
-          setLobbyStatus("ඉලක්කම් 5ක අංකය සහිත සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය ඇතුළත් කරන්න.");
+          setLobbyStatus("වලංගු ඉලක්කම් පහේ කාමර කේතය ඇතුළත් කරන්න.");
           return;
         }
         roomCode = parsed.code;
-        roomSecretHex = parsed.secret;
-        const nextInviteToken = `${roomCode}-${roomSecretHex}`;
+        roomSecretHex = await deriveRoomSecretHex(roomCode);
+        const nextInviteToken = roomCode;
         if (roomInviteToken !== nextInviteToken) guestResumeToken = "";
         roomInviteToken = nextInviteToken;
         isHost = false;
         await configureRoomSecurity(roomSecretHex);
-        setLobbyStatus("ආරක්ෂිත කාමරයට සම්බන්ධ වෙමින්: " + roomCode);
+        setLobbyStatus("කාමරයට සම්බන්ධ වෙමින්: " + roomCode);
         persistGuestSession();
         startGuestHeartbeat();
         connectMqttAndSubscribe(roomTopic, () => {
@@ -2112,13 +2308,13 @@
     document.getElementById("copyCodeBtn").addEventListener("click", () => {
       const btn = document.getElementById("copyCodeBtn");
       const done = () => {
-        btn.textContent = "ආරාධනාව පිටපත් කළා!";
+        btn.textContent = "කේතය පිටපත් කළා";
         setTimeout(() => { btn.textContent = "පිටපත්"; }, 1800);
       };
       if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(roomInviteToken).then(done).catch(() => window.prompt("මෙම සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය මිතුරන්ට යවන්න:", roomInviteToken));
+        navigator.clipboard.writeText(roomCode).then(done).catch(() => window.prompt("මිතුරන්ට යැවීමට කාමර කේතය පිටපත් කරන්න:", roomCode));
       } else {
-        window.prompt("මෙම සම්පූර්ණ ආරක්ෂිත ආරාධනා කේතය මිතුරන්ට යවන්න:", roomInviteToken);
+        window.prompt("මිතුරන්ට යැවීමට කාමර කේතය පිටපත් කරන්න:", roomCode);
       }
     });
 
@@ -2185,6 +2381,8 @@
           mySeat = Number.isInteger(pkt.seat) && pkt.seat >= 0 && pkt.seat < 4 ? pkt.seat : 0;
           myHand = sortHand(pkt.hand);
           gameState = pkt.state;
+          if (!("botStartProposal" in gameState)) gameState.botStartProposal = null;
+          if (!("leaveProposal" in gameState)) gameState.leaveProposal = null;
           if (typeof pkt.playerResumeToken === "string" && /^[a-f0-9]{64}$/i.test(pkt.playerResumeToken)) guestResumeToken = pkt.playerResumeToken;
           if (!hostPlayerId) hostPlayerId = envelope.from;
           document.getElementById("seatingRoomCode").textContent = roomCode;
@@ -2195,7 +2393,7 @@
             document.getElementById("historyPanel").hidden = false;
             document.getElementById("historyToggle").setAttribute("aria-expanded", "true");
           }
-          setConnectionStatus("online", "ආරක්ෂිත ක්‍රීඩා සම්බන්ධතාව සක්‍රීයයි");
+          setConnectionStatus("online", "සජීවී ක්‍රීඩා සම්බන්ධතාව සක්‍රීයයි");
         }
       }
     }
@@ -2208,18 +2406,15 @@
       hostLastSeen.delete(playerId);
       hostPeerKeys.delete(playerId);
 
-      if (gameState.phase === "SEATING") {
-        gameState.seats[seat] = null;
-        gameState.seats.forEach(player => { if (player) player.ready = false; });
-        hostPlayerTokens.delete(playerId);
-        hostPlayerPublicKeys.delete(playerId);
-        hostDecks.delete(seat);
-        logGameEvent(`${slot.name} කැමැත්තෙන් කාමරයෙන් පිටවිය.`);
-        gameState.statusText = `${slot.name} කාමරයෙන් පිටවිය. හිස් ආසනයකට නව ක්‍රීඩකයෙකුට එක්විය හැකියි.`;
-      } else if (!slot.isBot) {
+      if (!slot.isBot) {
         slot.isBot = true;
-        logGameEvent(`${slot.name} ක්‍රීඩාවෙන් පිටවිය. ඉතිරි වටය ස්වයංක්‍රීය ක්‍රීඩකයා දිගටම කරයි.`);
-        gameState.statusText = `${slot.name} පිටවිය — ඔහුගේ/ඇයගේ ආසනයට ස්වයංක්‍රීය ක්‍රීඩකයා ක්‍රීඩා කරයි.`;
+        slot.ready = true;
+        gameState.botStartProposal = null;
+        gameState.leaveProposal = null;
+        const message = `${slot.name} ක්‍රීඩකයා පිටවුණා. එම ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගත්තා.`;
+        gameState.lastNotice = { id: randomHex(8), text: message, at: Date.now() };
+        logGameEvent(message);
+        gameState.statusText = message;
       }
       broadcastState();
       scheduleBotIfNeeded();
@@ -2257,6 +2452,7 @@
       myHand = [];
       lastHandIds = "";
       isHost = false;
+      hostInBotMode = false;
       mySeat = 0;
       prevPhase = "";
       prevTrumpRevealed = false;
@@ -2278,34 +2474,53 @@
         carryover: 0, dealerIndex: 0, trumpCallerIndex: 3, trumpSuit: null,
         trumpRevealed: false, trumpCallerTeam: "B", trickNum: 1, currentTurn: 3,
         trickCards: [], tricks: { A: 0, B: 0 }, lastTrickResult: null,
-        lastRoundSummary: null, history: [], statusText: "නව කාමරයක් සෑදීමට හෝ ආරාධනා කේතයක් ඇතුළත් කිරීමට සූදානම්."
+        lastRoundSummary: null, botStartProposal: null, leaveProposal: null, lastNotice: null, history: [], statusText: "නව කාමරයක් සෑදීමට හෝ ඉලක්කම් පහේ කේතය ඇතුළත් කිරීමට සූදානම්."
       };
       const leaveBtn = document.getElementById("leaveRoomBtn");
       if (leaveBtn) leaveBtn.hidden = true;
+      const hostNotice = document.getElementById("hostBotNotice");
+      if (hostNotice) hostNotice.hidden = true;
+      const botBanner = document.getElementById("botReplacementBanner");
+      if (botBanner) botBanner.hidden = true;
+      lastBotBannerId = "";
+      if (botBannerTimer) clearTimeout(botBannerTimer);
+      botBannerTimer = null;
+      const handDock = document.querySelector(".hand-dock");
+      if (handDock) handDock.hidden = false;
       setConnectionStatus("offline", "කාමරයෙන් පිටවී ඇත");
       showScreen("lobbyScreen");
       setLobbyStatus(message || "කාමරයෙන් පිටවිය.");
     }
 
-    async function leaveRoom() {
+    function leaveRoom() {
       if (!roomCode) return;
-      const promptText = isHost
-        ? "ඔබ සත්කාරකයා ලෙස පිටවුවහොත් මෙම කාමරය සියලු දෙනාටම අවසන් වේ. පිටවීමට කැමතිද?"
-        : "මෙම කාමරයෙන් පිටවීමට කැමතිද? ක්‍රීඩාවේදී ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයා භාරගනී.";
-      if (!window.confirm(promptText)) return;
+      const modal = document.getElementById("leaveChoiceModal");
+      const onlyMeBtn = document.getElementById("leaveOnlyMeBtn");
+      if (onlyMeBtn) onlyMeBtn.hidden = hostInBotMode;
+      modal.hidden = false;
+      modal.classList.add("active");
+    }
 
+    function closeLeaveChoice() {
+      const modal = document.getElementById("leaveChoiceModal");
+      modal.classList.remove("active");
+      modal.hidden = true;
+    }
+
+    async function leaveOnlyMe() {
+      closeLeaveChoice();
       const btn = document.getElementById("leaveRoomBtn");
-      if (btn) { btn.disabled = true; btn.textContent = "පිටවෙමින්..."; }
+      if (btn) { btn.disabled = true; }
       try {
         if (isHost) {
-          await publishRoomPacket({ type: "ROOM_CLOSED", reason: "සත්කාරකයා කාමරය වසා දැමුවා." });
-        } else if (hostPeerKey) {
-          await publishPeerPacket("HOST", { type: "LEAVE", playerId: myId });
+          sendAction({ type: "LEAVE_SELF" });
+          return;
         }
+        if (hostPeerKey) await publishPeerPacket("HOST", { type: "LEAVE", playerId: myId });
         await new Promise(resolve => setTimeout(resolve, 260));
+        resetRoomToLobby("ඔබ පමණක් කාමරයෙන් පිටවුණා. ඔබගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගෙන ඇත.");
       } finally {
-        resetRoomToLobby(isHost ? "කාමරය වසා දමා පිටවිය." : "කාමරයෙන් පිටවිය.");
-        if (btn) { btn.disabled = false; btn.textContent = "↗ LEAVE"; }
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -2334,6 +2549,10 @@
     function handleHostPlayerJoin(playerId, name) {
       if (typeof playerId !== "string" || playerId.length > 64) return;
       const existingSeat = gameState.seats.findIndex(s => s && s.playerId === playerId);
+      if (gameState.botStartProposal || gameState.leaveProposal) {
+        gameState.botStartProposal = null; gameState.leaveProposal = null;
+        gameState.statusText = "ක්‍රීඩකයෙකු සම්බන්ධ වූ නිසා පෙර තහවුරු කිරීම අවලංගු කළා.";
+      }
       if (existingSeat !== -1) {
         const wasBot = Boolean(gameState.seats[existingSeat].isBot);
         gameState.seats[existingSeat].name = String(name || gameState.seats[existingSeat].name).slice(0, 16);
@@ -2360,7 +2579,7 @@
         ready: false, isBot: false, handCount: 0
       };
       const count = gameState.seats.filter(Boolean).length;
-      gameState.statusText = `ක්‍රීඩකයන් ${count}/4. ආසන සකස් කර OK තහවුරු කරන්න.`;
+      gameState.statusText = `ක්‍රීඩකයන් ${count}/4. ආසන සකස් කර තරගය ආරම්භ කරන්න.`;
       logGameEvent(`${gameState.seats[openSeat].name} කාමරයට එක් විය.`);
       broadcastState();
     }
@@ -2379,6 +2598,8 @@
           if (now - last > 8500) {
             if (gameState.phase === "SEATING") {
               gameState.seats[i] = null;
+              gameState.botStartProposal = null;
+              gameState.leaveProposal = null;
               hostPlayerTokens.delete(slot.playerId);
               hostPlayerPublicKeys.delete(slot.playerId);
               hostPeerKeys.delete(slot.playerId);
@@ -2388,8 +2609,11 @@
               broadcastState();
             } else if (!slot.isBot) {
               slot.isBot = true;
+              gameState.botStartProposal = null;
+              gameState.leaveProposal = null;
               if (!hostDecks.has(i)) hostDecks.set(i, []);
-              gameState.statusText = `${slot.name} විසන්ධි විය — ස්වයංක්‍රීය ක්‍රීඩකයා ක්‍රියාත්මකයි`;
+              gameState.statusText = `${slot.name} විසන්ධි විය. එම ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගත්තා.`;
+              gameState.lastNotice = { id: randomHex(8), text: gameState.statusText, at: Date.now() };
               logGameEvent(`${slot.name} විසන්ධි විය. ඔහුගේ/ඇයගේ කාඩ්පත් තත්ත්වය රැකගෙන ස්වයංක්‍රීය ක්‍රීඩකයා ක්‍රියාත්මක කළා.`);
               broadcastState();
               scheduleBotIfNeeded();
@@ -2443,25 +2667,168 @@
         gameState.seats[b] = temp;
 
         gameState.seats.forEach(s => { if (s) s.ready = false; });
-        gameState.statusText = "ආසන මාරු කළා. හතරදෙනාම OK තහවුරු කරන්න.";
+        gameState.botStartProposal = null;
+        gameState.leaveProposal = null;
+        gameState.statusText = "ආසන මාරු කළා. නැවත සූදානම් බව තහවුරු කරන්න.";
         logGameEvent(`${gameState.seats[a]?.name || "හිස් ආසනය"} සහ ${gameState.seats[b]?.name || "හිස් ආසනය"} ආසන මාරු කළා.`);
         broadcastState();
+        return;
+      }
+
+      if (action.type === "REQUEST_HUMAN_START") {
+        if (gameState.phase !== "SEATING" || gameState.botStartProposal || gameState.leaveProposal || gameState.seats.some(s => !s)) return;
+        const humanIds = gameState.seats.filter(s => s && !s.isBot).map(s => s.playerId);
+        const requester = gameState.seats[seat];
+        if (!requester || requester.isBot || !humanIds.length) return;
+        gameState.botStartProposal = {
+          id: randomHex(8), type: "HUMAN_START", requestedBy: requester.playerId, requesterName: requester.name,
+          requiredPlayerIds: humanIds, approvedPlayerIds: [requester.playerId], createdAt: Date.now()
+        };
+        gameState.statusText = `${requester.name} තරගය ආරම්භ කිරීමට යෝජනා කළා. අනෙක් ක්‍රීඩකයන්ගේ එකඟතාව අවශ්‍යයි.`;
+        logGameEvent(gameState.statusText);
+        if (humanIds.length === 1) {
+          gameState.botStartProposal = null;
+          gameState.seats.forEach(s => { if (s) s.ready = true; });
+          startNewRound(0, true);
+        } else broadcastState();
+        return;
+      }
+
+      if (action.type === "REQUEST_BOT_START") {
+        if (gameState.phase !== "SEATING" || gameState.botStartProposal || gameState.leaveProposal) return;
+        const humanIds = gameState.seats.filter(s => s && !s.isBot).map(s => s.playerId);
+        const emptyCount = gameState.seats.filter(s => !s).length;
+        const requester = gameState.seats[seat];
+        if (!requester || requester.isBot || !humanIds.length || emptyCount < 1) return;
+        gameState.botStartProposal = {
+          id: randomHex(8), type: "BOT_START", requestedBy: requester.playerId, requesterName: requester.name,
+          requiredPlayerIds: humanIds, approvedPlayerIds: [requester.playerId], createdAt: Date.now()
+        };
+        gameState.statusText = `${requester.name} ස්වයංක්‍රීය ක්‍රීඩකයන් එක්කර ක්‍රීඩාව ආරම්භ කිරීමට යෝජනා කළා. සියලුම සැබෑ ක්‍රීඩකයන්ගේ කැමැත්ත අවශ්‍යයි.`;
+        logGameEvent(gameState.statusText);
+        if (humanIds.length === 1) {
+          fillEmptySeatsWithBots();
+          gameState.botStartProposal = null;
+          gameState.seats.forEach(s => { if (s) s.ready = true; });
+          startNewRound(0, true);
+        } else broadcastState();
+        return;
+      }
+
+      if (action.type === "VOTE_BOT_START") {
+        const proposal = gameState.botStartProposal;
+        const voter = gameState.seats[seat];
+        if (!proposal || !voter || voter.isBot || !proposal.requiredPlayerIds.includes(voter.playerId)) return;
+        if (!action.accept) {
+          gameState.botStartProposal = null;
+          gameState.statusText = proposal.type === "BOT_START"
+            ? `${voter.name} එකඟ නොවූ නිසා ස්වයංක්‍රීය ක්‍රීඩකයන් සමඟ ආරම්භ කිරීම අවලංගු කළා.`
+            : `${voter.name} එකඟ නොවූ නිසා තරගය ආරම්භ කිරීම අවලංගු කළා.`;
+          logGameEvent(gameState.statusText);
+          broadcastState();
+          return;
+        }
+        if (!proposal.approvedPlayerIds.includes(voter.playerId)) proposal.approvedPlayerIds.push(voter.playerId);
+        const allApproved = proposal.requiredPlayerIds.every(id => proposal.approvedPlayerIds.includes(id));
+        if (allApproved) {
+          const startWithBots = proposal.type === "BOT_START";
+          if (startWithBots) fillEmptySeatsWithBots();
+          gameState.botStartProposal = null;
+          gameState.seats.forEach(s => { if (s) s.ready = true; });
+          gameState.statusText = startWithBots
+            ? "සියලු දෙනා එකඟ වුණා. ස්වයංක්‍රීය ක්‍රීඩකයන් සමඟ තරගය ආරම්භ කරනවා."
+            : "සියලු දෙනා එකඟ වුණා. තරගය ආරම්භ කරනවා.";
+          logGameEvent(gameState.statusText);
+          startNewRound(0, true);
+        } else {
+          const label = proposal.type === "BOT_START" ? "ස්වයංක්‍රීය ක්‍රීඩකයන් සමඟ ආරම්භ කිරීමට" : "තරගය ආරම්භ කිරීමට";
+          gameState.statusText = `${label} එකඟ වූයේ ${proposal.approvedPlayerIds.length}/${proposal.requiredPlayerIds.length} දෙනෙක්.`;
+          broadcastState();
+        }
+        return;
+      }
+
+      if (action.type === "REQUEST_LEAVE_ALL") {
+        if (gameState.leaveProposal || gameState.botStartProposal) return;
+        const humanIds = gameState.seats.filter(s => s && !s.isBot).map(s => s.playerId);
+        const requester = gameState.seats[seat];
+        const isSpectatorHost = Boolean(hostInBotMode && isHost && requester && requester.playerId === myId);
+        if (!requester || (requester.isBot && !isSpectatorHost)) return;
+        const approvedIds = humanIds.includes(requester.playerId) ? [requester.playerId] : [];
+        gameState.leaveProposal = {
+          id: randomHex(8), type: "LEAVE_ALL", requestedBy: requester.playerId, requesterName: requester.name,
+          requiredPlayerIds: humanIds, approvedPlayerIds: approvedIds, createdAt: Date.now()
+        };
+        gameState.statusText = `${requester.name} සියලු දෙනාම කාමරයෙන් පිටවීමට යෝජනා කළා. සියලු දෙනාගේ තහවුරු කිරීම බලාපොරොත්තු වේ.`;
+        logGameEvent(gameState.statusText);
+        if (humanIds.every(id => approvedIds.includes(id))) finishLeaveAllProposal();
+        else broadcastState();
+        return;
+      }
+
+      if (action.type === "VOTE_LEAVE_ALL") {
+        const proposal = gameState.leaveProposal;
+        const voter = gameState.seats[seat];
+        if (!proposal || !voter || voter.isBot || !proposal.requiredPlayerIds.includes(voter.playerId)) return;
+        if (!action.accept) {
+          gameState.leaveProposal = null;
+          gameState.statusText = `${voter.name} අවලංගු කළ නිසා සියලු දෙනා පිටවීමේ ඉල්ලීම අවලංගු කළා.`;
+          logGameEvent(gameState.statusText);
+          broadcastState();
+          return;
+        }
+        if (!proposal.approvedPlayerIds.includes(voter.playerId)) proposal.approvedPlayerIds.push(voter.playerId);
+        if (proposal.requiredPlayerIds.every(id => proposal.approvedPlayerIds.includes(id))) {
+          finishLeaveAllProposal();
+        } else {
+          gameState.statusText = `සියලු දෙනා පිටවීමට එකඟ වූයේ ${proposal.approvedPlayerIds.length}/${proposal.requiredPlayerIds.length} දෙනෙක්.`;
+          broadcastState();
+        }
+        return;
+      }
+
+      if (action.type === "HOST_FILL_BOTS_START") {
+        if (!isHost || !hostInBotMode || gameState.phase !== "SEATING") return;
+        fillEmptySeatsWithBots();
+        gameState.seats.forEach(s => { if (s) s.ready = true; });
+        gameState.statusText = "සත්කාරක ක්‍රීඩකයා තම ආසනය ස්වයංක්‍රීය ක්‍රීඩකයාට භාරදුන්නා. දැන් තරගය ආරම්භ කරනවා.";
+        logGameEvent(gameState.statusText);
+        startNewRound(0, true);
+        return;
+      }
+
+      if (action.type === "LEAVE_SELF") {
+        const slot = gameState.seats[seat];
+        if (!slot || slot.playerId !== myId || !isHost) return;
+        hostInBotMode = true;
+        const oldHostName = slot.name;
+        slot.isBot = true;
+        slot.name = `ස්වයංක්‍රීය · ${oldHostName}`;
+        slot.ready = true;
+        gameState.lastNotice = { id: randomHex(8), text: `${oldHostName} ක්‍රීඩකයා ලෙස පිටවුණා. ඔහුගේ/ඇයගේ ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගත්තා.`, at: Date.now() };
+        gameState.botStartProposal = null;
+        gameState.leaveProposal = null;
+        gameState.statusText = `${oldHostName} ක්‍රීඩකයා ලෙස පිටවුණා. එම ආසනය ස්වයංක්‍රීය ක්‍රීඩකයෙකු භාරගත්තා.`;
+        logGameEvent(gameState.statusText);
+        broadcastState();
+        scheduleBotIfNeeded();
         return;
       }
 
       if (action.type === "TOGGLE_OK") {
         if (gameState.phase !== "SEATING" || !gameState.seats[seat]) return;
         gameState.seats[seat].ready = !gameState.seats[seat].ready;
-        logGameEvent(`${gameState.seats[seat].name} ${gameState.seats[seat].ready ? "OK තහවුරු කළා" : "OK අවලංගු කළා"}.`);
+        logGameEvent(`${gameState.seats[seat].name} ${gameState.seats[seat].ready ? "සූදානම් බව තහවුරු කළා" : "සූදානම් බව ඉවත් කළා"}.`);
 
         const allPresent = gameState.seats.every(s => s !== null);
-        const allReady = allPresent && gameState.seats.every(s => s.ready);
+        const allReady = allPresent && gameState.seats.filter(s => !s.isBot).every(s => s.ready);
 
         if (allReady) {
           startNewRound(0, true);
         } else {
           const readyCount = gameState.seats.filter(s => s && s.ready).length;
-          gameState.statusText = `OK තහවුරු කළ ක්‍රීඩකයන් ${readyCount}/4.`;
+          const humanCount = gameState.seats.filter(s => s && !s.isBot).length;
+          gameState.statusText = `සූදානම් බව තහවුරු කළ ක්‍රීඩකයන් ${readyCount}/${humanCount}.`;
           broadcastState();
         }
         return;
@@ -2528,6 +2895,27 @@
           startNewRound(0, true);
         }
       }
+    }
+
+    function fillEmptySeatsWithBots() {
+      let botNumber = 1;
+      for (let i = 0; i < 4; i++) {
+        if (!gameState.seats[i]) {
+          gameState.seats[i] = {
+            playerId: `bot_${randomHex(8)}`, name: `ස්වයංක්‍රීය ක්‍රීඩකයා ${botNumber++}`,
+            ready: true, isBot: true, handCount: 0
+          };
+        }
+      }
+    }
+
+    function finishLeaveAllProposal() {
+      gameState.leaveProposal = null;
+      gameState.statusText = "සියලුම ක්‍රීඩකයන් එකඟ වුණා. කාමරය වසා දමමින්...";
+      logGameEvent(gameState.statusText);
+      broadcastState();
+      publishRoomPacket({ type: "ROOM_CLOSED", reason: "සියලුම ක්‍රීඩකයන්ගේ එකඟතාවයෙන් කාමරය වසා දැමුවා." })
+        .finally(() => setTimeout(() => resetRoomToLobby("සියලු දෙනාගේ එකඟතාවයෙන් කාමරය වසා දැමුවා."), 420));
     }
 
     function startNewRound(dealerIdx, resetCarryover) {
@@ -2614,12 +3002,12 @@
         tricksB: gameState.tricks.B
       };
       gameState.trickCards = [];
-      logGameEvent(`${winnerName} කට්ටුව ජයගත්තා. කණ්ඩායම ${winnerTeam} දැන් කට්ටු ${gameState.tricks[winnerTeam]}ක් ජයගෙන ඇත.`);
+      logGameEvent(`${winnerName} කට්ටුව ජයගත්තා. ${teamName(winnerTeam)} කණ්ඩායම දැන් කට්ටු ${gameState.tricks[winnerTeam]}ක් ජයගෙන ඇත.`);
 
       if (completedTrickNumber < 8) {
         gameState.trickNum = completedTrickNumber + 1;
         gameState.currentTurn = winnerSeat;
-        gameState.statusText = `${winnerName} කට්ටුව ජයගත්තා · A ${gameState.tricks.A} : ${gameState.tricks.B} B`;
+        gameState.statusText = `${winnerName} කට්ටුව ජයගත්තා · අ ${gameState.tricks.A} : ${gameState.tricks.B} ආ`;
         broadcastState();
         scheduleBotIfNeeded();
         return;
@@ -2643,11 +3031,11 @@
         gameState.tokens[winner] = (Number(gameState.tokens[winner]) || 0) + tokensAwarded;
 
         if (isKapothi) {
-          resultText = `කපෝති! කණ්ඩායම ${winner} කට්ටු 8ම ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+          resultText = `කපෝති! ${teamName(winner)} කණ්ඩායම කට්ටු 8ම ජයගත්තා · ටෝකන +${tokensAwarded}.`;
         } else if (winner === callerTeam) {
-          resultText = `තුරුම්පු තෝරාගත් කණ්ඩායම ${winner} කට්ටු ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+          resultText = `තුරුම්පු තෝරාගත් ${teamName(winner)} කණ්ඩායම කට්ටු ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
         } else {
-          resultText = `තුරුම්පු කණ්ඩායම පරාජය කළ කණ්ඩායම ${winner} කට්ටු ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
+          resultText = `තුරුම්පු කණ්ඩායම පරාජය කළ ${teamName(winner)} කණ්ඩායම කට්ටු ${winnerTricks}ක් ජයගත්තා · ටෝකන +${tokensAwarded}.`;
         }
       }
 
@@ -2658,8 +3046,8 @@
         tokensAwarded, tokensA: gameState.tokens.A, tokensB: gameState.tokens.B,
         carryover: hostCarryover, resultText, matchWinner, endedAt: Date.now()
       };
-      logGameEvent(`වටය අවසන්: A කට්ටු ${aTricks} – B කට්ටු ${bTricks}. ${resultText}`);
-      if (matchWinner) logGameEvent(`තරගය අවසන්. කණ්ඩායම ${matchWinner} ටෝකන ${gameState.tokens[matchWinner]}ක් ලබා ජයග්‍රහණය කළා.`);
+      logGameEvent(`වටය අවසන්: අ කට්ටු ${aTricks} – ආ කට්ටු ${bTricks}. ${resultText}`);
+      if (matchWinner) logGameEvent(`තරගය අවසන්. ${teamName(matchWinner)} කණ්ඩායම ටෝකන ${gameState.tokens[matchWinner]}ක් ලබා ජයග්‍රහණය කළා.`);
       gameState.phase = matchWinner ? "MATCH_END" : "ROUND_END";
       gameState.currentTurn = -1;
       broadcastState();
@@ -2675,7 +3063,7 @@
         if (dSlot && dSlot.isBot) {
           botTimer = setTimeout(() => {
             handleActionFromSeat(gameState.dealerIndex, { type: "DEAL_CARDS" });
-          }, 800);
+          }, 420);
         }
         return;
       }
@@ -2686,7 +3074,7 @@
           botTimer = setTimeout(() => {
             const hand = hostDecks.get(gameState.trumpCallerIndex) || [];
             handleActionFromSeat(gameState.trumpCallerIndex, { type: "SELECT_TRUMP", suit: pickBestBotTrump(hand) });
-          }, 850);
+          }, 460);
         }
         return;
       }
@@ -2697,11 +3085,11 @@
           botTimer = setTimeout(() => {
             const seat = gameState.currentTurn;
             const hand = hostDecks.get(seat) || [];
-            const card = pickSmartBotCard(hand, gameState.trickCards, gameState.trumpSuit);
+            const card = pickSmartBotCard(hand, gameState.trickCards, gameState.trumpSuit, seat);
             if (card) {
               handleActionFromSeat(seat, { type: "PLAY_CARD", cardId: card.id });
             }
-          }, 800);
+          }, 420);
         }
       }
     }
@@ -2720,15 +3108,56 @@
       return best;
     }
 
-    function pickSmartBotCard(hand, trickCards, trumpSuit) {
-      const valid = getValidCards(hand, trickCards);
-      if (valid.length <= 1) return valid[0] || null;
-      if (!trickCards || trickCards.length === 0) {
-        const nonTrump = valid.filter(c => c.suit !== trumpSuit);
-        const pool = nonTrump.length > 0 ? nonTrump : valid;
-        return [...pool].sort((a, b) => b.strength - a.strength)[0];
+    function cardBeatsCurrent(candidate, current, leadSuit, trumpSuit) {
+      const candidateIsTrump = Boolean(trumpSuit && candidate.suit === trumpSuit);
+      const currentIsTrump = Boolean(trumpSuit && current.suit === trumpSuit);
+      if (candidateIsTrump && !currentIsTrump) return true;
+      if (candidateIsTrump && currentIsTrump) return candidate.strength > current.strength;
+      if (currentIsTrump) return false;
+      return candidate.suit === leadSuit &&
+        (current.suit !== leadSuit || candidate.strength > current.strength);
+    }
+
+    function currentWinningPlay(trickCards, trumpSuit) {
+      if (!Array.isArray(trickCards) || !trickCards.length) return null;
+      const leadSuit = trickCards[0].card.suit;
+      let winner = trickCards[0];
+      for (let i = 1; i < trickCards.length; i++) {
+        const challenger = trickCards[i];
+        if (cardBeatsCurrent(challenger.card, winner.card, leadSuit, trumpSuit)) winner = challenger;
       }
-      return [...valid].sort((a, b) => a.strength - b.strength)[0];
+      return winner;
+    }
+
+    function pickSmartBotCard(hand, trickCards, trumpSuit, botSeat) {
+      const valid = getValidCards(hand, trickCards);
+      if (!valid.length) return null;
+      if (valid.length === 1) return valid[0];
+
+      // Lead from the longest non-trump suit and use its strongest card to establish control.
+      if (!trickCards || trickCards.length === 0) {
+        const nonTrump = valid.filter(card => card.suit !== trumpSuit);
+        const pool = nonTrump.length ? nonTrump : valid;
+        const suitGroups = SUITS.map(suit => pool.filter(card => card.suit === suit))
+          .filter(group => group.length)
+          .sort((a, b) => b.length - a.length || Math.max(...b.map(c => c.strength)) - Math.max(...a.map(c => c.strength)));
+        const leadGroup = suitGroups[0] || pool;
+        return [...leadGroup].sort((a, b) => b.strength - a.strength)[0];
+      }
+
+      // Avoid wasting a winning card when a partner is already taking the trick.
+      const leadSuit = trickCards[0].card.suit;
+      const currentWinner = currentWinningPlay(trickCards, trumpSuit);
+      const partnerIsWinning = Number.isInteger(botSeat) && currentWinner &&
+        teamOfSeat(currentWinner.seat) === teamOfSeat(botSeat);
+      const winningCards = valid.filter(card => cardBeatsCurrent(card, currentWinner.card, leadSuit, trumpSuit));
+      const ordered = cards => [...cards].sort((a, b) => a.strength - b.strength);
+
+      if (partnerIsWinning) {
+        const safeDiscards = valid.filter(card => !cardBeatsCurrent(card, currentWinner.card, leadSuit, trumpSuit));
+        return ordered(safeDiscards.length ? safeDiscards : valid)[0];
+      }
+      return ordered(winningCards.length ? winningCards : valid)[0];
     }
 
     // ================= UI & DRAG/TOUCH SWAP =================
@@ -2750,7 +3179,74 @@
         showScreen("gameScreen");
         renderGameTable();
       }
+      renderHostBotNotice();
+      renderBotReplacementBanner();
+      renderVotePrompt();
     }
+
+    let botBannerTimer = null;
+    let lastBotBannerId = "";
+
+    function renderBotReplacementBanner() {
+      const banner = document.getElementById("botReplacementBanner");
+      if (!banner) return;
+      const notice = gameState?.lastNotice;
+      if (!notice || !notice.id || !notice.text || Date.now() - Number(notice.at || 0) > 9000) {
+        banner.hidden = true;
+        return;
+      }
+      if (notice.id !== lastBotBannerId) {
+        lastBotBannerId = notice.id;
+        banner.textContent = notice.text;
+        banner.hidden = false;
+        if (botBannerTimer) clearTimeout(botBannerTimer);
+        botBannerTimer = setTimeout(() => { banner.hidden = true; }, Math.max(500, 9000 - (Date.now() - Number(notice.at || 0))));
+      }
+    }
+
+    function renderHostBotNotice() {
+      const notice = document.getElementById("hostBotNotice");
+      if (!notice) return;
+      notice.hidden = !hostInBotMode;
+      const handDock = document.querySelector(".hand-dock");
+      if (handDock) handDock.hidden = hostInBotMode;
+      const leaveBtn = document.getElementById("leaveRoomBtn");
+      if (leaveBtn) leaveBtn.innerHTML = hostInBotMode ? "↗ <span>සියල්ලන්ම පිටවීම</span>" : "↗ <span>පිටවන්න</span>";
+    }
+
+    function renderVotePrompt() {
+      const modal = document.getElementById("voteModal");
+      const title = document.getElementById("voteTitle");
+      const message = document.getElementById("voteMessage");
+      const waiting = document.getElementById("voteWaiting");
+      const yesBtn = document.getElementById("voteYesBtn");
+      const noBtn = document.getElementById("voteNoBtn");
+      const proposal = gameState.botStartProposal || gameState.leaveProposal;
+      const proposalType = gameState.botStartProposal ? gameState.botStartProposal.type : (gameState.leaveProposal ? "LEAVE_ALL" : "");
+      if (!proposal || !proposal.requiredPlayerIds?.includes(myId) || hostInBotMode) {
+        modal.classList.remove("active"); modal.hidden = true; return;
+      }
+      const alreadyVoted = proposal.approvedPlayerIds?.includes(myId);
+      if (alreadyVoted) {
+        modal.classList.add("active"); modal.hidden = false;
+        title.textContent = proposalType === "BOT_START" ? "ස්වයංක්‍රීය ක්‍රීඩකයන් එක් කිරීම" : proposalType === "HUMAN_START" ? "තරගය ආරම්භ කිරීම" : "සියලු දෙනා පිටවීම";
+        message.textContent = "ඔබ එකඟතාව ලබා දී ඇත. අනෙක් ක්‍රීඩකයන්ගේ පිළිතුරු ලැබෙන තුරු රැඳී සිටින්න.";
+        yesBtn.hidden = true; noBtn.hidden = true; waiting.hidden = false;
+        return;
+      }
+      modal.hidden = false; modal.classList.add("active");
+      yesBtn.hidden = false; noBtn.hidden = false; waiting.hidden = true;
+      title.textContent = proposalType === "BOT_START" ? "ස්වයංක්‍රීය ක්‍රීඩකයන් එක්කරමුද?" : proposalType === "HUMAN_START" ? "තරගය ආරම්භ කරමුද?" : "සියලු දෙනාම පිටවෙමුද?";
+      message.textContent = proposalType === "BOT_START"
+        ? `${proposal.requesterName} ස්වයංක්‍රීය ක්‍රීඩකයන් යොදා හිස් ආසන පුරවා තරගය ආරම්භ කිරීමට යෝජනා කළා. එකඟද?`
+        : proposalType === "HUMAN_START"
+          ? `${proposal.requesterName} තරගය ආරම්භ කිරීමට යෝජනා කළා. ඔබත් එකඟ නම් “ඔව්” ඔබන්න. එකඟ නොවන්නේ නම් “නැහැ” ඔබන්න.`
+          : `${proposal.requesterName} සියලු දෙනාම මෙම කාමරයෙන් පිටවීමට යෝජනා කළා. එකඟද?` ;
+      yesBtn.dataset.voteType = proposalType;
+      noBtn.dataset.voteType = proposalType;
+    }
+
+    function emptyCountForReady(state) { return (state.seats || []).filter(slot => !slot).length; }
 
     function renderSeating() {
       document.getElementById("seatingRoomCode").textContent = roomCode;
@@ -2771,11 +3267,11 @@
         if (!slot) {
           el.innerHTML = `<div class="seat-name" style="color:var(--muted)">හිස් ආසනය ${seatIdx + 1}</div><div class="seat-sub">ක්‍රීඩකයෙකු බලාපොරොත්තුවෙන්</div>`;
         } else {
-          const isMe = slot.playerId === myId;
+          const isMe = slot.playerId === myId && !hostInBotMode;
           el.innerHTML = `
-            <div class="seat-name">${escapeHtml(slot.name)}${isMe ? " (ඔබ)" : ""}</div>
-            <div class="seat-sub">${team} කණ්ඩායම · ආසනය ${seatIdx + 1}</div>
-            <div class="ready-badge ${slot.ready ? "is-ready" : ""}">${slot.ready ? "✓ සූදානම්" : "සූදානම් නැත"}</div>
+            <div class="seat-name">${slot.isBot ? "🤖 " : ""}${escapeHtml(slot.name)}${isMe ? " (ඔබ)" : ""}</div>
+            <div class="seat-sub">${teamName(team)} කණ්ඩායම · ආසනය ${seatIdx + 1}</div>
+            <div class="ready-badge is-ready">${slot.isBot ? "ස්වයංක්‍රීය ක්‍රීඩකයා" : "සැබෑ ක්‍රීඩකයා"}</div>
           `;
         }
       });
@@ -2783,14 +3279,25 @@
       const mySlot = gameState.seats[mySeat];
       const okBtn = document.getElementById("okReadyBtn");
       okBtn.classList.toggle("confirmed", Boolean(mySlot && mySlot.ready));
-      okBtn.textContent = mySlot && mySlot.ready ? "✓ සූදානම්" : "සූදානම්";
+      okBtn.textContent = "තරගය ආරම්භ කරන්න";
+      okBtn.disabled = hostInBotMode || !mySlot || mySlot.isBot || emptyCountForReady(gameState) > 0 || Boolean(gameState.botStartProposal || gameState.leaveProposal);
 
-      const readyCount = gameState.seats.filter(s => s && s.ready).length;
-      document.getElementById("consensusText").textContent = `${gameState.statusText} (${readyCount}/4 OK)`;
+      const humanCount = gameState.seats.filter(s => s && !s.isBot).length;
+      const readyCount = gameState.seats.filter(s => s && !s.isBot && s.ready).length;
+      const emptyCount = gameState.seats.filter(s => !s).length;
+      const botBtn = document.getElementById("botStartBtn");
+      botBtn.hidden = (emptyCount === 0 && !hostInBotMode) || (humanCount === 0 && !hostInBotMode);
+      botBtn.textContent = emptyCount ? `🤖 ස්වයංක්‍රීය ක්‍රීඩකයන් ${emptyCount}ක් එක්කරන්න` : "🤖 ස්වයංක්‍රීය ක්‍රීඩකයන් සමඟ ක්‍රීඩා කරන්න";
+      botBtn.disabled = Boolean(gameState.botStartProposal || gameState.leaveProposal) || (hostInBotMode && !isHost);
+      document.getElementById("consensusText").textContent = `${gameState.statusText} · සැබෑ ක්‍රීඩකයන් ${humanCount}/4ක්`;
     }
 
     document.getElementById("okReadyBtn").addEventListener("click", () => {
-      sendAction({ type: "TOGGLE_OK" });
+      sendAction({ type: "REQUEST_HUMAN_START" });
+    });
+    document.getElementById("botStartBtn").addEventListener("click", () => {
+      if (hostInBotMode && isHost) sendAction({ type: "HOST_FILL_BOTS_START" });
+      else sendAction({ type: "REQUEST_BOT_START" });
     });
 
     let draggingSeat = null;
@@ -2893,7 +3400,7 @@
 
       const trumpHud = document.getElementById("trumpHud");
       if (gameState.trumpSuit) {
-        const suitNames = { SPADES: "පික්", HEARTS: "හර්ට්", CLUBS: "ක්ලබ්", DIAMONDS: "ඩයමන්ඩ්" };
+        const suitNames = { SPADES: "ඉස්කෝප්ප", HEARTS: "හදවත්", CLUBS: "මල්", DIAMONDS: "දියමන්ති" };
         trumpHud.textContent = `තුරුම්පුව ${SUIT_SYMBOL[gameState.trumpSuit]} · ${suitNames[gameState.trumpSuit]}`;
         if (prevTrumpSuit !== gameState.trumpSuit) {
           trumpHud.classList.remove("reveal-pop");
@@ -2918,9 +3425,9 @@
         "visible",
         gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2"
       );
-      const isMyDeal = (gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2") && mySeat === gameState.dealerIndex;
+      const isMyDeal = !hostInBotMode && (gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2") && mySeat === gameState.dealerIndex;
       document.getElementById("dealCardsBtn").style.display = isMyDeal ? "block" : "none";
-      const isMyTrump = gameState.phase === "SELECT_TRUMP" && mySeat === gameState.trumpCallerIndex;
+      const isMyTrump = !hostInBotMode && gameState.phase === "SELECT_TRUMP" && mySeat === gameState.trumpCallerIndex;
       document.getElementById("trumpPicker").classList.toggle("active", isMyTrump);
 
       renderTrickArea();
@@ -2947,19 +3454,19 @@
       };
       document.getElementById("kapothiTag").style.display = summary.isKapothi ? "inline-block" : "none";
       document.getElementById("modalTitle").textContent = summary.matchWinner
-        ? `කණ්ඩායම ${summary.matchWinner} තරගය ජයග්‍රහණය කළා!`
+        ? `${teamName(summary.matchWinner)} කණ්ඩායම තරගය ජයග්‍රහණය කළා!`
         : "වටය අවසන්";
       document.getElementById("tricksAEnd").textContent = summary.aTricks ?? 0;
       document.getElementById("tricksBEnd").textContent = summary.bTricks ?? 0;
       document.getElementById("tokensAwarded").textContent = summary.tokensAwarded ? `+${summary.tokensAwarded}` : "0";
-      document.getElementById("finalTokenTotals").textContent = `A ${summary.tokensA ?? gameState.tokens.A} · B ${summary.tokensB ?? gameState.tokens.B}`;
+      document.getElementById("finalTokenTotals").textContent = `අ ${summary.tokensA ?? gameState.tokens.A} · ආ ${summary.tokensB ?? gameState.tokens.B}`;
       document.getElementById("roundResultText").textContent = summary.resultText || "—";
       const winnerTeam = summary.matchWinner || summary.winnerTeam || null;
       const winnerNames = winnerTeam
         ? gameState.seats.filter((slot, index) => slot && teamOfSeat(index) === winnerTeam).map(slot => slot.name).join(" සහ ")
         : "මෙම වටය කට්ටු 4–4 ලෙස සමයි";
       const winnerNamesEl = document.getElementById("winnerTeamNames");
-      winnerNamesEl.textContent = winnerTeam ? `ජයග්‍රාහී කණ්ඩායම ${winnerTeam} · ${winnerNames}` : winnerNames;
+      winnerNamesEl.textContent = winnerTeam ? `${teamName(winnerTeam)} කණ්ඩායම ජයග්‍රහණය කළා · ${winnerNames}` : winnerNames;
       winnerNamesEl.className = `winner-team-names ${winnerTeam === "A" ? "winner-a" : winnerTeam === "B" ? "winner-b" : "winner-draw"}`;
       const endedAt = Number(summary.endedAt) || Number(gameState.lastTrickResult?.at) || Date.now();
       document.getElementById("resultTime").textContent = `අවසන් වූ වේලාව · ${new Date(endedAt).toLocaleString("si-LK", { dateStyle: "medium", timeStyle: "short" })}`;
@@ -2980,12 +3487,24 @@
       }
     }
 
+    function playerInitials(name) {
+      const value = String(name || "").trim();
+      if (!value) return "ක්";
+      try {
+        if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+          const segmenter = new Intl.Segmenter("si", { granularity: "grapheme" });
+          return Array.from(segmenter.segment(value)).slice(0, 2).map(part => part.segment).join("");
+        }
+      } catch (_) {}
+      return Array.from(value).slice(0, 2).join("");
+    }
+
     function renderOpponentSeat(container, seatIdx) {
       const slot = gameState.seats[seatIdx];
       if (!slot) { container.innerHTML = ""; return; }
       const team = teamOfSeat(seatIdx);
       const isTurn = gameState.currentTurn === seatIdx;
-      const roleBadge = gameState.dealerIndex === seatIdx ? "D" : (gameState.trumpCallerIndex === seatIdx ? "T" : "");
+      const roleBadge = gameState.dealerIndex === seatIdx ? "බෙ" : (gameState.trumpCallerIndex === seatIdx ? "තු" : "");
       let backsHtml = "";
       for (let i = 0; i < Math.min(slot.handCount || 0, 8); i++) backsHtml += `<span class="mini-back"></span>`;
 
@@ -2993,8 +3512,8 @@
       container.innerHTML = `
         <div class="g-avatar">
           ${roleBadge ? `<span class="role-tag">${roleBadge}</span>` : ""}
-          ${escapeHtml(slot.name.slice(0, 2).toUpperCase())}
-          ${slot.isBot ? `<span class="bot-tag">BOT</span>` : ""}
+          ${slot.isBot ? "🤖" : escapeHtml(playerInitials(slot.name))}
+          ${slot.isBot ? `<span class="bot-tag">ස්වයං</span>` : ""}
         </div>
         <div class="g-name">${escapeHtml(slot.name)}</div>
         <div class="g-back-cards">${backsHtml}</div>
@@ -3006,10 +3525,10 @@
       if (!slot) return;
       const team = teamOfSeat(seatIdx);
       const isTurn = gameState.currentTurn === seatIdx;
-      const role = gameState.dealerIndex === seatIdx ? "කාඩ් බෙදන්නා" : (gameState.trumpCallerIndex === seatIdx ? "තුරුම්පු තෝරන්නා" : `කණ්ඩායම ${team}`);
+      const role = gameState.dealerIndex === seatIdx ? "කාඩ් බෙදන්නා" : (gameState.trumpCallerIndex === seatIdx ? "තුරුම්පු තෝරන්නා" : `${teamName(team)} කණ්ඩායම`);
       container.className = `g-seat g-bottom-meta team-${team === "A" ? "a" : "b"} ${isTurn ? "active-turn" : ""}`;
       container.innerHTML = `
-        <div class="g-avatar" style="width:38px;height:38px;font-size:12px;">YOU</div>
+        <div class="g-avatar" style="width:38px;height:38px;font-size:12px;">${hostInBotMode ? "ස්ව" : "ඔබ"}${hostInBotMode ? `<span class="bot-tag">ස්වයං</span>` : ""}</div>
         <div class="g-name">${escapeHtml(slot.name)} · ${role}</div>
       `;
     }
@@ -3042,7 +3561,7 @@
         });
         const winLabel = document.createElement("div");
         winLabel.className = "collection-label";
-        winLabel.textContent = `${result.winnerName} · ${result.winnerTeam} කණ්ඩායම කට්ටුව ජයගත්තා`;
+        winLabel.textContent = `${result.winnerName} · ${teamName(result.winnerTeam)} කණ්ඩායම කට්ටුව ජයගත්තා`;
         layer.appendChild(winLabel);
         setTimeout(() => {
           if (lastCollectionAnimationId === result.id) layer.innerHTML = "";
@@ -3065,6 +3584,7 @@
 
     function renderHandCards() {
       const fan = document.getElementById("handFan");
+      if (hostInBotMode) { fan.innerHTML = ""; return; }
       const currentIds = myHand.map(c => c.id).join(",");
       const shouldAnimate = currentIds !== lastHandIds && myHand.length > 0 &&
         (prevPhase === "WAIT_DEAL_1" || prevPhase === "SELECT_TRUMP" || prevPhase === "WAIT_DEAL_2");
@@ -3077,7 +3597,7 @@
         const el = createCardElement(card);
         if (shouldAnimate) {
           el.classList.add("deal-enter");
-          el.style.animationDelay = `${idx * 80}ms`;
+          el.style.animationDelay = `${idx * 34}ms`;
         }
         if (isMyTurn && validIds.has(card.id)) {
           el.classList.add("playable");
@@ -3145,6 +3665,21 @@
     });
 
     document.getElementById("leaveRoomBtn").addEventListener("click", leaveRoom);
+    document.getElementById("leaveAllBtn").addEventListener("click", () => { closeLeaveChoice(); sendAction({ type: "REQUEST_LEAVE_ALL" }); });
+    document.getElementById("leaveOnlyMeBtn").addEventListener("click", leaveOnlyMe);
+    document.getElementById("leaveChoiceCancelBtn").addEventListener("click", closeLeaveChoice);
+    document.getElementById("voteYesBtn").addEventListener("click", () => {
+      const type = document.getElementById("voteYesBtn").dataset.voteType;
+      sendAction({ type: type === "LEAVE_ALL" ? "VOTE_LEAVE_ALL" : "VOTE_BOT_START", accept: true });
+    });
+    document.getElementById("voteNoBtn").addEventListener("click", () => {
+      const type = document.getElementById("voteNoBtn").dataset.voteType;
+      sendAction({ type: type === "LEAVE_ALL" ? "VOTE_LEAVE_ALL" : "VOTE_BOT_START", accept: false });
+    });
+    document.getElementById("joinCodeInput").addEventListener("input", event => {
+      const cleaned = event.target.value.replace(/\D/g, "").slice(0, 5);
+      if (event.target.value !== cleaned) event.target.value = cleaned;
+    });
 
     document.getElementById("historyToggle").addEventListener("click", () => {
       const panel = document.getElementById("historyPanel");
@@ -3191,19 +3726,22 @@
       let hostSnapshot = null;
       try { hostSnapshot = JSON.parse(sessionStorage.getItem("omi_host_session") || "null"); } catch (_) {}
 
-      if (hostSnapshot && hostSnapshot.version === 5) {
-        setLobbyStatus("නව සංස්කරණයේ සැබෑ ඕමි ලකුණු ක්‍රමයට ගැළපීමට නව කාමරයක් ආරම්භ කරන්න. පැරණි වටයේ ලකුණු වෙනස් ක්‍රමයකින් ගණනය කර තිබුණා.");
+      if (hostSnapshot && [5, 6].includes(hostSnapshot.version)) {
+        setLobbyStatus("මෙම යාවත්කාලීනයේ කාමර කේතය ඉලක්කම් පහකට සරල කර ඇත. පෙර කාමරය වෙනුවට නව කාමරයක් සාදන්න.");
       }
 
-      if (hostSnapshot && hostSnapshot.version === 6 && hostSnapshot.myId === myId && /^\d{5}$/.test(hostSnapshot.roomCode || "") && Array.isArray(hostSnapshot.gameState?.seats) && /^[a-f0-9]{64}$/i.test(hostSnapshot.roomSecretHex || "")) {
+      if (hostSnapshot && hostSnapshot.version === 7 && hostSnapshot.myId === myId && /^\d{5}$/.test(hostSnapshot.roomCode || "") && Array.isArray(hostSnapshot.gameState?.seats) && /^[a-f0-9]{64}$/i.test(hostSnapshot.roomSecretHex || "")) {
         try {
           roomCode = hostSnapshot.roomCode;
           roomSecretHex = hostSnapshot.roomSecretHex;
-          roomInviteToken = hostSnapshot.inviteToken || `${roomCode}-${roomSecretHex}`;
+          roomInviteToken = roomCode;
           myName = hostSnapshot.myName || "සත්කාරක";
           isHost = true;
+          hostInBotMode = Boolean(hostSnapshot.hostInBotMode);
           gameState = hostSnapshot.gameState;
           if (!Array.isArray(gameState.history)) gameState.history = [];
+          if (!("botStartProposal" in gameState)) gameState.botStartProposal = null;
+          if (!("leaveProposal" in gameState)) gameState.leaveProposal = null;
           if (!gameState.tricks) gameState.tricks = { A: 0, B: 0 };
           if (!("lastTrickResult" in gameState)) gameState.lastTrickResult = null;
           hostDecks = new Map(Array.isArray(hostSnapshot.hostDecks) ? hostSnapshot.hostDecks : []);
@@ -3236,15 +3774,14 @@
 
       let guestSnapshot = null;
       try { guestSnapshot = JSON.parse(sessionStorage.getItem("omi_guest_session") || "null"); } catch (_) {}
-      if (guestSnapshot && guestSnapshot.version === 5) {
-        setLobbyStatus("නව ක්‍රීඩා නීති සඳහා සම්පූර්ණ නව ආරක්ෂිත ආරාධනා කේතය භාවිත කරන්න.");
+      if (guestSnapshot && [5, 6].includes(guestSnapshot.version)) {
+        setLobbyStatus("මෙම යාවත්කාලීනයේ කාමර කේතය ඉලක්කම් පහකට සරල කර ඇත. නව කේතයකින් නැවත එක්වන්න.");
       }
-      if (guestSnapshot && guestSnapshot.version === 6 && /^\d{5}$/.test(guestSnapshot.roomCode || "") && parseInviteToken(guestSnapshot.inviteToken)) {
+      if (guestSnapshot && guestSnapshot.version === 7 && /^\d{5}$/.test(guestSnapshot.roomCode || "")) {
         try {
-          const invite = parseInviteToken(guestSnapshot.inviteToken);
-          roomCode = invite.code;
-          roomSecretHex = invite.secret;
-          roomInviteToken = guestSnapshot.inviteToken;
+          roomCode = guestSnapshot.roomCode;
+          roomSecretHex = await deriveRoomSecretHex(roomCode);
+          roomInviteToken = roomCode;
           guestResumeToken = guestSnapshot.guestResumeToken || "";
           myName = guestSnapshot.myName || "ක්‍රීඩකයා";
           isHost = false;
@@ -3252,6 +3789,8 @@
           if (guestSnapshot.lastState?.seats?.length === 4) {
             gameState = guestSnapshot.lastState;
             if (!gameState.tricks) gameState.tricks = { A: 0, B: 0 };
+            if (!("botStartProposal" in gameState)) gameState.botStartProposal = null;
+            if (!("leaveProposal" in gameState)) gameState.leaveProposal = null;
             if (!("lastTrickResult" in gameState)) gameState.lastTrickResult = null;
             myHand = Array.isArray(guestSnapshot.lastHand) ? sortHand(guestSnapshot.lastHand) : [];
             mySeat = Number.isInteger(guestSnapshot.mySeat) ? guestSnapshot.mySeat : 0;
@@ -3267,7 +3806,7 @@
           });
         } catch (err) {
           console.warn("Saved guest session could not be restored:", err);
-          setLobbyStatus("පෙර ක්‍රීඩාව නැවත ලබාගත නොහැක. සම්පූර්ණ ආරාධනා කේතය නැවත ඇතුළත් කරන්න.");
+          setLobbyStatus("පෙර ක්‍රීඩාව නැවත ලබාගත නොහැක. ඉලක්කම් පහේ කාමර කේතය නැවත ඇතුළත් කරන්න.");
         }
       }
     }
