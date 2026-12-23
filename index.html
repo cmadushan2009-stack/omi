@@ -1694,6 +1694,684 @@
       .collection-layer .trick-slot.collecting { transition-duration: .01ms !important; }
     }
 
+
+    /* ================= FINAL SCREEN-FIT, TRUMP REVEAL & DEAL MOTION ================= */
+    /* Keep the two utility buttons in a clean, fixed top row. */
+    .language-toggle {
+      top: max(7px, env(safe-area-inset-top)) !important;
+      right: 88px !important;
+      min-width: 72px;
+      min-height: 36px;
+      padding: 7px 10px;
+      white-space: nowrap;
+    }
+    body[data-screen="gameScreen"] .language-toggle {
+      top: max(7px, env(safe-area-inset-top)) !important;
+      right: 88px !important;
+    }
+    body[data-screen="seatingScreen"] .language-toggle {
+      top: max(54px, calc(env(safe-area-inset-top) + 50px)) !important;
+      right: 9px !important;
+    }
+    .leave-room-btn {
+      top: max(7px, env(safe-area-inset-top)) !important;
+      right: 7px !important;
+      min-width: 74px;
+      min-height: 36px;
+      padding: 0 9px;
+      white-space: nowrap;
+    }
+
+    body[data-screen="gameScreen"] #gameScreen .hud-top {
+      position: fixed;
+      top: max(50px, calc(env(safe-area-inset-top) + 44px));
+      left: 7px;
+      right: 7px;
+      width: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "score score" "trump turn";
+      grid-template-rows: auto auto;
+      align-items: center;
+      justify-content: stretch;
+      gap: 5px;
+      z-index: 35;
+    }
+    body[data-screen="gameScreen"] #gameScreen .score-hud {
+      grid-area: score;
+      width: 100%;
+      min-width: 0;
+      min-height: 34px;
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: clamp(2px, 1vw, 7px);
+      padding: 6px 7px;
+      overflow: hidden;
+    }
+    body[data-screen="gameScreen"] #gameScreen .score-side { gap: 3px; white-space: nowrap; }
+    body[data-screen="gameScreen"] #gameScreen .score-val { font-size: clamp(12px, 3.4vw, 16px); }
+    body[data-screen="gameScreen"] #gameScreen .round-tricks { font-size: clamp(9px, 2.7vw, 11px); white-space: nowrap; }
+    body[data-screen="gameScreen"] #gameScreen .trump-pill {
+      grid-area: trump;
+      justify-self: start;
+      max-width: calc(100vw - 102px);
+      min-width: 0;
+      padding: 6px 9px;
+      font-size: 10px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body[data-screen="gameScreen"] #gameScreen .turn-hud {
+      grid-area: turn;
+      justify-self: end;
+      min-height: 29px;
+      padding: 5px 8px;
+      white-space: nowrap;
+    }
+    body[data-screen="gameScreen"] #gameScreen .connection-status {
+      top: max(99px, calc(env(safe-area-inset-top) + 92px));
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 18px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body[data-screen="gameScreen"] #gameScreen .toast {
+      top: max(126px, calc(env(safe-area-inset-top) + 119px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100vw - 20px);
+      max-width: 440px;
+      text-align: center;
+    }
+    body[data-screen="gameScreen"] #gameScreen .rules-game {
+      top: max(160px, calc(env(safe-area-inset-top) + 153px));
+      left: 7px;
+      z-index: 32;
+      min-height: 32px;
+      white-space: nowrap;
+    }
+    body[data-screen="gameScreen"] #gameScreen .history-toggle {
+      top: max(160px, calc(env(safe-area-inset-top) + 153px));
+      right: 7px;
+      z-index: 32;
+      min-height: 32px;
+      white-space: nowrap;
+    }
+    body[data-screen="gameScreen"] #gameScreen .g-top { top: clamp(190px, 24svh, 218px); }
+    body[data-screen="gameScreen"] #gameScreen .center-stage { top: 53%; }
+
+    /* A public, central trump reveal; the normal trump HUD remains in place. */
+    .trump-reveal-overlay {
+      position: absolute;
+      inset: -45px -34px;
+      z-index: 55;
+      display: grid;
+      place-items: center;
+      pointer-events: none;
+      perspective: 900px;
+    }
+    .trump-reveal-overlay[hidden] { display: none !important; }
+    .trump-reveal-card {
+      position: relative;
+      width: clamp(104px, 29vw, 142px);
+      height: clamp(146px, 39vw, 192px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      overflow: hidden;
+      border: 2px solid rgba(255,232,180,.9);
+      border-radius: 18px;
+      background: linear-gradient(145deg, #fffef8, #e8e0cf);
+      color: #18261e;
+      box-shadow: 0 24px 65px rgba(0,0,0,.56), 0 0 0 7px rgba(247,214,111,.13), 0 0 42px rgba(255,221,128,.35);
+      transform: translateY(20px) rotateY(78deg) scale(.72);
+      opacity: 0;
+      backface-visibility: hidden;
+    }
+    .trump-reveal-overlay.active .trump-reveal-card {
+      animation: trumpCardReveal .62s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    .trump-reveal-kicker {
+      z-index: 1;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      color: #8c6a20;
+      text-transform: uppercase;
+    }
+    .trump-reveal-symbol {
+      z-index: 1;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(66px, 19vw, 92px);
+      line-height: .98;
+      text-shadow: 0 4px 8px rgba(0,0,0,.08);
+    }
+    .trump-reveal-name {
+      z-index: 1;
+      font-size: 12px;
+      font-weight: 850;
+      letter-spacing: .035em;
+      color: #594a30;
+    }
+    .trump-reveal-card.red .trump-reveal-symbol { color: #c62838; }
+    .trump-reveal-card.black .trump-reveal-symbol { color: #17251f; }
+    .trump-reveal-glow {
+      position: absolute;
+      inset: auto -20% -45% -20%;
+      height: 70%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(245,198,79,.34), transparent 70%);
+    }
+    @keyframes trumpCardReveal {
+      0% { opacity: 0; transform: translateY(22px) rotateY(78deg) scale(.72); }
+      65% { opacity: 1; transform: translateY(-5px) rotateY(-7deg) scale(1.06); }
+      100% { opacity: 1; transform: translateY(0) rotateY(0) scale(1); }
+    }
+
+    /* Smoother dealing: a flowing fan locally and visible card-back motion for opponents. */
+    .hand-fan .card.deal-enter {
+      animation: dealPop .62s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes dealPop {
+      0% { opacity: 0; transform: translate3d(0,-125px,0) rotate(-13deg) scale(.68); filter: brightness(1.35); }
+      72% { opacity: 1; transform: translate3d(0,5px,0) rotate(2deg) scale(1.035); }
+      100% { opacity: 1; transform: translate3d(0,0,0) rotate(0) scale(1); filter: none; }
+    }
+    .mini-back.deal-back-enter {
+      animation: miniBackDeal .56s cubic-bezier(.16,1,.3,1) both;
+      transform-origin: center bottom;
+    }
+    @keyframes miniBackDeal {
+      0% { opacity: 0; transform: translateY(-27px) rotate(-18deg) scale(.5); }
+      75% { opacity: 1; transform: translateY(3px) rotate(3deg) scale(1.08); }
+      100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+    }
+    .flying-card {
+      width: 42px;
+      height: 60px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #3d68bd, #111c43 72%);
+      border: 1.5px solid rgba(255,255,255,.82);
+      box-shadow: 0 13px 25px rgba(0,0,0,.4), inset 0 1px rgba(255,255,255,.18);
+      transition: left .58s cubic-bezier(.18,.82,.2,1), top .58s cubic-bezier(.18,.82,.2,1), transform .58s cubic-bezier(.18,.82,.2,1), opacity .16s ease;
+    }
+    .flying-card::before {
+      content: "♠ ♥";
+      position: absolute;
+      inset: 5px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 4px;
+      color: rgba(255,255,255,.74);
+      font: 700 12px/1 Georgia, serif;
+      letter-spacing: 2px;
+    }
+
+    .btn, .btn-ok, .btn-bot-start, .deal-btn, .suit-btn, .leave-room-btn, .rules-toggle, .history-toggle {
+      max-width: calc(100vw - 18px);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.2;
+    }
+    .suit-btn { flex: 0 0 44px; width: 44px; height: 44px; }
+    .trump-btns { justify-content: center; gap: 7px; }
+
+    @media (min-width: 720px) {
+      body[data-screen="gameScreen"] #gameScreen .hud-top {
+        top: max(7px, env(safe-area-inset-top));
+        left: 8px;
+        right: 180px;
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto auto;
+        grid-template-areas: "score trump turn";
+        grid-template-rows: auto;
+        gap: 7px;
+      }
+      body[data-screen="gameScreen"] #gameScreen .score-hud { min-height: 40px; }
+      body[data-screen="gameScreen"] #gameScreen .trump-pill { max-width: 230px; }
+      body[data-screen="gameScreen"] #gameScreen .connection-status { top: 54px; }
+      body[data-screen="gameScreen"] #gameScreen .toast { top: 82px; }
+      body[data-screen="gameScreen"] #gameScreen .rules-game,
+      body[data-screen="gameScreen"] #gameScreen .history-toggle { top: 126px; }
+      body[data-screen="gameScreen"] #gameScreen .g-top { top: clamp(150px, 19svh, 190px); }
+    }
+    @media (max-width: 360px) {
+      body[data-screen="gameScreen"] #gameScreen .score-hud { gap: 2px; padding: 5px 3px; }
+      body[data-screen="gameScreen"] #gameScreen .score-divider { margin: 0 1px; }
+      body[data-screen="gameScreen"] #gameScreen .round-tricks { font-size: 9px; }
+      .language-toggle { min-width: 66px; right: 82px !important; padding: 6px 8px; font-size: 10px; }
+      .leave-room-btn { min-width: 68px; font-size: 9px; }
+      .trump-reveal-overlay { inset: -30px -20px; }
+    }
+    @media (orientation: landscape) and (max-height: 560px) {
+      body[data-screen="gameScreen"] #gameScreen .hud-top {
+        top: max(43px, calc(env(safe-area-inset-top) + 38px));
+        left: 7px;
+        right: 7px;
+      }
+      body[data-screen="gameScreen"] #gameScreen .connection-status { top: 91px; }
+      body[data-screen="gameScreen"] #gameScreen .toast { top: 114px; }
+      body[data-screen="gameScreen"] #gameScreen .rules-game,
+      body[data-screen="gameScreen"] #gameScreen .history-toggle { top: 147px; }
+      body[data-screen="gameScreen"] #gameScreen .g-top { top: 116px; }
+      body[data-screen="gameScreen"] #gameScreen .center-stage { top: 50%; }
+      .language-toggle, .leave-room-btn { top: 4px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .trump-reveal-overlay.active .trump-reveal-card,
+      .hand-fan .card.deal-enter,
+      .mini-back.deal-back-enter { animation-duration: .01ms !important; }
+      .flying-card { transition-duration: .01ms !important; }
+    }
+
+  
+
+    /* ================= TRUE RESPONSIVE SEATING + FIXED CONTROLS =================
+       Rebuild the seating screen's top controls as a reserved, non-overlapping row.
+       Keep the table fluid so the four seats and the centre controls fit together. */
+    #seatingScreen {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
+    }
+
+    #seatingScreen .top-bar {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: 230px;
+      width: auto;
+      min-width: 0;
+      display: flex;
+      flex-flow: row nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 35;
+    }
+
+    #seatingScreen .room-pill {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap;
+      gap: 7px;
+      padding: 7px 10px;
+    }
+
+    #seatingScreen .room-code-badge { font-size: clamp(11px, 1.1vw, 14px); }
+    #seatingScreen .copy-mini { flex: 0 0 auto; white-space: nowrap; }
+
+    #seatingScreen .team-legend {
+      flex: 0 1 auto;
+      min-width: 0;
+      white-space: nowrap;
+      gap: clamp(6px, 1vw, 11px);
+      padding: 7px 10px;
+      font-size: clamp(9px, .9vw, 12px);
+    }
+
+    /* The three utility controls occupy their own fixed positions. */
+    #seatingScreen .rules-seat {
+      position: fixed !important;
+      top: max(8px, env(safe-area-inset-top)) !important;
+      right: 164px !important;
+      left: auto !important;
+      z-index: 92;
+      min-height: 36px;
+      padding: 0 12px;
+      white-space: nowrap;
+    }
+
+    body[data-screen="seatingScreen"] .language-toggle {
+      position: fixed !important;
+      top: max(8px, env(safe-area-inset-top)) !important;
+      right: 86px !important;
+      left: auto !important;
+      z-index: 93;
+      min-width: 72px;
+      min-height: 36px;
+      padding: 7px 10px;
+      white-space: nowrap;
+    }
+
+    /* Critical: a later decorative rule had accidentally changed this from fixed
+       to relative, pushing the Leave button into the page's left edge. */
+    .leave-room-btn {
+      position: fixed !important;
+      top: max(8px, env(safe-area-inset-top)) !important;
+      right: max(8px, env(safe-area-inset-right)) !important;
+      bottom: auto !important;
+      left: auto !important;
+      z-index: 94;
+      min-width: 74px;
+      min-height: 36px;
+      width: auto;
+      max-width: calc(100vw - 18px);
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    #seatingScreen .seating-table {
+      width: 100%;
+      max-width: 820px;
+      min-width: 0;
+      height: min(68svh, 610px);
+      min-height: min(430px, 58svh);
+      margin: 54px auto 22px;
+      padding: 10px;
+      gap: clamp(4px, 1.2vw, 12px);
+      grid-template-columns: minmax(0, 1fr) minmax(132px, 190px) minmax(0, 1fr);
+      grid-template-rows: minmax(88px, 1fr) minmax(136px, 1fr) minmax(88px, 1fr);
+      align-items: center;
+      justify-items: center;
+      overflow: visible;
+    }
+
+    #seatingScreen .team-lines {
+      inset: 42px 34px;
+      width: calc(100% - 68px);
+      height: calc(100% - 84px);
+    }
+
+    #seatingScreen .seat-slot {
+      width: min(100%, 152px);
+      min-width: 0;
+      min-height: 80px;
+      padding: 9px 7px;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    #seatingScreen .seat-name {
+      width: 100%;
+      max-width: 100%;
+      font-size: clamp(10px, 1.05vw, 13px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #seatingScreen .seat-sub,
+    #seatingScreen .ready-badge {
+      max-width: 100%;
+      font-size: clamp(8px, .85vw, 11px);
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    #seatingScreen .center-consensus {
+      width: 100%;
+      max-width: 220px;
+      min-width: 0;
+      padding: 7px;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    #seatingScreen .seat-action-row {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+    }
+
+    #seatingScreen .seat-action-row .btn-ok,
+    #seatingScreen .seat-action-row .btn-bot-start {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      height: auto;
+      padding: 9px 8px;
+      border-radius: 15px;
+      font-size: clamp(10px, 1.1vw, 14px);
+      line-height: 1.25;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    #seatingScreen .consensus-hint {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      padding: 9px 8px;
+      border-radius: 14px;
+      font-size: clamp(9px, .95vw, 12px);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+
+    /* Medium-width screens: use the full board, but keep the utility row clear. */
+    @media (min-width: 720px) {
+      #seatingScreen .top-bar { right: 230px; }
+      #seatingScreen .team-legend { display: flex; }
+      #seatingScreen .seating-table { max-width: 760px; }
+    }
+
+    /* Phones and narrow windows: put only the room chip in the left reserved slot. */
+    @media (max-width: 719px) {
+      #seatingScreen .top-bar {
+        left: 8px;
+        right: 230px;
+        gap: 0;
+      }
+      #seatingScreen .team-legend { display: none !important; }
+      #seatingScreen .room-pill {
+        max-width: 100%;
+        gap: 5px;
+        padding: 6px 7px;
+      }
+      #seatingScreen .room-code-badge { font-size: 11px; letter-spacing: 1px; }
+      #seatingScreen .copy-mini { padding: 3px 6px; font-size: 9px; }
+      #seatingScreen .seating-table {
+        width: 100%;
+        height: min(68svh, 590px);
+        min-height: min(410px, 58svh);
+        margin-top: 54px;
+        padding: 7px;
+        gap: 4px;
+        grid-template-columns: minmax(0, 1fr) minmax(124px, 132px) minmax(0, 1fr);
+        grid-template-rows: minmax(80px, 1fr) minmax(132px, 1fr) minmax(80px, 1fr);
+        border-radius: 30px;
+      }
+      #seatingScreen .seat-slot {
+        width: 100%;
+        min-height: 74px;
+        padding: 7px 4px;
+        border-radius: 14px;
+      }
+      #seatingScreen .seat-name { font-size: 10px; }
+      #seatingScreen .seat-sub,
+      #seatingScreen .ready-badge { font-size: 8px; }
+      #seatingScreen .center-consensus {
+        max-width: 100%;
+        padding: 4px;
+        gap: 6px;
+      }
+      #seatingScreen .seat-action-row { gap: 5px; }
+      #seatingScreen .seat-action-row .btn-ok,
+      #seatingScreen .seat-action-row .btn-bot-start {
+        min-height: 42px;
+        padding: 7px 5px;
+        font-size: 10px;
+      }
+      #seatingScreen .consensus-hint {
+        padding: 7px 5px;
+        font-size: 9px;
+        line-height: 1.35;
+      }
+      #seatingScreen .team-lines { inset: 28px 20px; width: calc(100% - 40px); height: calc(100% - 56px); }
+    }
+
+    @media (max-width: 420px) {
+      #seatingScreen .room-pill > span:first-child { display: none; }
+      #seatingScreen .room-pill { min-height: 34px; }
+      #seatingScreen .rules-seat { min-width: 52px; padding: 0 8px; font-size: 10px; }
+      body[data-screen="seatingScreen"] .language-toggle { min-width: 68px; font-size: 10px; }
+      #seatingScreen .seating-table {
+        grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr);
+        padding: 6px;
+        gap: 3px;
+      }
+      #seatingScreen .center-consensus { padding: 3px; }
+      #seatingScreen .seat-slot { min-height: 70px; }
+    }
+
+    @media (max-width: 370px) {
+      #seatingScreen .seating-table {
+        grid-template-columns: minmax(0, 1fr) 124px minmax(0, 1fr);
+        padding: 5px;
+      }
+      #seatingScreen .seat-action-row .btn-ok,
+      #seatingScreen .seat-action-row .btn-bot-start {
+        min-height: 40px;
+        font-size: 9px;
+      }
+      #seatingScreen .consensus-hint { font-size: 8px; }
+      #seatingScreen .team-lines { inset: 24px 15px; width: calc(100% - 30px); height: calc(100% - 48px); }
+    }
+
+    /* Landscape phones and short laptop windows: preserve usable vertical space. */
+    @media (orientation: landscape) and (max-height: 560px) {
+      #seatingScreen { justify-content: flex-start; }
+      #seatingScreen .top-bar,
+      #seatingScreen .rules-seat,
+      body[data-screen="seatingScreen"] .language-toggle,
+      .leave-room-btn { top: 5px !important; }
+      #seatingScreen .seating-table {
+        height: min(68svh, 390px);
+        min-height: 260px;
+        margin-top: 54px;
+      }
+    }
+
+    /* Avoid any horizontal page drift at unusual browser zoom levels. */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    #seatingScreen .top-bar > *,
+    #seatingScreen .seat-slot,
+    #seatingScreen .center-consensus { box-sizing: border-box; }
+
+  
+
+    /* Final balance for large computer screens and the phone team legend. */
+    @media (min-width: 720px) {
+      #seatingScreen .seating-table { max-width: 980px; }
+      #seatingScreen .seat-slot { max-width: 176px; }
+      #seatingScreen .center-consensus { max-width: 232px; }
+    }
+    @media (max-width: 719px) {
+      #seatingScreen .top-bar .team-legend {
+        display: flex !important;
+        position: absolute;
+        top: 42px;
+        left: 0;
+        right: auto;
+        width: max-content;
+        max-width: min(280px, calc(100vw - 170px));
+        min-height: 30px;
+        padding: 5px 8px;
+        flex-wrap: wrap;
+        white-space: normal;
+        font-size: 9px;
+        line-height: 1.25;
+        gap: 5px 8px;
+        z-index: 34;
+      }
+    }
+
+  
+
+    /* Keep fixed utility buttons separated even when button text has a wider font. */
+    @media (min-width: 720px) {
+      #seatingScreen .rules-seat { right: 178px !important; }
+      body[data-screen="seatingScreen"] .language-toggle { right: 100px !important; }
+    }
+    @media (max-width: 719px) {
+      #seatingScreen .rules-seat { right: 164px !important; }
+      body[data-screen="seatingScreen"] .language-toggle { right: 86px !important; }
+      .leave-room-btn {
+        width: 74px;
+        min-width: 74px;
+        padding: 0 5px;
+        font-size: 10px;
+      }
+    }
+    body[data-screen="gameScreen"] .language-toggle { right: 100px !important; }
+    @media (max-width: 600px) {
+      body[data-screen="gameScreen"] .language-toggle { right: 101px !important; }
+    }
+
+  
+
+    /* ================= GAME SCREEN VERTICAL SPACING =================
+       Separate the score bar, connection badge, toast and utility buttons on
+       compact phones; give the top player a clean starting position. */
+    @media (min-width: 601px) {
+      body[data-screen="gameScreen"] #gameScreen .g-top {
+        top: clamp(176px, 22svh, 208px) !important;
+      }
+    }
+    @media (max-width: 600px) {
+      body[data-screen="gameScreen"] #gameScreen .connection-status {
+        top: 124px !important;
+        left: 8px;
+        right: 8px;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        transform: none;
+      }
+      body[data-screen="gameScreen"] #gameScreen .toast {
+        top: 153px !important;
+        left: 8px;
+        right: 8px;
+        width: calc(100vw - 16px);
+        max-width: 440px;
+        transform: none;
+      }
+      body[data-screen="gameScreen"] #gameScreen .rules-game,
+      body[data-screen="gameScreen"] #gameScreen .history-toggle {
+        top: 190px !important;
+      }
+      body[data-screen="gameScreen"] #gameScreen .g-top {
+        top: clamp(228px, 27svh, 246px) !important;
+      }
+      body[data-screen="gameScreen"] #gameScreen .felt-ring {
+        inset: 184px 6px max(108px, calc(env(safe-area-inset-bottom) + 96px)) !important;
+      }
+      body[data-screen="gameScreen"] #gameScreen .center-stage {
+        top: 55% !important;
+      }
+    }
+    @media (max-width: 390px) {
+      body[data-screen="gameScreen"] #gameScreen .g-top {
+        top: 226px !important;
+      }
+      body[data-screen="gameScreen"] #gameScreen .center-stage {
+        top: 54% !important;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 560px) {
+      body[data-screen="gameScreen"] #gameScreen .connection-status { top: 91px !important; }
+      body[data-screen="gameScreen"] #gameScreen .toast { top: 116px !important; }
+      body[data-screen="gameScreen"] #gameScreen .rules-game,
+      body[data-screen="gameScreen"] #gameScreen .history-toggle { top: 153px !important; }
+      body[data-screen="gameScreen"] #gameScreen .g-top { top: 190px !important; }
+      body[data-screen="gameScreen"] #gameScreen .felt-ring { inset: 188px 8px 82px !important; }
+    }
+
   </style>
 </head>
 <body data-screen="lobbyScreen">
@@ -1809,13 +2487,14 @@
       <div id="dealerDeck" class="dealer-deck"></div>
       <div id="trickArea"></div>
       <div id="collectionLayer" class="collection-layer" aria-hidden="true"></div>
+      <div id="trumpRevealOverlay" class="trump-reveal-overlay" hidden aria-hidden="true"></div>
     </div>
 
     <div class="action-banner">
       <button id="dealCardsBtn" class="deal-btn" style="display:none;">කාඩ් බෙදන්න</button>
 
       <div id="trumpPicker" class="trump-picker">
-        <div class="trump-picker-title">තුරුම්පුව තෝරන්න · තෝරාගත් විගස සියලු දෙනාට පෙනේ</div>
+        <div class="trump-picker-title">තුරුම්පුව තෝරන්න · සියලු දෙනාට තත්පර 4ක් පෙන්වයි</div>
         <div class="trump-btns">
           <button class="suit-btn black" data-suit="SPADES">♠</button>
           <button class="suit-btn red" data-suit="HEARTS">♥</button>
@@ -1941,7 +2620,10 @@
     // A completed trick remains visible for four seconds before collection.
     const TRICK_REVEAL_DELAY_MS = 4000;
     const TRICK_COLLECT_ANIMATION_MS = 1180;
+    const TRUMP_REVEAL_MS = 4000;
     const BOT_CARD_THINK_MS = 3000;
+    const BOT_TRUMP_THINK_MS = BOT_CARD_THINK_MS;
+    const BOT_DEAL_THINK_MS = 850;
 
     // Traditional Sri Lankan Omi scoring: count tricks, never add card face values.
     // Caller team: 5-7 tricks = 1 token; defenders: 5-7 = 2; all 8 = 3.
@@ -2349,6 +3031,7 @@
     let mySeat = 0;
     let myHand = [];
     let lastHandIds = "";
+    const lastOpponentHandCounts = new Map();
 
     // Host-only state
     let hostDecks = new Map();
@@ -2370,6 +3053,8 @@
       trumpCallerIndex: 3,
       trumpSuit: null,
       trumpRevealed: false,
+      trumpRevealUntil: 0,
+      trumpRevealId: "",
       trumpCallerTeam: "B",
       trickNum: 1,
       currentTurn: 3,
@@ -2487,6 +3172,7 @@
             ],
             tokens: { A: 0, B: 0 }, carryover: 0, dealerIndex: 0,
             trumpCallerIndex: 3, trumpSuit: null, trumpRevealed: false,
+            trumpRevealUntil: 0, trumpRevealId: "",
             trumpCallerTeam: "B", trickNum: 1, currentTurn: 3, trickCards: [],
             tricks: { A: 0, B: 0 }, lastTrickResult: null, trickResolveAt: null, nextTrickAt: null,
             lastRoundSummary: null, botStartProposal: null, leaveProposal: null, history: [],
@@ -2858,6 +3544,8 @@
           mySeat = Number.isInteger(pkt.seat) && pkt.seat >= 0 && pkt.seat < 4 ? pkt.seat : 0;
           myHand = sortHand(pkt.hand);
           gameState = pkt.state;
+          if (!Number.isFinite(Number(gameState.trumpRevealUntil))) gameState.trumpRevealUntil = 0;
+          if (typeof gameState.trumpRevealId !== "string") gameState.trumpRevealId = "";
           if (!("botStartProposal" in gameState)) gameState.botStartProposal = null;
           if (!("leaveProposal" in gameState)) gameState.leaveProposal = null;
           if (typeof pkt.playerResumeToken === "string" && /^[a-f0-9]{64}$/i.test(pkt.playerResumeToken)) guestResumeToken = pkt.playerResumeToken;
@@ -2940,6 +3628,10 @@
       hostLastSeen = new Map();
       myHand = [];
       lastHandIds = "";
+      lastOpponentHandCounts.clear();
+      if (trumpRevealTimer) clearTimeout(trumpRevealTimer);
+      trumpRevealTimer = null;
+      lastTrumpRevealKey = "";
       isHost = false;
       hostInBotMode = false;
       mySeat = 0;
@@ -2961,7 +3653,8 @@
       gameState = {
         phase: "SEATING", seats: [null, null, null, null], tokens: { A: 0, B: 0 },
         carryover: 0, dealerIndex: 0, trumpCallerIndex: 3, trumpSuit: null,
-        trumpRevealed: false, trumpCallerTeam: "B", trickNum: 1, currentTurn: 3,
+        trumpRevealed: false, trumpRevealUntil: 0, trumpRevealId: "",
+        trumpCallerTeam: "B", trickNum: 1, currentTurn: 3,
         trickCards: [], tricks: { A: 0, B: 0 }, lastTrickResult: null,
         lastRoundSummary: null, botStartProposal: null, leaveProposal: null, lastNotice: null, history: [], statusText: "නව කාමරයක් සෑදීමට හෝ ඉලක්කම් පහේ කේතය ඇතුළත් කිරීමට සූදානම්."
       };
@@ -3376,6 +4069,7 @@
         if (gameState.phase === "WAIT_DEAL_1" && seat === gameState.dealerIndex) {
           dealFirst4();
         } else if (gameState.phase === "WAIT_DEAL_2" && seat === gameState.dealerIndex) {
+          if (Date.now() < (Number(gameState.trumpRevealUntil) || 0)) return;
           dealNext4();
         }
         return;
@@ -3387,6 +4081,8 @@
 
         gameState.trumpSuit = action.suit;
         gameState.trumpRevealed = true;
+        gameState.trumpRevealUntil = Date.now() + TRUMP_REVEAL_MS;
+        gameState.trumpRevealId = `${Date.now()}-${seat}-${action.suit}`;
         gameState.trumpCallerTeam = teamOfSeat(seat);
         logGameEvent(`${gameState.seats[seat].name} තුරුම්පුව ${SUIT_SYMBOL[action.suit]} ලෙස තෝරාගත්තා.`);
         gameState.phase = "WAIT_DEAL_2";
@@ -3475,6 +4171,8 @@
       gameState.trumpCallerIndex = nextSeatCounterClockwise(dealerIdx);
       gameState.trumpSuit = null;
       gameState.trumpRevealed = false;
+      gameState.trumpRevealUntil = 0;
+      gameState.trumpRevealId = "";
       gameState.trumpCallerTeam = teamOfSeat(gameState.trumpCallerIndex);
       gameState.trickNum = 1;
       gameState.currentTurn = -1;
@@ -3646,9 +4344,11 @@
       if (gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2") {
         const dSlot = gameState.seats[gameState.dealerIndex];
         if (dSlot && dSlot.isBot) {
+          const revealWait = gameState.phase === "WAIT_DEAL_2"
+            ? Math.max(0, (Number(gameState.trumpRevealUntil) || 0) - Date.now()) : 0;
           botTimer = setTimeout(() => {
             handleActionFromSeat(gameState.dealerIndex, { type: "DEAL_CARDS" });
-          }, 370);
+          }, Math.max(BOT_DEAL_THINK_MS, revealWait));
         }
         return;
       }
@@ -3659,7 +4359,7 @@
           botTimer = setTimeout(() => {
             const hand = hostDecks.get(gameState.trumpCallerIndex) || [];
             handleActionFromSeat(gameState.trumpCallerIndex, { type: "SELECT_TRUMP", suit: pickBestBotTrump(hand) });
-          }, 410);
+          }, BOT_TRUMP_THINK_MS);
         }
         return;
       }
@@ -3970,6 +4670,8 @@
     let prevTrumpRevealed = false;
     let prevTrumpSuit = null;
     let lastCollectionAnimationId = "";
+    let trumpRevealTimer = null;
+    let lastTrumpRevealKey = "";
     let roundModalTimer = null;
     let lastModalSignature = "";
     let lastDisplayedTokens = { A: null, B: null };
@@ -4028,11 +4730,13 @@
         "visible",
         gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2"
       );
-      const isMyDeal = !hostInBotMode && (gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2") && mySeat === gameState.dealerIndex;
+      const trumpRevealActive = Boolean(gameState.trumpSuit && Number(gameState.trumpRevealUntil) > Date.now());
+      const isMyDeal = !hostInBotMode && (gameState.phase === "WAIT_DEAL_1" || gameState.phase === "WAIT_DEAL_2") && mySeat === gameState.dealerIndex && !(gameState.phase === "WAIT_DEAL_2" && trumpRevealActive);
       document.getElementById("dealCardsBtn").style.display = isMyDeal ? "block" : "none";
       const isMyTrump = !hostInBotMode && gameState.phase === "SELECT_TRUMP" && mySeat === gameState.trumpCallerIndex;
       document.getElementById("trumpPicker").classList.toggle("active", isMyTrump);
 
+      renderTrumpReveal();
       renderTrickArea();
       renderHandCards();
       renderRoundModal();
@@ -4109,7 +4813,14 @@
       const isTurn = gameState.currentTurn === seatIdx;
       const roleBadge = gameState.dealerIndex === seatIdx ? "බෙ" : (gameState.trumpCallerIndex === seatIdx ? "තු" : "");
       let backsHtml = "";
-      for (let i = 0; i < Math.min(slot.handCount || 0, 8); i++) backsHtml += `<span class="mini-back"></span>`;
+      const visibleHandCount = Math.min(Math.max(0, Number(slot.handCount) || 0), 8);
+      const previousHandCount = lastOpponentHandCounts.has(seatIdx) ? lastOpponentHandCounts.get(seatIdx) : 0;
+      const animateIncoming = visibleHandCount > previousHandCount;
+      for (let i = 0; i < visibleHandCount; i++) {
+        const stagger = animateIncoming ? ` style="animation-delay:${Math.min(i * 62, 434)}ms"` : "";
+        backsHtml += `<span class="mini-back${animateIncoming ? " deal-back-enter" : ""}"${stagger}></span>`;
+      }
+      lastOpponentHandCounts.set(seatIdx, visibleHandCount);
 
       container.className = `g-seat g-${container.id === "gSeatTop" ? "top" : container.id === "gSeatLeft" ? "left" : "right"} team-${team === "A" ? "a" : "b"} ${isTurn ? "active-turn" : ""}`;
       container.innerHTML = `
@@ -4134,6 +4845,52 @@
         <div class="g-avatar" style="width:38px;height:38px;font-size:12px;">${hostInBotMode ? "ස්ව" : "ඔබ"}${hostInBotMode ? `<span class="bot-tag">ස්වයං</span>` : ""}</div>
         <div class="g-name">${escapeHtml(slot.name)} · ${role}</div>
       `;
+    }
+
+    function renderTrumpReveal() {
+      const overlay = document.getElementById("trumpRevealOverlay");
+      if (!overlay) return;
+      const until = Number(gameState.trumpRevealUntil) || 0;
+      const revealId = String(gameState.trumpRevealId || until || "");
+      const remaining = until - Date.now();
+      const isActive = Boolean(gameState.trumpSuit && revealId && remaining > 0);
+
+      if (!isActive) {
+        overlay.hidden = true;
+        overlay.setAttribute("aria-hidden", "true");
+        overlay.classList.remove("active");
+        if (trumpRevealTimer) clearTimeout(trumpRevealTimer);
+        trumpRevealTimer = null;
+        lastTrumpRevealKey = "";
+        return;
+      }
+
+      overlay.setAttribute("aria-hidden", "false");
+      if (lastTrumpRevealKey !== revealId) {
+        lastTrumpRevealKey = revealId;
+        const symbol = SUIT_SYMBOL[gameState.trumpSuit] || "♠";
+        const red = RED_SUITS.has(gameState.trumpSuit);
+        const names = { SPADES: "ඉස්කෝප්ප", HEARTS: "හදවත්", CLUBS: "මල්", DIAMONDS: "දියමන්ති" };
+        overlay.innerHTML = `
+          <div class="trump-reveal-card ${red ? "red" : "black"}" role="status" aria-live="polite">
+            <span class="trump-reveal-kicker">තුරුම්පුව</span>
+            <span class="trump-reveal-symbol">${symbol}</span>
+            <span class="trump-reveal-name">${names[gameState.trumpSuit] || ""}</span>
+            <span class="trump-reveal-glow" aria-hidden="true"></span>
+          </div>`;
+        overlay.hidden = false;
+        overlay.classList.remove("active");
+        void overlay.offsetWidth;
+        overlay.classList.add("active");
+      } else {
+        overlay.hidden = false;
+      }
+
+      if (trumpRevealTimer) clearTimeout(trumpRevealTimer);
+      trumpRevealTimer = setTimeout(() => {
+        if (String(gameState.trumpRevealId || "") !== revealId) return;
+        renderGameTable();
+      }, Math.max(30, remaining + 30));
     }
 
     function renderTrickArea() {
@@ -4206,7 +4963,7 @@
         const el = createCardElement(card);
         if (shouldAnimate) {
           el.classList.add("deal-enter");
-          el.style.animationDelay = `${idx * 34}ms`;
+          el.style.animationDelay = `${Math.min(idx * 68, 476)}ms`;
         }
         if (isMyTurn && validIds.has(card.id)) {
           el.classList.add("playable");
@@ -4233,30 +4990,41 @@
     }
 
     function spawnDealFlightAnimation() {
-      const targets = [
-        { x: window.innerWidth * 0.5, y: window.innerHeight - 65 },
-        { x: 42, y: window.innerHeight * 0.43 },
-        { x: window.innerWidth * 0.5, y: 84 },
-        { x: window.innerWidth - 42, y: window.innerHeight * 0.43 }
-      ];
-      const startX = window.innerWidth * 0.5 - 27;
-      const startY = window.innerHeight * 0.46 - 38;
+      const stage = document.getElementById("centerStage");
+      const startRect = stage?.getBoundingClientRect();
+      const startX = startRect ? startRect.left + startRect.width / 2 : window.innerWidth / 2;
+      const startY = startRect ? startRect.top + startRect.height / 2 : window.innerHeight / 2;
+      const targetIds = ["gSeatBottomMeta", "gSeatLeft", "gSeatTop", "gSeatRight"];
+      const targets = targetIds.map((id, index) => {
+        const el = document.getElementById(id);
+        const r = el?.getBoundingClientRect();
+        if (r && r.width && r.height) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        return [
+          { x: window.innerWidth * .5, y: window.innerHeight - 70 },
+          { x: 42, y: window.innerHeight * .43 },
+          { x: window.innerWidth * .5, y: 82 },
+          { x: window.innerWidth - 42, y: window.innerHeight * .43 }
+        ][index];
+      });
 
       for (let i = 0; i < 16; i++) {
         setTimeout(() => {
           const flyer = document.createElement("div");
           flyer.className = "flying-card";
-          flyer.style.left = startX + "px";
-          flyer.style.top = startY + "px";
+          flyer.style.left = `${startX - 21}px`;
+          flyer.style.top = `${startY - 30}px`;
+          flyer.style.setProperty("--deal-tilt", `${(i % 2 ? -1 : 1) * (5 + (i % 4) * 2)}deg`);
           document.body.appendChild(flyer);
-          const t = targets[i % 4];
-          requestAnimationFrame(() => {
-            flyer.style.left = (t.x - 27) + "px";
-            flyer.style.top = (t.y - 38) + "px";
-            flyer.style.transform = `rotate(${(i % 2 === 0 ? 1 : -1) * 18}deg) scale(0.75)`;
-          });
-          setTimeout(() => flyer.remove(), 720);
-        }, i * 58);
+          const target = targets[i % 4];
+          const spread = Math.floor(i / 4);
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            flyer.classList.add("in-flight");
+            flyer.style.left = `${target.x - 21 + (spread - 1.5) * 3}px`;
+            flyer.style.top = `${target.y - 30 + (spread - 1.5) * 3}px`;
+            flyer.style.transform = `rotate(${(i % 2 ? -1 : 1) * (9 + spread * 2)}deg) scale(.76)`;
+          }));
+          setTimeout(() => flyer.remove(), 760);
+        }, i * 78);
       }
     }
 
@@ -4352,6 +5120,8 @@
           hostInBotMode = Boolean(hostSnapshot.hostInBotMode);
           hostEpoch = Math.max(1, Number(hostSnapshot.hostEpoch || hostSnapshot.gameState?.hostEpoch) || 1);
           gameState = hostSnapshot.gameState;
+          if (!Number.isFinite(Number(gameState.trumpRevealUntil))) gameState.trumpRevealUntil = 0;
+          if (typeof gameState.trumpRevealId !== "string") gameState.trumpRevealId = "";
           gameState.hostEpoch = hostEpoch;
           if (!Array.isArray(gameState.history)) gameState.history = [];
           if (!("botStartProposal" in gameState)) gameState.botStartProposal = null;
@@ -4477,6 +5247,9 @@
         "ඔබේ නම": "Your name", "උදා: කසුන්": "e.g. Kasun",
         "📖 ඕමි ක්‍රීඩා නීති බලන්න": "📖 View Omi rules",
         "කාමරයක් සාදන්න": "Create a room", "ඉලක්කම් 5ක කේතය": "5-digit code",
+        "තුරුම්පුව": "TRUMP SUIT",
+        "ඉස්කෝප්ප": "Spades", "හදවත්": "Hearts", "මල්": "Clubs", "දියමන්ති": "Diamonds",
+        "තුරුම්පුව තෝරන්න · සියලු දෙනාට තත්පර 4ක් පෙන්වයි": "Choose a trump suit · shown to everyone for 4 seconds",
         "නැත්නම් කාමර කේතයෙන් ඇතුළු වන්න": "Or join using a room code",
         "ඉලක්කම් පහේ කාමර කේතය": "Five-digit room code", "ඇතුළු වන්න": "Join",
         "පුද්ගලික කාඩ්පත් ක්‍රීඩකයන් අතර වෙනම සංකේතනය කර යවයි. ඉලක්කම් පහේ කේතය අනුමාන කළ හැකි බැවින් විශ්වාසදායක මිතුරන්ට පමණක් ලබාදෙන්න. අන්තර්ජාලය අවශ්‍යයි.": "Private cards are encrypted separately between players. Since a five-digit room code can be guessed, share it only with people you trust. Internet access is required.",
